@@ -1,0 +1,60 @@
+---
+title: Collision
+description: Select the drop zone that is under the drag.
+section: Concepts
+order: 4
+---
+
+A strategy gives a list of zones. A collision algorithm selects the zone that the drag is over. The drop result comes from that zone.
+
+```ts
+import { closestCenter, DomDnd } from '@unidnd/dom'
+
+const dnd = new DomDnd({ collision: closestCenter })
+```
+
+The default is `centerPoint`.
+
+| Algorithm       | Selects                                                               |
+| --------------- | --------------------------------------------------------------------- |
+| `centerPoint`   | The first zone that contains the center of the ghost.                 |
+| `closestCenter` | The zone whose center is nearest to the center of the ghost.          |
+| `cursorOver`    | The first zone that contains the pointer.                             |
+| `overlap(n)`    | The first zone that the ghost overlaps by more than `n` on both axes. |
+
+For `overlap`, `n` is a number of pixels or a percent string, for example `'25%'`. The percent is of the smaller side of the ghost.
+
+## One algorithm for a container
+
+A `Droppable` has a `collision` prop. It replaces the algorithm for that container. Use it when one container needs a different feel, for example a trash zone that reacts to the pointer.
+
+```svelte
+<Droppable id="trash" strategy={target()} collision={cursorOver}>...</Droppable>
+```
+
+## Try it
+
+<Demo slug="collision" />
+
+## Write an algorithm
+
+An algorithm is a function. It receives the `zones`, the `pointer` and the `ghost` rect. It returns a zone or `null`.
+
+```ts
+import type { CollisionAlgorithm } from '@unidnd/dom'
+
+const topLeft: CollisionAlgorithm = ({ zones, ghost }) =>
+	zones.find(
+		(zone) =>
+			ghost.x >= zone.rect.x &&
+			ghost.x <= zone.rect.x + zone.rect.width &&
+			ghost.y >= zone.rect.y &&
+			ghost.y <= zone.rect.y + zone.rect.height
+	) ?? null
+```
+
+All rects are in viewport space. A zone can have a `contains` function for a shape that is not a rect.
+
+## Overlapping containers
+
+When containers overlap, the container under the pointer is asked first, and the topmost one wins. A container inside another container wins over its parent. If the algorithm finds no target there, the other containers follow in the order that you registered them. This works in the browser. The helper layers of the library do not take part, because they ignore the pointer.

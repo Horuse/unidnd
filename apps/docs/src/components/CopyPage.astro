@@ -1,0 +1,119 @@
+---
+import IconChevron from '~icons/fluent/chevron-down-24-regular'
+import IconCopy from '~icons/fluent/copy-24-regular'
+import IconLink from '~icons/fluent/link-24-regular'
+import IconClaude from '~icons/simple-icons/claude'
+import IconMarkdown from '~icons/simple-icons/markdown'
+import IconOpenAI from '~icons/simple-icons/openai'
+
+const path = Astro.url.pathname.replace(/\/$/, '')
+const markdown = `${path}.md`
+const remote = new URL(markdown, Astro.site).href
+const prompt = encodeURIComponent(`Read ${remote} so I can ask questions about it.`)
+const item =
+	'hover:bg-accent flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors'
+---
+
+<div class="relative inline-flex" data-copy-page data-markdown={markdown} data-remote={remote}>
+	<div class="bg-card inline-flex overflow-hidden rounded-lg border text-sm font-medium">
+		<button
+			type="button"
+			data-copy-markdown
+			class="hover:bg-accent inline-flex items-center gap-2 px-3 py-1.5 transition-colors"
+		>
+			<IconCopy class="size-4" />
+			<span data-copy-label>Copy page</span>
+		</button>
+		<button
+			type="button"
+			popovertarget="copy-page-menu"
+			aria-label="More options"
+			aria-haspopup="menu"
+			class="hover:bg-accent inline-flex items-center border-l px-2 transition-colors"
+		>
+			<IconChevron class="size-4" />
+		</button>
+	</div>
+	<div
+		id="copy-page-menu"
+		popover="auto"
+		role="menu"
+		class="bg-popover text-popover-foreground m-0 w-64 rounded-xl border p-1.5 shadow-lg"
+	>
+		<button type="button" role="menuitem" data-copy-markdown class={item}>
+			<IconCopy class="size-4 shrink-0" />
+			Copy page as Markdown
+		</button>
+		<button type="button" role="menuitem" data-copy-link class={item}>
+			<IconLink class="size-4 shrink-0" />
+			Copy link to Markdown
+		</button>
+		<a role="menuitem" data-view-markdown href={markdown} class={item}>
+			<IconMarkdown class="size-4 shrink-0" />
+			View as Markdown
+		</a>
+		<a
+			role="menuitem"
+			data-open-chatgpt
+			href={`https://chatgpt.com/?q=${prompt}`}
+			target="_blank"
+			rel="noreferrer"
+			class={item}
+		>
+			<IconOpenAI class="size-4 shrink-0" />
+			Open in ChatGPT
+		</a>
+		<a
+			role="menuitem"
+			data-open-claude
+			href={`https://claude.ai/new?q=${prompt}`}
+			target="_blank"
+			rel="noreferrer"
+			class={item}
+		>
+			<IconClaude class="size-4 shrink-0" />
+			Open in Claude
+		</a>
+	</div>
+</div>
+
+<script>
+	const root = document.querySelector<HTMLElement>('[data-copy-page]')
+	const menu = document.querySelector<HTMLElement>('#copy-page-menu')
+	const toggle = root?.querySelector<HTMLElement>('[popovertarget]')
+	const label = root?.querySelector<HTMLElement>('[data-copy-label]')
+
+	const flash = (text: string) => {
+		if (!label) return
+		label.textContent = text
+		setTimeout(() => (label.textContent = 'Copy page'), 1500)
+	}
+
+	const position = () => {
+		if (!menu || !root) return
+		const box = root.getBoundingClientRect()
+		const width = menu.offsetWidth
+		menu.style.top = `${box.bottom + 6}px`
+		menu.style.left = `${Math.max(8, Math.min(box.right - width, window.innerWidth - width - 8))}px`
+	}
+
+	menu?.addEventListener('beforetoggle', (event) => {
+		if ((event as ToggleEvent).newState === 'open') position()
+		toggle?.setAttribute('aria-expanded', String((event as ToggleEvent).newState === 'open'))
+	})
+	toggle?.setAttribute('aria-expanded', 'false')
+
+	root?.addEventListener('click', async (event) => {
+		const target = event.target as Element
+		if (target.closest('[data-copy-markdown]')) {
+			const response = await fetch(root.dataset.markdown ?? '')
+			await navigator.clipboard.writeText(await response.text())
+			flash('Copied')
+			menu?.hidePopover()
+		} else if (target.closest('[data-copy-link]')) {
+			await navigator.clipboard.writeText(root.dataset.remote ?? '')
+			flash('Link copied')
+			menu?.hidePopover()
+		}
+	})
+</script>

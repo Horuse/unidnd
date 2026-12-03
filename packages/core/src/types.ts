@@ -1,0 +1,63 @@
+import type { CollisionAlgorithm } from './collision'
+import type { Rect } from './geometry'
+import type { Strategy } from './strategy'
+
+export type ItemId = string
+export type ContainerId = string
+
+export type Direction = 'up' | 'down' | 'left' | 'right' | 'home' | 'end'
+
+/** The public description of a draggable item. */
+export interface ItemInfo {
+	/** The unique id of the item. */
+	readonly id: ItemId
+	/** The type of the item. Containers use it to accept or reject the item. */
+	readonly type: string | undefined
+	/** The data that the item carries. */
+	readonly data: Readonly<Record<string, unknown>> | undefined
+}
+
+/** A draggable item that an adapter registers with the manager. */
+export interface Item extends ItemInfo {
+	containerId(): ContainerId
+	disabled(): boolean
+}
+
+/** A drop container that an adapter registers with the manager. */
+export interface Container {
+	readonly id: ContainerId
+	readonly data: Readonly<Record<string, unknown>> | undefined
+	strategy(): Strategy
+	disabled(): boolean
+	accepts(item: ItemInfo): boolean
+	/** Collision algorithm for this container. `undefined` uses the manager default. */
+	collision(): CollisionAlgorithm | undefined
+	/** Viewport rect of the container, or `null` when it is not known. */
+	bounds(): Rect | null
+	/** Tells if the container can make a session. Without it, the container is always ready. */
+	ready?(): boolean
+}
+
+/** Where the dragged item will be when the drop completes. */
+export interface Placement {
+	/** Viewport rect of the item at its new place. */
+	rect: Rect
+}
+
+/**
+ * The gap that the dragged item leaves in its origin container when it drops into another
+ * container. A visual slot closes the gap. The strategy only describes it.
+ */
+export interface Leave {
+	/** The item that leaves. */
+	readonly item: ItemId
+	readonly axis: 'x' | 'y'
+	/** Size of the leaving item on `axis`. */
+	readonly size: number
+	/** Space between two items on `axis`. */
+	readonly gap: number
+	/** Size of the gap that the item leaves: `size` plus `gap`. */
+	readonly step: number
+	/** The items after the gap. They keep the offset of the drag until the gap closes. */
+	readonly follow: readonly ItemId[]
+}

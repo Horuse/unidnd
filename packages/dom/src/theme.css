@@ -1,0 +1,31 @@
+[data-unidnd-container],
+[data-unidnd-scroll] {
+	scrollbar-gutter: stable;
+}
+
+.unidnd-item {
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1rem;
+	text-align: center;
+	background: color-mix(in oklab, currentColor 16%, Canvas);
+	border: 1px solid color-mix(in oklab, currentColor 16%, transparent);
+	border-radius: 0.75rem;
+	transition: background-color 0.15s;
+}
+
+.unidnd-item:hover {
+	background: color-mix(in oklab, currentColor 22%, Canvas);
+}
+
+.unidnd-item[aria-disabled='true'] {
+	opacity: 0.5;
+}
+
+.unidnd-placeholder {
+	background: color-mix(in oklab, currentColor 5%, transparent);
+	border: 2px dashed color-mix(in oklab, currentColor 24%, transparent);
+	border-radius: 0.75rem;
+}

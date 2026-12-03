@@ -1,0 +1,43 @@
+---
+title: Quick start
+description: Build a sortable list with one provider, one droppable and a few draggables.
+section: Svelte
+order: 2
+---
+
+A sortable list has three parts: `DndProvider`, `Droppable` and `Draggable`.
+
+```svelte
+<script lang="ts">
+	import { DndProvider, Draggable, Droppable, list, moveItem } from '@unidnd/svelte'
+
+	let items = $state(['one', 'two', 'three'])
+</script>
+
+<DndProvider>
+	<Droppable
+		id="list"
+		strategy={list()}
+		ondrop={({ item, result }) => (items = moveItem(items, item.id, result.index))}
+	>
+		{#each items as id, index (id)}
+			<Draggable {id} {index}>
+				<div>{id}</div>
+			</Draggable>
+		{/each}
+	</Droppable>
+</DndProvider>
+```
+
+## How it works
+
+- `DndProvider` creates the drag manager and the ghost. Put it above every droppable.
+- `Droppable` registers a container. The `strategy` prop sets what a drop target means.
+- `Draggable` registers one item with an `id` and its `index`.
+- `ondrop` receives the item and the `result` of the strategy. For `list()` the result is `{ index }`.
+
+The library does not change your data. You update the list in `ondrop`.
+
+## Keyboard
+
+Focus an item, then press Space to lift it. Use the arrow keys to move it, Space to drop it and Escape to cancel. The provider announces each step in a live region for screen readers.

@@ -1,0 +1,107 @@
+---
+title: Strategies
+description: A strategy decides what a drop target is in a container.
+section: Concepts
+order: 1
+---
+
+Each container has a strategy. The strategy defines the drop target, the places where items can land, and how the other items move. It also defines the `result` that your `ondrop` receives.
+
+| Strategy     | Drop target           | Result         |
+| ------------ | --------------------- | -------------- |
+| `list()`     | An index in a list    | `{ index }`    |
+| `grid()`     | An index in a grid    | `{ index }`    |
+| `freeGrid()` | A cell of a free grid | `{ col, row }` |
+| `target()`   | The whole container   | `true`         |
+
+## list
+
+A sortable list. It can be vertical or horizontal. The index in the result counts after the dragged item leaves its old place. Use `moveItem` to apply it.
+
+```ts
+list({ direction: 'horizontal' })
+```
+
+- `direction`: `'vertical'` (default) or `'horizontal'`.
+- `sortable`: set `false` to lock the order. See below.
+- `count`: the total number of items when a virtualizer renders only some of them. The strategy then measures the items each time, because the virtualizer can move them.
+- `zones`: builds the drop zones. The default is `listCells`. Use `listHalves` for two zones for each item.
+
+## grid
+
+A grid of items of the same kind. Items fill rows, or columns when you set `flow: 'column'`. The result is an index, the same as for a list.
+
+```ts
+grid({ flow: 'row' })
+```
+
+The options are `flow`, `sortable` and `zones`. The default `zones` is `gridCells`. Use `gridHalves` for two zones for each item.
+
+## freeGrid
+
+A grid where each item has its own column, row, width and height. A drop gives a cell. Use it for dashboards and widgets.
+
+```ts
+const strategy = freeGrid({
+	columns: 4,
+	items: () => widgets,
+	collision: 'push',
+	compact: true
+})
+```
+
+Each item of the layout has the shape `{ id, col, row, w, h }`. The strategy changes the layout with two methods. Both return a new array.
+
+```ts
+widgets = strategy.apply(widgets, id, cell)
+widgets = strategy.remove(widgets, id)
+```
+
+Give the `incoming` item to `apply` when the item comes from another container.
+
+Options:
+
+- `columns` is the number of columns. It must match `grid-template-columns`. A function allows breakpoints.
+- `items` returns the current layout. The strategy reads it when a drag starts.
+- `sizeOf` gives the size of an item from another container. The default is 1×1.
+- `collision` sets what items under the dragged item do: `push` (default), `swap` or `none`.
+- `reflow` sets when other items move: `live` (default), `settle` or `drop`. With `settle`, the items move after the pointer stays on a cell for `hoverDelay` ms. The default is 250.
+- `compact` moves items up into free space after each move.
+
+See the [Widgets Grid example](/examples/svelte/widgets-grid).
+
+## target
+
+The whole container is one drop target. The item does not take a place in a list. Use it for a trash zone or for a slot that holds one item.
+
+```ts
+target()
+```
+
+See the [Target Zones example](/examples/svelte/target-zones).
+
+## Lock the order
+
+A list or a grid with `sortable: false` does not reorder its own items. An item from another container goes to the end. Any item can still leave. Use it for a filtered view, where an index in the view is not an index in the data.
+
+```ts
+list({ sortable: filter === 'all' })
+```
+
+See the [Filtered Board example](/examples/svelte/filtered-board).
+
+## Virtual lists
+
+Give `count` to a list when a virtualizer renders only some of the items. The strategy then reads the total from `count` and measures the items each time. Keep the dragged item mounted while the drag runs. See the [Virtualization example](/examples/svelte/virtualization), which uses `virtua`.
+
+## Write a strategy
+
+A strategy is an object with a `kind` and a `createSession` function. A session answers a few questions for one drag: the zones, the place of the item, and the move of the neighbours. Most strategies do not start from zero. They wrap a strategy that exists and change one answer.
+
+This strategy wraps `list()`. It gives every zone the same target, the place that the rank of the item gives. The pointer does not choose the place, so the placeholder always shows where the item will land.
+
+<Demo slug="custom-strategy" />
+
+## Known limits
+
+The zones of a list and a grid follow the order of the items in the page from left to right. A right-to-left page and the CSS values `row-reverse` and `column-reverse` are not supported yet. Items that you reverse with CSS can have targets that the pointer cannot reach.

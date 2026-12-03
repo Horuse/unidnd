@@ -1,0 +1,37 @@
+.board {
+	display: flex;
+	gap: 1rem;
+	height: 30rem;
+	overflow-x: auto;
+}
+
+.board-column {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	width: 14rem;
+	height: 100%;
+	border: 2px solid color-mix(in oklab, currentColor 20%, transparent);
+	border-radius: 1rem;
+}
+
+.board-title {
+	margin: 0;
+	padding: 1.5rem;
+	font-size: 1.25rem;
+	font-weight: 600;
+	opacity: 0.6;
+}
+
+.board-cards {
+	box-sizing: border-box;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-height: 0;
+	padding: 1rem 0.75rem 0.75rem;
+	overflow-y: auto;
+	border-top: 2px solid color-mix(in oklab, currentColor 20%, transparent);
+}

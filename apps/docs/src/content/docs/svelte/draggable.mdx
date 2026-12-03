@@ -1,0 +1,56 @@
+---
+title: Draggable
+description: Mark an element as a draggable item with an id and an index.
+section: Svelte
+order: 5
+---
+
+`Draggable` registers one item. Use it inside a `Droppable`.
+
+```svelte
+<Draggable id="task-1" index={0} class="card">
+	<span>Write the docs</span>
+</Draggable>
+```
+
+## Props
+
+- `id` is required. It must be unique in the provider.
+- `index` is the place of the item in the list. Keep it equal to the position in your data.
+- `type` is a string that `accepts` of a container can check.
+- `data` is an object that the item carries. Events give it back.
+- `disabled` stops the user from dragging the item.
+- `slotClass` and `slotStyle` set the class and the style of the layout element. See below.
+
+## The two elements
+
+`Draggable` renders two elements. The outer `div` is the slot. It takes part in the layout of the container, for example as a grid cell. The inner `div` is the item. The library moves and measures the inner element.
+
+Put layout styles that the container needs on the slot. Use `slotClass` or `slotStyle`.
+
+```svelte
+<Draggable id="wide" index={0} slotStyle="grid-column: span 2">...</Draggable>
+```
+
+Put the visual style of the card on `class`. The class goes to the inner element.
+
+## Drag handles
+
+By default, the whole item starts a drag. To limit the start to one part, add `data-unidnd-handle` to that part. A press on any other part does nothing.
+
+```svelte
+<Draggable id="a" index={0}>
+	<span data-unidnd-handle>⠿</span>
+	<input value="This input does not start a drag" />
+</Draggable>
+```
+
+To exclude a part without a handle, add `data-unidnd-no-drag` to it. A press on that part does not start a drag.
+
+## Keyboard and accessibility
+
+Each item gets `role="button"`, `tabindex="0"` and `aria-roledescription="draggable"`. When `disabled` is set, the item gets `aria-disabled` and leaves the tab order. See [Accessibility](/docs/concepts/accessibility).
+
+## Nested draggables
+
+A draggable inside another draggable takes the press first. The outer item does not start a drag from that press.

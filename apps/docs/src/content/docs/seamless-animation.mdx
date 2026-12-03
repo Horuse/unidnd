@@ -1,0 +1,129 @@
+---
+title: Seamless animation
+description: Make a drag with no visual jumps, from the pick up to the drop.
+section: Guides
+order: 2
+---
+
+A jump is a frame where the screen shows a different state than the frame before. In a drag, jumps come from the same few causes. This guide lists the causes and the fix for each one.
+
+## The rule
+
+The ghost is a copy of the item. The user sees one object that moves. So the ghost must look like the item when the drag starts. It must look like the item when the drag ends. Between these two points, you can change anything, but each change needs a transition.
+
+## Pick up
+
+The ghost appears in the frame where the item hides. If the ghost has a different look, the user sees a jump.
+
+- Start the ghost with the look of the item. Then change it with a transition.
+- Do not use a rule that applies only to the item, for example `:hover`. The ghost does not match `:hover`. Copy the effect to the ghost, or remove the effect during a drag.
+- Do not change the size of the ghost on the first frame. Set the scale in CSS. The `animation.ghost.lift` option sets how long it takes.
+
+```css
+.unidnd-ghost[data-status='dragging'] {
+	scale: 1.04;
+}
+```
+
+## In flight
+
+While the item is in the air, change the look with CSS transitions. A class on the ghost is enough. Do not swap elements. A swap has no transition.
+
+When one part of the look must change at a moment (for example, over a drop target), use `dragover`. Set a state and let a transition run.
+
+```svelte
+<DndProvider ondragover={({ over }) => (overTarget = over !== null)}>
+	{#snippet ghost()}
+		<div class="ghost" class:over={overTarget}>…</div>
+	{/snippet}
+	…
+</DndProvider>
+```
+
+## Drop
+
+The ghost flies to the place of the item. On the last frame, the real item shows in the same place. Any difference between the ghost and the item is a jump on that frame.
+
+For each property that the ghost has, decide what the item has at the landing. Then make the ghost end with that value.
+
+| Property of the ghost                        | The item at the landing                        | What the ghost does |
+| -------------------------------------------- | ---------------------------------------------- | ------------------- |
+| Shadow, extra opacity                        | None                                           | Remove it.          |
+| Tilt or scale from `:hover`                  | The same, because the pointer is over the item | Keep it.            |
+| A face or a color that depends on the target | The value of the target                        | Change it.          |
+
+The `DndProvider` sets `data-status` on the ghost. The value is `dragging` while the user holds the item. It changes to `dropping` or `cancelling` when the flight starts. Use it in CSS, with no state.
+
+```css
+.ghost {
+	filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.35));
+	transition: filter 350ms ease;
+}
+[data-status='dropping'] .ghost {
+	filter: drop-shadow(0 0 0 transparent);
+}
+```
+
+Give each transition the same duration as `animation.drop`. The default opacity of the ghost is `1`. If you set a lower value in CSS, the item has the opacity `1`, so remove the difference in the `dropping` status.
+
+### Release over the target
+
+The user can release the item over the place where it will land. The flight is then very short, and the pointer is already over the new item. A `:hover` effect on the item does not start at once. The browser applies it after the layout changes. For a short time, the item has no hover look. This time is a jump.
+
+Do not remove the hover look from the ghost. Give the item the same look at the mount, and let `:hover` take over later. In the demo of the home page, `Mascot` sets a `held` class for 600 ms after it lands. If the pointer is not over the item, the class goes away and the look returns with a transition.
+
+### Change at the landing
+
+If the item changes at the drop (a new color, a new face), change the ghost to the new look during the flight. Use `onbeforedrop`. It runs when the user releases the item, before the flight.
+
+```svelte
+<DndProvider onbeforedrop={({ target }) => (landing = moodOf(target.containerId))}>
+	{#snippet ghost()}
+		<Face mood={landing ?? 'wow'} />
+	{/snippet}
+	…
+</DndProvider>
+```
+
+The `ondrop` event runs after the ghost lands, so it is too late for a transition. Clear the states that depend on the drag, for example a surprised neighbor, in `onbeforedrop` and not in `ondragend`.
+
+### Animation on the landed item
+
+Do not animate the `transform` of the element that has the hover look. An animation that ends with `transform: none` replaces the tilt for its full time, then the tilt comes back. Put the animation on an inner element.
+
+## A new element
+
+A framework can mount a new element when an item changes zone. A new element has no previous state, so it has no transition. Use this order:
+
+1. Mount the element with the old look.
+2. Wait two animation frames.
+3. Set the new look.
+
+One frame is not enough. The browser can merge the two states and skip the transition.
+
+## Changes that you start
+
+When your code changes many items, such as a sort or a shuffle, do not move them yourself. Use `animateLayout`. It measures the items before and after your change and moves each item between the two places.
+
+```ts
+await dnd.animateLayout(() => {
+	items = sortByColor(items)
+})
+```
+
+## Faces and other states
+
+A face that changes with a cross fade of separate layers shows two faces for a short time. Both layers are partly visible. This looks like a flicker. If the look must change in a smooth way, build it from numbers, such as the radius of the eye and the curve of the mouth. Change the numbers with transitions. Each frame is then a valid face.
+
+## Clipped movement
+
+A parent with `overflow` clips the items that `animateLayout` moves, because the items move with `transform` inside the parent. Remove the `overflow` from the container of the items, or add padding so that the moved items stay inside.
+
+## Check list
+
+- Record the drag. Step the video frame by frame at pick up and at drop.
+- Look for a frame where size, rotation, color or shadow changes at once.
+- Test with a slow animation (`animation.drop: 2000`). A jump is easy to see.
+- Read the real values. Sample `getComputedStyle` of the ghost and of the item in each frame with `requestAnimationFrame`. The values must be continuous at the landing.
+- Test the release over the target and the release far from it. They are two different cases.
+- Check that a change of the code is in the file. A formatter can move text, and a replace by text can miss it without an error.

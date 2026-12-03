@@ -1,0 +1,73 @@
+---
+title: HTML attributes and classes
+description: The attributes, classes and CSS variables that the library sets, and the ones that you can set.
+section: Reference
+order: 3
+---
+
+The library sets most of these automatically. You do not need to add them. Knowing them helps you with CSS and with debugging.
+
+## Data attributes
+
+| Attribute               | Set by                      | Purpose                                                                                                         |
+| ----------------------- | --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `data-unidnd-container` | `Droppable`, `DomContainer` | Marks the container element. The value is the container id. Auto scroll uses it to find scroll containers.      |
+| `data-unidnd-item`      | `Draggable`, `DomItem`      | Marks the element of the item that moves. The value is the item id.                                             |
+| `data-unidnd-slot`      | `Draggable`                 | Marks the layout element around the item. It has no value.                                                      |
+| `data-unidnd-scroll`    | You                         | Makes a scroll element that is not a container take part in auto scroll, for example a page wrapper or a board. |
+| `data-unidnd-handle`    | You                         | Marks the drag handle. When an item has a handle inside it, a drag starts only from the handle.                 |
+| `data-unidnd-no-drag`   | You                         | A press on this element, or inside it, does not start a drag. A handle in the item overrides it.                |
+| `data-status`           | The ghost                   | The state of the drag: `dragging`, then `dropping` or `cancelling` while the ghost flies.                       |
+| `data-container`        | The placeholder             | The id of the container that the placeholder shows a place for.                                                 |
+
+## ARIA attributes
+
+| Attribute                          | On                                             | Meaning                                                                    |
+| ---------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------- |
+| `role="button"`, `tabindex`        | `Draggable`                                    | Makes the item reachable by keyboard. A disabled item has `tabindex="-1"`. |
+| `aria-roledescription="draggable"` | `Draggable`                                    | Tells a screen reader that the element can drag.                           |
+| `aria-disabled`                    | `Draggable`                                    | `true` for a disabled item.                                                |
+| `aria-hidden="true"`               | Ghost, placeholder, debug layer, overlay layer | Hides the helper elements from screen readers.                             |
+| `aria-live="assertive"`            | `DndProvider`                                  | The region that reads the announcements of the drag.                       |
+
+## Classes
+
+| Class                | On                               | Meaning                                                                            |
+| -------------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
+| `unidnd-item`        | The item content                 | The class that the theme styles. The library does not add it. Add it to each item. |
+| `unidnd-placeholder` | The placeholder                  | The box at the place where the item will go.                                       |
+| `unidnd-ghost`       | The ghost                        | The copy of the item that follows the pointer.                                     |
+| `unidnd-slot`        | `Draggable`                      | The layout element around the item. Use `slotClass` to add your own class to it.   |
+| `unidnd-sr-only`     | The live region of `DndProvider` | Hides the text and keeps it for screen readers.                                    |
+| `unidnd-debug-zones` | The debug layer                  | The layer that shows the drop zones after `setDebugZones(true)`.                   |
+
+## CSS variables
+
+| Variable          | On              | Meaning                                                                                                                |
+| ----------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `--unidnd-lift`   | The ghost       | The duration and the easing of the scale transition. The library writes it from `animation.ghostLift`.                 |
+| `--unidnd-resize` | The ghost       | The duration and the easing of the size transition. The library writes it from `animation.ghostResize`.                |
+| `--unidnd-radius` | The placeholder | The border radius of the dragged item. Use it in your CSS, for example `border-radius: var(--unidnd-radius, 0.75rem)`. |
+
+## Styles that the library writes
+
+During a drag the library writes some inline styles. Do not set the same properties on the item with `!important`.
+
+| Element          | Property                                         | When                                                        |
+| ---------------- | ------------------------------------------------ | ----------------------------------------------------------- |
+| The dragged item | `opacity: 0`                                     | While the ghost shows the item.                             |
+| The neighbors    | `transform`, `transition`, `position`, `z-index` | While they move away. The library restores them at the end. |
+| The ghost        | `translate`, `width`, `height`                   | While it follows the pointer.                               |
+
+## Style the ghost
+
+The ghost is CSS. Set the opacity, the scale and the shadow with the class and the attribute.
+
+```css
+.unidnd-ghost {
+	opacity: 0.9;
+}
+.unidnd-ghost[data-status='dragging'] {
+	scale: 1.03;
+}
+```

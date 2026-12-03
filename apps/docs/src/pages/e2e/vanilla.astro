@@ -1,0 +1,47 @@
+---
+import '../../styles/global.css'
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<title>vanilla</title>
+	</head>
+	<body class="p-8">
+		<div id="list" class="flex w-64 flex-col gap-2">
+			<div data-id="a"><div class="card rounded-lg border p-3">Alpha</div></div>
+			<div data-id="b"><div class="card rounded-lg border p-3">Beta</div></div>
+			<div data-id="c"><div class="card rounded-lg border p-3">Gamma</div></div>
+		</div>
+		<script>
+			import { DomDnd, DomItem, list } from '@unidnd/dom'
+
+			const dnd = new DomDnd()
+			const root = document.querySelector<HTMLElement>('#list')!
+			const container = dnd.addContainer({ id: 'list', element: root, strategy: list() })
+
+			const items = new Map<string, DomItem>()
+			for (const [index, slot] of [...root.children].entries()) {
+				if (!(slot instanceof HTMLElement) || !slot.dataset.id) continue
+				const item = new DomItem({ id: slot.dataset.id, element: slot, index })
+				items.set(item.id, item)
+				dnd.addItem(container, item)
+			}
+
+			dnd.manager.events.on('drop', ({ item, target }) => {
+				const moved = items.get(item.id)
+				if (!moved) return
+				const { index } = target.result as { index: number }
+				const slots = [...root.children].filter((slot) => slot !== moved.element)
+				slots.splice(index, 0, moved.element)
+				root.replaceChildren(...slots)
+				for (const [position, slot] of slots.entries()) {
+					const entry = items.get((slot as HTMLElement).dataset.id ?? '')
+					if (entry) entry.index = position
+				}
+			})
+		</script>
+	</body>
+</html>

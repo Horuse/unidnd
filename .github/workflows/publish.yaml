@@ -1,0 +1,57 @@
+name: Publish
+
+on:
+    push:
+        tags:
+            - 'v*'
+
+permissions:
+    id-token: write
+    contents: read
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  node-version: '24'
+                  registry-url: 'https://registry.npmjs.org'
+
+            - uses: oven-sh/setup-bun@v2
+
+            - run: bun install --frozen-lockfile
+
+            - name: Check that the version matches the tag
+              run: |
+                  VERSION="${GITHUB_REF_NAME#v}"
+                  for package in core dom svelte; do
+                    actual=$(node -p "require('./packages/$package/package.json').version")
+                    if [ "$actual" != "$VERSION" ]; then
+                      echo "packages/$package is $actual, the tag is $VERSION"
+                      exit 1
+                    fi
+                  done
+
+            - run: bun run build
+
+            - run: bun run typecheck
+
+            - run: bun run test
+
+            - name: Publish
+              run: |
+                  TAG=""
+                  if [[ "$GITHUB_REF_NAME" == *"-beta"* ]]; then TAG="--tag beta"; fi
+                  if [[ "$GITHUB_REF_NAME" == *"-alpha"* ]]; then TAG="--tag alpha"; fi
+                  if [[ "$GITHUB_REF_NAME" == *"-rc"* ]]; then TAG="--tag rc"; fi
+                  mkdir -p "$RUNNER_TEMP/packs"
+                  for package in core dom svelte; do
+                    (cd packages/$package && bun pm pack --destination "$RUNNER_TEMP/packs")
+                  done
+                  for package in core dom svelte; do
+                    npm publish "$RUNNER_TEMP/packs/unidnd-$package-${GITHUB_REF_NAME#v}.tgz" --provenance --access public $TAG
+                  done

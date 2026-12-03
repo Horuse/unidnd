@@ -1,0 +1,51 @@
+---
+title: Accessibility
+description: Drag and drop with the keyboard and with screen readers.
+section: Concepts
+order: 9
+---
+
+Every drag works with the keyboard. The Svelte components add the roles and the live region that screen readers need.
+
+## Keyboard
+
+| Key            | Action                                            |
+| -------------- | ------------------------------------------------- |
+| Space or Enter | Lift the focused item. Drop it when it is lifted. |
+| Arrow keys     | Move the item to the next place.                  |
+| Home and End   | Move the item to the first or last place.         |
+| Escape         | Cancel the drag.                                  |
+
+The drag also cancels when the item loses focus, or when you press Tab. In a list that you lock with `sortable: false`, the arrow keys do not reorder items. An arrow key can still move an item to another container.
+
+## Roles
+
+A `Draggable` renders with `role="button"`, `tabindex="0"` and `aria-roledescription="draggable"`. A disabled item gets `aria-disabled="true"` and leaves the tab order.
+
+With plain DOM, set these attributes on the content element yourself. The keyboard sensor listens to the `keydown` event on the item handle, so the handle must be focusable.
+
+```html
+<div data-id="a">
+	<div class="card" role="button" tabindex="0" aria-roledescription="draggable">Alpha</div>
+</div>
+```
+
+## Announcements
+
+`DndProvider` has a live region that reads a short text at each step: lift, move, drop and cancel. Change the texts with the `announcements` prop. See [Events and announcements](/docs/svelte/events).
+
+Plain DOM has no live region. Listen to the events of `dnd.manager.events` and write the text to your own `aria-live` element.
+
+```ts
+dnd.manager.events.on('drop', ({ item, target }) => {
+	live.textContent = `Dropped ${item.id} in ${target.containerId}.`
+})
+```
+
+## Try it
+
+<Demo slug="accessibility" />
+
+## Keyboard limits
+
+The arrow keys move an item out of a list or a grid into the next container. A `freeGrid` is not a place that the keyboard moves an item into. Set `keyboardAcross: false` on your own strategy to opt out in the same way.

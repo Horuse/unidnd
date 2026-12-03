@@ -1,0 +1,56 @@
+.docs-prose {
+	@apply max-w-none;
+	--tw-prose-body: var(--foreground);
+	--tw-prose-headings: var(--foreground);
+	--tw-prose-lead: var(--muted-foreground);
+	--tw-prose-links: var(--primary);
+	--tw-prose-bold: var(--foreground);
+	--tw-prose-counters: var(--muted-foreground);
+	--tw-prose-bullets: var(--muted-foreground);
+	--tw-prose-hr: var(--border);
+	--tw-prose-quotes: var(--foreground);
+	--tw-prose-quote-borders: var(--border);
+	--tw-prose-captions: var(--muted-foreground);
+	--tw-prose-code: var(--foreground);
+	--tw-prose-th-borders: var(--border);
+	--tw-prose-td-borders: var(--border);
+}
+
+.docs-prose :where(h2) {
+	@apply mt-12 border-b pb-2 text-2xl font-semibold tracking-tight;
+}
+
+.docs-prose :where(h3) {
+	@apply mt-8 text-lg font-semibold tracking-tight;
+}
+
+.docs-prose :where(a):not(.heading-anchor, .not-prose a) {
+	@apply font-medium underline underline-offset-4;
+}
+
+.docs-prose :where(code):not(pre code) {
+	@apply bg-muted rounded-md border px-1.5 py-0.5 font-mono text-[0.85em] font-medium;
+}
+
+.docs-prose :where(code):not(pre code)::before,
+.docs-prose :where(code):not(pre code)::after {
+	content: none;
+}
+
+.docs-prose :where(pre) {
+	@apply bg-muted my-6 overflow-hidden rounded-xl border p-0;
+}
+
+.docs-prose pre.twinkleplop {
+	@apply bg-card;
+}
+
+.docs-prose figure[data-code] pre.twinkleplop {
+	@apply m-0 rounded-none border-0 bg-transparent;
+}
+
+@media (min-width: 640px) {
+	.docs-prose :where(td:first-child) code {
+		white-space: nowrap;
+	}
+}

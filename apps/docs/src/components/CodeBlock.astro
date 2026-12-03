@@ -1,0 +1,112 @@
+---
+import IconCss from '~icons/vscode-icons/file-type-css'
+import IconHtml from '~icons/vscode-icons/file-type-html'
+import IconBun from '~icons/vscode-icons/file-type-bun'
+import IconJson from '~icons/vscode-icons/file-type-json'
+import IconNpm from '~icons/vscode-icons/file-type-npm'
+import IconPnpm from '~icons/vscode-icons/file-type-pnpm'
+import IconShell from '~icons/vscode-icons/file-type-shell'
+import IconSvelte from '~icons/vscode-icons/file-type-svelte'
+import IconTs from '~icons/vscode-icons/file-type-typescript'
+import IconYarn from '~icons/vscode-icons/file-type-yarn'
+import IconCheck from '~icons/fluent/checkmark-24-regular'
+import IconCopy from '~icons/fluent/copy-24-regular'
+import { highlightShell } from '../lib/shell'
+import { highlightSvelte, hoverProps } from '../lib/twoslash'
+import { language as bash } from '@twinkleplop/bash'
+import { language as css } from '@twinkleplop/css'
+import { language as html } from '@twinkleplop/html'
+import { language as json } from '@twinkleplop/json'
+import { language as svelte } from '@twinkleplop/svelte'
+import { language as typescript } from '@twinkleplop/typescript'
+
+type Lang = 'svelte' | 'ts' | 'bash' | 'css' | 'html' | 'json'
+
+interface File {
+	name: string
+	code: string
+	lang?: Lang
+	icon?: keyof typeof extraIcons
+}
+
+interface Props {
+	files: File[]
+	class?: string
+	install?: boolean
+}
+
+const highlighters = { svelte, ts: typescript, bash, css, html, json }
+const icons = {
+	svelte: IconSvelte,
+	ts: IconTs,
+	bash: IconShell,
+	css: IconCss,
+	html: IconHtml,
+	json: IconJson
+}
+const extraIcons = { npm: IconNpm, pnpm: IconPnpm, bun: IconBun, yarn: IconYarn }
+const extension: Record<string, Lang> = {
+	svelte: 'svelte',
+	ts: 'ts',
+	js: 'ts',
+	sh: 'bash',
+	css: 'css',
+	html: 'html',
+	json: 'json'
+}
+
+const { files, class: className, install } = Astro.props
+const render = (lang: Lang, code: string) => {
+	if (lang === 'bash') return highlightShell(code)
+	const plain = highlighters[lang]()(code.replace(/\n$/, ''))
+	return lang === 'svelte' ? hoverProps(highlightSvelte(code) ?? plain) : plain
+}
+const panels = files.map((file) => {
+	const lang = file.lang ?? extension[file.name.split('.').pop() ?? ''] ?? 'ts'
+	return { ...file, lang, icon: file.icon ? extraIcons[file.icon] : icons[lang], html: render(lang, file.code) }
+})
+---
+
+<figure
+	data-code
+	data-install={install ? '' : undefined}
+	class:list={['bg-card group relative my-6 overflow-hidden rounded-xl border shadow-sm', className]}
+>
+	<div class="flex items-center justify-between gap-2 border-b p-2">
+		<div class="flex min-w-0 gap-1 overflow-x-auto" role="tablist">
+			{
+				panels.map((panel, index) => (
+					<button
+						type="button"
+						role="tab"
+						data-tab={panel.name}
+						data-active={index === 0 ? '' : undefined}
+						class="text-muted-foreground data-active:text-foreground data-active:bg-accent hover:text-foreground flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 font-mono text-xs font-medium transition-colors"
+					>
+						<panel.icon class="size-4" />
+						{panel.name}
+					</button>
+				))
+			}
+		</div>
+		<button
+			type="button"
+			data-copy
+			aria-label="Copy code"
+			class="text-muted-foreground hover:text-foreground hover:bg-accent shrink-0 rounded-md px-2 py-1 text-xs transition-colors"
+		>
+			<IconCopy class="size-4 group-has-data-copied:hidden" />
+			<IconCheck class="hidden size-4 group-has-data-copied:block" />
+		</button>
+	</div>
+	{
+		panels.map((panel, index) => (
+			<div
+				data-panel={panel.name}
+				data-active={index === 0 ? '' : undefined}
+				class="hidden max-h-[34rem] overflow-auto data-active:block"
+				set:html={panel.html}
+			/>
+		))
+	}
+</figure>

@@ -1,0 +1,69 @@
+---
+title: Sensors
+description: Control how a drag starts with the pointer or the keyboard.
+section: Concepts
+order: 3
+---
+
+A sensor turns user input into a drag. `DomDnd` uses `pointerSensor()` and `keyboardSensor()` by default. Give the `sensors` option to change them.
+
+```ts
+import { DomDnd, keyboardSensor, pointerSensor } from '@unidnd/dom'
+
+const dnd = new DomDnd({ sensors: [pointerSensor(), keyboardSensor()] })
+```
+
+In Svelte, set the same option in `options` of `DndProvider`.
+
+## Pointer sensor
+
+The pointer sensor handles a mouse, a pen and touch. A press becomes a drag only when a start condition is satisfied.
+
+| Pointer | Default condition                                             |
+| ------- | ------------------------------------------------------------- |
+| Mouse   | The pointer moves 5 px.                                       |
+| Touch   | The press lasts 300 ms, and the pointer moves less than 8 px. |
+
+The delay on touch keeps the page scrollable. Change the conditions with `conditions`. It receives the pointer event and returns a list. One satisfied condition starts the drag.
+
+```ts
+import { delay, distance, pointerSensor } from '@unidnd/dom'
+
+pointerSensor({
+	conditions: (event) => (event.pointerType === 'mouse' ? [distance(10)] : [delay(500, 10)])
+})
+```
+
+- `distance(value, tolerance?)` starts the drag after the pointer moves `value` px. It aborts when the pointer moves more than `tolerance` px.
+- `delay(value, tolerance?)` starts the drag after `value` ms. It aborts when the pointer moves more than `tolerance` px.
+
+## Handles
+
+By default, a press on any part of the item starts a drag. Add `data-unidnd-handle` to a part of the item. Then only that part starts a drag. Add `data-unidnd-no-drag` to exclude a part, such as a button, without a handle.
+
+## Keyboard sensor
+
+Focus an item and press Space or Enter to lift it. The arrow keys, Home and End move it. Space or Enter drops it. Escape cancels. See [Accessibility](/docs/concepts/accessibility).
+
+## Try it
+
+<Demo slug="sensors" />
+
+## Write a sensor
+
+A sensor has an `attach` function. It receives an item and the controls of the drag. It returns a function that removes its listeners.
+
+```ts
+import type { Sensor } from '@unidnd/dom'
+
+const doubleClick: Sensor = {
+	attach(item, controls) {
+		const onDoubleClick = (event: MouseEvent) => {
+			const rect = item.content.getBoundingClientRect()
+			controls.start(item, { x: event.clientX, y: event.clientY }, rect, 'pointer')
+		}
+		item.handle.addEventListener('dblclick', onDoubleClick)
+		return () => item.handle.removeEventListener('dblclick', onDoubleClick)
+	}
+}
+```

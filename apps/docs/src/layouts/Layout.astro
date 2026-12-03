@@ -1,0 +1,181 @@
+---
+import '../styles/global.css'
+
+import Header from '../components/Header.astro'
+import Sidebar from '../components/Sidebar.astro'
+import { navigation } from '../lib/nav'
+import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
+import monoUrl from '@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2?url'
+
+interface Props {
+	title: string
+	description?: string
+	markdown?: boolean
+	landing?: boolean
+}
+
+const {
+	title,
+	description = 'Drag and drop for the web, with a framework-agnostic core.',
+	markdown = true,
+	landing = false
+} = Astro.props
+const path = Astro.url.pathname.replace(/\/$/, '')
+const canonical = new URL(`${path}/`, Astro.site).href
+const fullTitle = `${title} · unidnd`
+const image = new URL(landing ? '/og/default.png' : `/og${path}.png`, Astro.site).href
+const article = landing
+	? {
+			'@context': 'https://schema.org',
+			'@type': 'WebSite',
+			name: 'unidnd',
+			description,
+			url: canonical,
+			inLanguage: 'en'
+		}
+	: {
+			'@context': 'https://schema.org',
+			'@type': 'TechArticle',
+			headline: title,
+			description,
+			url: canonical,
+			image,
+			inLanguage: 'en',
+			isPartOf: { '@type': 'WebSite', name: 'unidnd', url: Astro.site?.href }
+		}
+const navs = { svelte: await navigation('svelte'), typescript: await navigation('typescript') }
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content={description} />
+		<meta name="theme-color" content="#161616" />
+		<link rel="preload" as="font" type="font/woff2" href={interUrl} crossorigin />
+		<link rel="preload" as="font" type="font/woff2" href={monoUrl} crossorigin />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="canonical" href={canonical} />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		{markdown && <link rel="alternate" type="text/markdown" href={new URL(`${path}.md`, Astro.site).href} />}
+		<link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt" />
+		<meta property="og:site_name" content="unidnd" />
+		<meta property="og:type" content={landing ? 'website' : 'article'} />
+		<meta property="og:locale" content="en" />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={image} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={`${title}. unidnd documentation.`} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={fullTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={image} />
+		<script type="application/ld+json" set:html={JSON.stringify(article)} />
+		<title>{fullTitle}</title>
+		<script is:inline>
+			try {
+				const match = /^\/(?:docs|examples)\/(svelte|typescript)(?:\/|$)/.exec(location.pathname)
+				if (match) localStorage.setItem('framework', match[1])
+				document.documentElement.dataset.framework =
+					match?.[1] ?? localStorage.getItem('framework') ?? 'svelte'
+			} catch {
+				document.documentElement.dataset.framework = 'svelte'
+			}
+			try {
+				const stored = localStorage.getItem('theme')
+				const dark = stored
+					? stored === 'dark'
+					: window.matchMedia('(prefers-color-scheme: dark)').matches
+				document.documentElement.classList.toggle('dark', dark)
+			} catch {
+				document.documentElement.classList.add('dark')
+			}
+		</script>
+	</head>
+	<body>
+		<Header menu={!landing} />
+		<div class="mx-auto flex w-full max-w-[90rem] items-start">
+			{!landing && <Sidebar navs={navs} current={Astro.url.pathname} />}
+			<div class="min-w-0 flex-1"><slot /></div>
+		</div>
+		<script>
+			const root = document.documentElement
+			document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
+				const dark = !root.classList.contains('dark')
+				root.classList.toggle('dark', dark)
+				try {
+					localStorage.setItem('theme', dark ? 'dark' : 'light')
+				} catch {
+					/* Storage is not available. */
+				}
+			})
+			const framework = root.dataset.framework ?? 'svelte'
+			for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-examples-link]'))
+				link.href = `/examples/${framework}/vertical`
+			const nav = document.querySelector('[data-nav]')
+			document.querySelector('[data-nav-toggle]')?.addEventListener('click', () => {
+				nav?.toggleAttribute('data-open')
+			})
+			nav?.addEventListener('click', (event) => {
+				if (event.target instanceof HTMLAnchorElement) nav.removeAttribute('data-open')
+			})
+			document.addEventListener('click', async (event) => {
+				const target = event.target as Element
+				const tab = target.closest<HTMLButtonElement>('[data-tab]')
+				if (tab) {
+					const block = tab.closest('[data-code]')
+					for (const el of block?.querySelectorAll('[data-tab], [data-panel]') ?? []) {
+						const match = (el as HTMLElement).dataset.tab ?? (el as HTMLElement).dataset.panel
+						if (match === tab.dataset.tab) el.setAttribute('data-active', '')
+						else el.removeAttribute('data-active')
+					}
+					return
+				}
+				const button = target.closest<HTMLButtonElement>('[data-copy]')
+				const code = button
+					?.closest('[data-code]')
+					?.querySelector('[data-panel][data-active] pre')?.textContent
+				if (!button || !code) return
+				await navigator.clipboard.writeText(code)
+				button.dataset.copied = 'true'
+				setTimeout(() => delete button.dataset.copied, 1500)
+			})
+			for (const hover of document.querySelectorAll<HTMLElement>('.twoslash-hover')) {
+				const popover = hover.querySelector<HTMLElement>(':scope > .twoslash-popover')
+				const type = popover?.querySelector('.twoslash-popover-type')?.textContent ?? ''
+				const builtin =
+					/\b(Document|HTMLElement|Element|Node|Window|CSSStyleDeclaration|Array|ArrayConstructor|ArrayLike|String|StringConstructor|Object|ObjectConstructor|Record|Math|JSON|Promise|Map|Set|Number|Date)\b|^function \$/.test(type)
+				if (popover?.querySelector('.twoslash-popover-docs') && !builtin) {
+					popover.setAttribute('popover', 'manual')
+				} else {
+					popover?.remove()
+					hover.classList.remove('twoslash-hover')
+				}
+			}
+			const hovered = (event: Event) =>
+				(event.target as Element).closest<HTMLElement>('.twoslash-hover')
+			document.addEventListener('pointerover', (event) => {
+				const hover = hovered(event)
+				const popover = hover?.querySelector<HTMLElement>(':scope > .twoslash-popover')
+				if (!hover || !popover || popover.matches(':popover-open')) return
+				popover.showPopover()
+				const target = hover.getBoundingClientRect()
+				const box = popover.getBoundingClientRect()
+				const left = Math.min(target.left, window.innerWidth - box.width - 16)
+				const below = target.bottom + 6
+				const top = below + box.height > window.innerHeight ? target.top - box.height - 6 : below
+				popover.style.left = `${Math.max(8, left)}px`
+				popover.style.top = `${Math.max(8, top)}px`
+			})
+			document.addEventListener('pointerout', (event) => {
+				const hover = hovered(event)
+				if (!hover || hover.contains((event as PointerEvent).relatedTarget as Node | null)) return
+				hover.querySelector<HTMLElement>(':scope > .twoslash-popover')?.hidePopover()
+			})
+		</script>
+	</body>
+</html>

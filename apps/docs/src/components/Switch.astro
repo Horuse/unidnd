@@ -1,0 +1,85 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
+
+interface Option {
+	id: string
+	label: string
+	href?: string
+	icon?: AstroComponentFactory
+}
+
+interface Props {
+	name: string
+	label: string
+	options: Option[]
+	initial?: string
+	initialFrom?: string
+	class?: string
+}
+
+const { name, label, options, initial, initialFrom, class: className } = Astro.props
+---
+
+<div
+	role={options.some((option) => option.href) ? 'group' : 'tablist'}
+	aria-label={label}
+	data-switch={name}
+	data-initial={initial ?? options[0]?.id}
+	data-initial-from={initialFrom}
+	class:list={['bg-card inline-flex rounded-lg border p-1 text-sm font-medium', className]}
+>
+	{
+		options.map(({ id, label, href, icon: Icon }) => {
+			const Tag = href ? 'a' : 'button'
+			return (
+				<Tag
+					{...(href ? { href } : { type: 'button' })}
+					role={href ? undefined : 'tab'}
+					data-option={id}
+					class="text-muted-foreground hover:text-foreground data-selected:bg-accent data-selected:text-accent-foreground inline-flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1 whitespace-nowrap transition-colors"
+				>
+					{Icon && <Icon class="size-4" />}
+					{label}
+				</Tag>
+			)
+		})
+	}
+</div>
+
+<script>
+	for (const group of document.querySelectorAll<HTMLElement>('[data-switch]')) {
+		const panels = document.querySelectorAll<HTMLElement>(
+			`[data-switch-panel][data-switch-for="${group.dataset.switch}"]`
+		)
+		const select = (option: string) => {
+			for (const tab of group.querySelectorAll<HTMLElement>('[data-option]')) {
+				const selected = tab.dataset.option === option
+				tab.toggleAttribute('data-selected', selected)
+				if (tab.getAttribute('role') === 'tab') tab.setAttribute('aria-selected', String(selected))
+				else if (selected) tab.setAttribute('aria-current', 'true')
+				else tab.removeAttribute('aria-current')
+			}
+			for (const panel of panels) panel.hidden = panel.dataset.switchPanel !== option
+		}
+		const from = group.dataset.initialFrom
+		select((from && document.documentElement.dataset[from]) || group.dataset.initial || '')
+		group.addEventListener('click', (event) => {
+			const option = (event.target as Element).closest<HTMLElement>('[data-option]')?.dataset.option
+			if (!option) return
+			select(option)
+			if (!from) return
+			document.documentElement.dataset[from] = option
+			try {
+				localStorage.setItem(from, option)
+			} catch {
+				/* Storage is not available. */
+			}
+			document.dispatchEvent(new CustomEvent('choice-change', { detail: { name: from, option } }))
+		})
+		if (from)
+			document.addEventListener('choice-change', (event) => {
+				const { name, option } = (event as CustomEvent<{ name: string; option: string }>).detail
+				if (name === from) select(option)
+			})
+	}
+</script>

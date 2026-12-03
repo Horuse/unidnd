@@ -1,0 +1,98 @@
+---
+title: Quick start
+description: Build a sortable list on plain DOM.
+section: TypeScript
+order: 2
+---
+
+The `@unidnd/dom` package works on plain DOM and has no framework code. The Svelte package uses the same classes. Install the packages first. See [Installation](/docs/typescript/installation).
+
+## The markup
+
+Each item needs two elements. The outer element is the slot. It takes part in the layout. The first child of the slot is the content. The library moves and measures the content, so do not put transforms on the slot.
+
+```html
+<div id="list">
+	<div data-id="a">
+		<div class="unidnd-item" role="button" tabindex="0" aria-roledescription="draggable">
+			Alpha
+		</div>
+	</div>
+	<div data-id="b">
+		<div class="unidnd-item" role="button" tabindex="0" aria-roledescription="draggable">
+			Beta
+		</div>
+	</div>
+	<div data-id="c">
+		<div class="unidnd-item" role="button" tabindex="0" aria-roledescription="draggable">
+			Gamma
+		</div>
+	</div>
+</div>
+```
+
+## Style the items
+
+Import the base stylesheet. It makes touch drags work and stops text selection during a drag. Add the theme if you want the default look. See [Installation](/docs/typescript/installation).
+
+```ts
+import '@unidnd/dom/base.css'
+import '@unidnd/dom/theme.css'
+```
+
+The theme styles the class `unidnd-item`. Add the class to the content element of each item.
+
+## Create the drag
+
+Create one `DomDnd`. Add one container for each list. Add one `DomItem` for each slot.
+
+```ts
+import { DomDnd, DomItem, list } from '@unidnd/dom'
+
+const dnd = new DomDnd()
+const root = document.querySelector<HTMLElement>('#list')!
+const container = dnd.addContainer({ id: 'list', element: root, strategy: list() })
+
+const items = new Map<string, DomItem>()
+for (const [index, slot] of [...root.children].entries()) {
+	if (!(slot instanceof HTMLElement) || !slot.dataset.id) continue
+	const item = new DomItem({ id: slot.dataset.id, element: slot, index })
+	items.set(item.id, item)
+	dnd.addItem(container, item)
+}
+```
+
+`DomDnd` adds the pointer and the keyboard sensor by default. It also draws the ghost and the placeholder, and it scrolls containers near their edge.
+
+## Update the DOM after a drop
+
+The library does not change your DOM. Listen to the `drop` event and move the slot yourself. The `result` has the type `unknown`, because it depends on the strategy. The `result` of the `list()` strategy is `{ index }`. The index counts after the dragged item leaves its old place.
+
+After you reorder the slots, set `item.index` again for each item. The library uses it to find the order of the items.
+
+```ts
+dnd.manager.events.on('drop', ({ item, target }) => {
+	const moved = items.get(item.id)
+	if (!moved) return
+	const { index } = target.result as { index: number }
+	const slots = [...root.children].filter((slot) => slot !== moved.element)
+	slots.splice(index, 0, moved.element)
+	root.replaceChildren(...slots)
+	for (const [position, slot] of slots.entries()) {
+		const entry = items.get((slot as HTMLElement).dataset.id ?? '')
+		if (entry) entry.index = position
+	}
+})
+```
+
+Do the update in the event handler. If your update is asynchronous, give `DomDnd` an `afterDrop` function. See [After a drop](/docs/typescript/after-drop).
+
+## Remove things
+
+`addItem` returns a function that removes the item. Call it when you remove the slot from the page. Call `dnd.removeContainer(container)` to remove a container. Call `dnd.destroy()` to remove everything, for example when you leave the page.
+
+```ts
+const remove = dnd.addItem(container, item)
+remove()
+dnd.destroy()
+```

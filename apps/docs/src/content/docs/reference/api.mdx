@@ -1,0 +1,340 @@
+---
+title: API
+description: Every class, method, property and event of the packages, with examples.
+section: Reference
+order: 2
+---
+
+This page lists the public parts of `@unidnd/dom`, which re-exports `@unidnd/core`. The DOM package and the Svelte package export all of them, so each needs one install. For the components of Svelte, see [DndProvider](/docs/svelte/provider), [Droppable](/docs/svelte/droppable) and [Draggable](/docs/svelte/draggable).
+
+## Which object do I use?
+
+- **`DomDnd`** is the object of the drag. It holds the containers, the items, the sensors and the animations. There is one `DomDnd` for each group of containers.
+- **`DndProvider`** is the Svelte component that makes a `DomDnd` for you. There is no separate Svelte class. See [Get the DomDnd](/docs/svelte/provider#get-the-domdnd) to receive it.
+- **`DragManager`** is the part of `DomDnd` that runs the drag and sends the events. You read it as `dnd.manager`.
+
+## Constructor
+
+```ts
+import { DomDnd } from '@unidnd/dom'
+
+const dnd = new DomDnd()
+```
+
+All options are optional. See [Full configuration](/docs/reference/configuration) for each option and its default.
+
+## Properties
+
+### manager
+
+`dnd.manager: DragManager`
+
+The drag manager of the core. Use it to listen to events and to read the drag that runs.
+
+```ts
+dnd.manager.events.on('drop', (event) => {
+	console.log(event.item.id, 'moved to', event.target.containerId)
+})
+const operation = dnd.manager.operation.value
+```
+
+`manager.operation` is a signal. Its value is the `DragOperation` of the drag that runs, or `null`. See [DragOperation](#dragoperation).
+
+### visuals
+
+`dnd.visuals: Visuals`
+
+The slots that draw the drag. You can replace a slot before a drag starts. See [Visuals](/docs/concepts/visuals).
+
+```ts
+dnd.visuals.placeholder = false
+```
+
+### mode
+
+`dnd.mode: 'pointer' | 'keyboard'`
+
+The input of the current drag, or of the last drag. Use it to show a hint that depends on the input.
+
+### animation
+
+`dnd.animation: ResolvedAnimationConfig`
+
+The timing of the built-in animations, with every value filled. `off` is `true` when the animations are off. Read only. Use `setAnimation` to change it.
+
+### afterDrop and flush
+
+`dnd.afterDrop` and `dnd.flush` are plain properties. A framework adapter sets them. See [Hooks of the adapter](/docs/reference/configuration#hooks-of-the-adapter).
+
+## Methods
+
+### addContainer
+
+`dnd.addContainer(options: DomContainerOptions): DomContainer`
+
+Adds a drop container. Svelte does this in `Droppable`. In TypeScript, call it for each container.
+
+```ts
+const container = dnd.addContainer({
+	id: 'todo',
+	element: document.querySelector('#todo')!,
+	strategy: list()
+})
+```
+
+| Option      | Meaning                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------ |
+| `id`        | The unique id of the container.                                                                  |
+| `element`   | The element of the container. You can set `container.element` later, before the first drag.      |
+| `strategy`  | The strategy that decides what a target is, for example `list()`.                                |
+| `accepts`   | An item type, a list of types, or a function that gets the item. The default accepts every item. |
+| `collision` | A collision algorithm for this container. It replaces the one of `DomDnd`.                       |
+| `data`      | Data that the container carries. The events give it back.                                        |
+| `disabled`  | `true` turns the container off. An item cannot drop into it.                                     |
+
+Returns the `DomContainer`. Its fields are plain properties. Change them when your data changes.
+
+### removeContainer
+
+`dnd.removeContainer(container: DomContainer): void`
+
+Removes a container and its listeners. Call it when the element leaves the page.
+
+### addItem
+
+`dnd.addItem(container: DomContainer, item: DomItem): () => void`
+
+Adds an item to a container and starts the sensors on it. Make the item with `new DomItem(options)`.
+
+```ts
+const remove = dnd.addItem(container, new DomItem({ id: 'a', element: li, index: 0 }))
+```
+
+| Option     | Meaning                                                                            |
+| ---------- | ---------------------------------------------------------------------------------- |
+| `id`       | The unique id of the item.                                                         |
+| `element`  | The layout element. It must not get transforms.                                    |
+| `content`  | The element that moves. The default is the first child of `element`, or `element`. |
+| `handle`   | The element that starts a drag. The default is `content`.                          |
+| `index`    | The place of the item in the container.                                            |
+| `type`     | The type of the item. A container can accept only some types.                      |
+| `data`     | Data that the item carries. The events give it back.                               |
+| `disabled` | `true` turns the item off.                                                         |
+
+Returns a function that removes the item.
+
+### animateLayout
+
+`dnd.animateLayout(applyState, options?): Promise<void>`
+
+Changes many items at once, and moves each item from its old place to the new one. `applyState` changes your data. See [Simulations](/docs/concepts/simulations) for live demos.
+
+```ts
+await dnd.animateLayout(
+	() => {
+		items = items.toSorted((a, b) => a.label.localeCompare(b.label))
+	},
+	{ duration: 400, easing: 'ease-in-out' }
+)
+```
+
+| Option     | Meaning                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `items`    | The ids of the items to animate. The default is each item, except the item that the user drags. |
+| `duration` | The duration in milliseconds. The default is `animation.layout`.                                |
+| `easing`   | Any CSS timing function. The default is `animation.layout`.                                     |
+| `morph`    | Copies the classes that an item lost, so styles that depend on a class change during the move.  |
+
+Returns a promise that resolves when the animation ends. It throws when another layout animation runs. The `layout` slot of the visuals does the movement.
+
+### animateItem
+
+`dnd.animateItem(itemId: string, options): Promise<void>`
+
+Flies one item to a place, with no pointer. Use it to undo a move or to play a move from your code. It throws when a drag runs.
+
+```ts
+await dnd.animateItem('a', {
+	to: { containerId: 'done', target: { index: 0 } },
+	style: 'drop',
+	emitEvents: true
+})
+```
+
+| Option       | Meaning                                                                              |
+| ------------ | ------------------------------------------------------------------------------------ |
+| `to`         | The destination. `target` is the target of the strategy, for example `{ index: 0 }`. |
+| `style`      | `'drop'` (default) flies like a drop. `'return'` flies like a cancelled drag.        |
+| `emitEvents` | `true` sends the `drop` and `dragend` events at the end. The default is `false`.     |
+
+### setAnimation
+
+`dnd.setAnimation(config?: AnimationConfig): void`
+
+Changes the timing of the built-in animations. A value that you leave out keeps its current value. A number or `false` replaces all earlier values.
+
+```ts
+dnd.setAnimation({ drop: 100, siblingShift: { duration: 120, easing: 'ease-out' } })
+```
+
+### onMove
+
+`dnd.onMove(listener: (pointer: Point) => void): () => void`
+
+Calls `listener` on each pointer move during a drag. A plugin uses it. Returns a function that removes the listener.
+
+```ts
+const off = dnd.onMove(({ x, y }) => {
+	hint.style.translate = `${x}px ${y}px`
+})
+```
+
+### isDragging
+
+`dnd.isDragging(): boolean`
+
+Returns `true` while a drag runs.
+
+### drop and cancel
+
+`dnd.drop(): void` and `dnd.cancel(): void`
+
+End the drag that runs, as a drop or as a cancel. The ghost flies, and the events run in the normal order. A sensor calls them. Your code calls them to end a drag with a button or a timer.
+
+### start, move and navigate
+
+`dnd.start(item, pointer, rect, mode): boolean`, `dnd.move(pointer, position): void` and `dnd.navigate(direction): void`
+
+A sensor calls these methods. `start` begins a drag and returns `false` when the item cannot start. `move` gives the new pointer and ghost position. `navigate` moves the ghost with a key. A direction is `'up'`, `'down'`, `'left'`, `'right'`, `'home'` or `'end'`. A normal application does not call them. Write a sensor when you need another input. See [Sensors](/docs/concepts/sensors).
+
+### destroy
+
+`dnd.destroy(): void`
+
+Removes the listeners, the plugins and the containers. Call it when the page part that uses the `DomDnd` goes away. `DndProvider` does it for you.
+
+## Events
+
+`dnd.manager.events.on(name, listener): () => void`
+
+Adds a listener. Returns a function that removes it. In Svelte, `DndProvider` has a prop for each event. See [Events and announcements](/docs/svelte/events).
+
+```ts
+const off = dnd.manager.events.on('dragover', ({ over }) => {
+	if (over) console.log(over.containerId, over.target)
+})
+```
+
+| Event          | Payload                    | When                                                                    |
+| -------------- | -------------------------- | ----------------------------------------------------------------------- |
+| `dragstart`    | `{ operation }`            | A drag starts.                                                          |
+| `dragover`     | `{ operation, over }`      | The item moves over a target. `over` is `null` with no target under it. |
+| `beforedrop`   | `{ item, source, target }` | The user releases the item over a target. The ghost flies after it.     |
+| `beforecancel` | `{ operation }`            | A drag is cancelled. The ghost flies back after it.                     |
+| `drop`         | `{ item, source, target }` | The ghost lands. Change your data here.                                 |
+| `dragend`      | `{ operation, drop }`      | The drag ends. `drop` is `null` after a cancel.                         |
+
+An error in a listener does not stop the drag or the other listeners. The library reports it with `reportError`.
+
+The order of a drop is `beforedrop`, the flight, `drop`, `dragend`. The order of a cancel is `beforecancel`, the flight, `dragend`.
+
+In `beforedrop` and `drop`, `source` is `{ containerId, target }` of the origin. `target` is `{ containerId, result }` of the destination. `result` comes from the strategy, for example `{ index }` for a list.
+
+## DragOperation
+
+`dnd.manager.operation.value`
+
+The state of one drag. These fields are signals. Read them inside an `effect`, or with `.peek()` for one value.
+
+| Field          | Meaning                                                   |
+| -------------- | --------------------------------------------------------- |
+| `item`         | The `ItemInfo` of the dragged item: `id`, `type`, `data`. |
+| `status`       | `'dragging'`, `'dropping'`, `'cancelling'` or `'done'`.   |
+| `pointer`      | The viewport position of the pointer.                     |
+| `position`     | The viewport position of the ghost, after the modifiers.  |
+| `size`         | The size of the ghost.                                    |
+| `over`         | The container and the target under the ghost, or `null`.  |
+| `placement`    | The rect where the item will go, or `null`.               |
+| `displacement` | The offsets of the items that move away.                  |
+| `initialRect`  | The rect of the item when the drag started. Not a signal. |
+
+## Strategies
+
+| Function     | Use it for                                    |
+| ------------ | --------------------------------------------- |
+| `list()`     | A sortable list, vertical or horizontal.      |
+| `grid()`     | A sortable grid.                              |
+| `freeGrid()` | A grid where an item can stay in any cell.    |
+| `target()`   | A zone that accepts a drop and does not sort. |
+
+See [Strategies](/docs/concepts/strategies).
+
+## Collision, modifiers and sensors
+
+| Export                                                             | Kind      | Meaning                                                                      |
+| ------------------------------------------------------------------ | --------- | ---------------------------------------------------------------------------- |
+| `centerPoint`, `closestCenter`, `cursorOver`, `overlap(threshold)` | Collision | Algorithms that find the target. `overlap` takes pixels or a percent string. |
+| `restrictToHorizontalAxis`, `restrictToVerticalAxis`               | Modifier  | Keep the ghost on one axis.                                                  |
+| `restrictToBounds`, `snapToGrid(step)`                             | Modifier  | Keep the ghost in bounds, or snap it to a grid.                              |
+| `pointerSensor(options)`, `keyboardSensor()`                       | Sensor    | The pointer and the keyboard.                                                |
+| `distance(px, tolerance?)`, `delay(ms, tolerance?)`                | Condition | Conditions for the pointer sensor.                                           |
+| `autoScroll(options)`                                              | Plugin    | Scrolls containers near their edge.                                          |
+
+## Helpers
+
+### moveItem
+
+`moveItem(items, id, index): T[]`
+
+Returns a copy of `items` where the item `id` sits at `index`. The index counts after the item leaves its old place. An unknown `id` returns an unchanged copy.
+
+```ts
+dnd.manager.events.on('drop', ({ item, target }) => {
+	const { index } = target.result as { index: number }
+	items = moveItem(items, item.id, index)
+})
+```
+
+### moveBetween
+
+`moveBetween(containers, id, to, index): Record<string, T[]>`
+
+Returns a copy of an object of lists where the item `id` moves to the list `to`. Use it for a board.
+
+```ts
+dnd.manager.events.on('drop', ({ item, target }) => {
+	const { index } = target.result as { index: number }
+	columns = moveBetween(columns, item.id, target.containerId, index)
+})
+```
+
+### dwell
+
+`dwell(dnd, element, options): () => void`
+
+Tracks the drag pointer over an element. Use it to open a collapsed group while an item hovers over it. Returns a function that stops it.
+
+```ts
+const stop = dwell(dnd, header, {
+	delay: 600,
+	onDwell: () => (open = true)
+})
+```
+
+| Option    | Meaning                                                                                 |
+| --------- | --------------------------------------------------------------------------------------- |
+| `delay`   | The time in ms that the pointer must stay. The default is 600.                          |
+| `accepts` | A function that tells if the dragged item can start the dwell. The default accepts all. |
+| `onEnter` | Runs when the pointer enters the element.                                               |
+| `onLeave` | Runs when the pointer leaves, or the drag ends over the element.                        |
+| `onDwell` | Runs one time when the pointer stays. The pointer must leave to run it again.           |
+
+### flipLayout and overlayLayout
+
+The layout functions of the `layout` slot. See [Layout functions](/docs/concepts/simulations#layout-functions).
+
+### setDebugZones and toggleDebugZones
+
+`setDebugZones(on: boolean): void` and `toggleDebugZones(): boolean`
+
+Show the drop zones of the drag that runs, and of each next drag. Use them to debug a strategy.

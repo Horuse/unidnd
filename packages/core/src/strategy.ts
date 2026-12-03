@@ -1,0 +1,59 @@
+import type { Zone } from './collision'
+import type { Rect, Size, Vector } from './geometry'
+import type { Container, ContainerId, Direction, ItemId, ItemInfo, Leave, Placement } from './types'
+
+export interface StrategyContext {
+	readonly container: Container
+	readonly item: ItemInfo
+	/** Viewport rect of the item when the drag started. */
+	readonly rect: Rect
+	readonly originContainerId: ContainerId
+	/** `true` when the drag started in this container. */
+	readonly isOrigin: boolean
+}
+
+/**
+ * Defines how one container accepts a dragged item. The strategy owns the meaning of `TTarget` (for
+ * example a list index or a grid cell). The manager does not read `TTarget`.
+ */
+export interface Strategy<TTarget = unknown, TResult = unknown> {
+	readonly kind: string
+	/**
+	 * `true` when a virtualizer renders only some items. The scroll position of the container is
+	 * then not saved on drop.
+	 */
+	readonly virtualized?: boolean
+	/** `false` when the keyboard cannot move an item into this container. The default is `true`. */
+	readonly keyboardAcross?: boolean
+	createSession(context: StrategyContext): StrategySession<TTarget, TResult>
+}
+
+/**
+ * State of one strategy for one drag. Each method that takes `target` gets the current target in
+ * this container, or `null` when the drag is not over it.
+ */
+export interface StrategySession<TTarget = unknown, TResult = unknown> {
+	/**
+	 * Target that matches the start place of the item. `null` when the item comes from another
+	 * container.
+	 */
+	origin(): TTarget | null
+	/** Zones in viewport space. The collision algorithm selects one of them. */
+	zones(): readonly Zone<TTarget>[]
+	equals(a: TTarget, b: TTarget): boolean
+	/** Where the item goes for `target`. */
+	placement(target: TTarget | null): Placement | null
+	/** Offset of each item that must move away for `target`. */
+	displacement(target: TTarget | null): ReadonlyMap<ItemId, Vector>
+	/** Extra size that the container needs for `target`. */
+	growth(target: TTarget | null): Size | null
+	/** Next target for a keyboard move, or `null` to stay. */
+	navigate(current: TTarget | null, direction: Direction): TTarget | null
+	/** `true` when a key moves the drag out of this container instead of inside it. */
+	leavesContainer?(direction: Direction): boolean
+	/** Value that the drop event gives to the user. */
+	result(target: TTarget): TResult
+	/** The gap that the item leaves when it drops into another container. */
+	leave?(): Leave | null
+	dispose(): void
+}

@@ -1,0 +1,68 @@
+---
+title: Droppable
+description: Register a container that accepts items and decide what a drop target is.
+section: Svelte
+order: 4
+---
+
+`Droppable` registers one container. It renders a `div`, and it passes other props, such as `class`, to that `div`.
+
+```svelte
+<script lang="ts">
+	import { Draggable, Droppable, list, moveItem } from '@unidnd/svelte'
+
+	let items = $state(['one', 'two', 'three'])
+</script>
+
+<Droppable
+	id="tasks"
+	strategy={list()}
+	ondrop={({ item, result }) => (items = moveItem(items, item.id, result.index))}
+>
+	{#each items as id, index (id)}
+		<Draggable {id} {index}>{id}</Draggable>
+	{/each}
+</Droppable>
+```
+
+## The id
+
+Each container needs an `id` that is unique in its provider. The id appears in events, in the `source` of a drop, and in the `data-unidnd-container` attribute.
+
+## The strategy
+
+The `strategy` prop decides what a drop target is. A list uses an index. A free grid uses a column and a row. See [Strategies](/docs/concepts/strategies).
+
+The strategy sets the type of `result` in `ondrop`. For `list()` and `grid()`, the result is `{ index }`. For `target()`, it is `true`.
+
+## The drop event
+
+`ondrop` runs when an item drops into this container. The event has three fields:
+
+- `item`: the item that dropped. It has `id`, `type` and `data`.
+- `result`: the value that the strategy gives.
+- `source`: the container that the item came from, and the position there.
+
+The library does not change your data. Update your state in `ondrop`.
+
+## Accept items
+
+By default, a container accepts every item. Use `accepts` to limit it. Give an item type, a list of types, or a function.
+
+```svelte
+<Droppable id="done" strategy={list()} accepts="task">...</Droppable>
+<Droppable id="trash" strategy={target()} accepts={(item) => item.data?.deletable === true}>
+	...
+</Droppable>
+```
+
+Set the `type` prop on a `Draggable` to match it with `accepts`.
+
+## Turn a container off
+
+Set `disabled` to stop items from other containers from dropping into this container. An item that starts in a disabled container can still move inside it.
+
+## Data and collision
+
+- `data` is an object that your code reads later from the container.
+- `collision` replaces the collision algorithm for this container. See [Collision](/docs/concepts/collision).

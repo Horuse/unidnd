@@ -1,0 +1,42 @@
+{
+	"name": "@unidnd/core",
+	"version": "0.1.0",
+	"description": "Drag and drop core: drag manager, drop strategies, collision algorithms and modifiers.",
+	"keywords": [
+		"dnd",
+		"drag-and-drop",
+		"sortable"
+	],
+	"homepage": "https://unidnd.vercel.app",
+	"bugs": "https://github.com/Horuse/unidnd/issues",
+	"license": "MIT",
+	"author": "Horuse",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Horuse/unidnd.git",
+		"directory": "packages/core"
+	},
+	"files": [
+		"dist",
+		"!dist/**/*.aot.ts"
+	],
+	"type": "module",
+	"sideEffects": false,
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "bun build ./src/index.ts --outdir dist --target browser --format esm --packages external --sourcemap=linked --dts",
+		"typecheck": "bun check --no-script",
+		"test": "bun test --pass-with-no-tests"
+	},
+	"dependencies": {
+		"alien-signals": "3.2.1"
+	}
+}

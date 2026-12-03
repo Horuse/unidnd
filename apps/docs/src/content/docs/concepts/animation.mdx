@@ -1,0 +1,74 @@
+---
+title: Animation
+description: Set the timing of the built-in animations.
+section: Concepts
+order: 6
+---
+
+Use the `animation` option to set the timing. It has three forms.
+
+```ts
+// One number: the duration of every animation
+new DomDnd({ animation: 150 })
+
+// An object: set the parts that you need. The others keep their default
+new DomDnd({
+	animation: {
+		drop: 200,
+		siblingShift: { duration: 150, easing: 'ease-out' }
+	}
+})
+
+// false: no animations
+new DomDnd({ animation: false })
+```
+
+A number in an object sets the duration in milliseconds. An object `{ duration, easing }` also sets the `easing`. The `easing` is any CSS timing function. You can change the timing during the page life with `dnd.setAnimation(config)`.
+
+| Key              | What it animates                                                           |
+| ---------------- | -------------------------------------------------------------------------- |
+| `siblingShift`   | Items that move away to make room, and the growth of the target container. |
+| `ghostResize`    | The size change of the ghost between containers.                           |
+| `ghostLift`      | The scale of the ghost when the drag starts and ends.                      |
+| `drop`           | The flight of the ghost to the target on drop.                             |
+| `return`         | The flight of the ghost to its start place on cancel.                      |
+| `slotCollapse`   | The close of the empty slot when an item drops into another container.     |
+| `layout`         | The default for `animateLayout`.                                           |
+| `keyboardFlight` | The flight of the ghost for each key press.                                |
+
+## Reduced motion
+
+When the user sets "reduce motion" in the system, every animation has the duration `0`. Your values do not change this. A user who needs less motion gets no animation. The `off` field of `dnd.animation` is `true` then.
+
+## Look of the ghost
+
+The look of the ghost is CSS. The ghost has the class `unidnd-ghost` and the attribute `data-status`. The value is `dragging` while the user holds the item. It changes to `dropping` or `cancelling` when the flight starts.
+
+```css
+.unidnd-ghost {
+	opacity: 0.9;
+}
+.unidnd-ghost[data-status='dragging'] {
+	scale: 1.03;
+}
+```
+
+The library writes the CSS variables `--unidnd-lift` and `--unidnd-resize` on the ghost. They come from `ghostLift` and `ghostResize`, and the base stylesheet uses them. Change the timing with the `animation` option, not with CSS.
+
+## Placeholder
+
+The placeholder is a slot of the [visuals](/docs/concepts/visuals#placeholder), so its timing is an option of the slot and not of `animation`. `fadePlaceholder` is the default. Each target gets its own box, and the box fades in. `slidePlaceholder` moves one box from target to target.
+
+```ts
+import { DomDnd, slidePlaceholder } from '@unidnd/dom'
+
+new DomDnd({
+	visuals: { placeholder: slidePlaceholder({ slide: { duration: 180 } }) }
+})
+```
+
+Both functions take `show` and `hide`. Each has a `delay`, a `duration` and an `easing`. The `delay` of `show` prevents flicker when the pointer crosses targets fast. `animation: false` and reduced motion remove these times too.
+
+## Turn animations off
+
+`animation: false` turns off every animation. A duration of `0` in one key makes one animation instant. To change a part of the visuals in another way, see [Visuals](/docs/concepts/visuals).

@@ -1,0 +1,51 @@
+{
+	"name": "@unidnd/dom",
+	"version": "0.1.0",
+	"description": "Drag and drop for the DOM: sensors, ghost, animations, auto scroll, and list, grid and free grid strategies.",
+	"keywords": [
+		"animation",
+		"dnd",
+		"dom",
+		"drag-and-drop",
+		"sortable"
+	],
+	"homepage": "https://unidnd.vercel.app",
+	"bugs": "https://github.com/Horuse/unidnd/issues",
+	"license": "MIT",
+	"author": "Horuse",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Horuse/unidnd.git",
+		"directory": "packages/dom"
+	},
+	"files": [
+		"dist",
+		"!dist/**/*.aot.ts"
+	],
+	"type": "module",
+	"sideEffects": [
+		"**/*.css"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./base.css": "./dist/base.css",
+		"./theme.css": "./dist/theme.css"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "bun build ./src/index.ts --outdir dist --target browser --format esm --packages external --sourcemap=linked --dts && cp src/base.css src/theme.css dist/",
+		"typecheck": "bun check --no-script",
+		"test": "bun test --pass-with-no-tests"
+	},
+	"dependencies": {
+		"@unidnd/core": "workspace:*"
+	},
+	"devDependencies": {
+		"@happy-dom/global-registrator": "^21.0.4"
+	}
+}

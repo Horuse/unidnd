@@ -1,0 +1,243 @@
+---
+import IconSvelte from '~icons/vscode-icons/file-type-svelte'
+import IconTs from '~icons/vscode-icons/file-type-typescript-official'
+import CodeBlock from '../components/CodeBlock.astro'
+import InstallTabs from '../components/InstallTabs.astro'
+import { FRAMEWORKS } from '../lib/nav'
+import Switch from '../components/Switch.astro'
+import PackageCards from '../components/PackageCards.astro'
+import Layout from '../layouts/Layout.astro'
+import HeroDemo from '../lib/components/HeroDemo.svelte'
+
+const features = [
+	{
+		title: 'Framework agnostic',
+		text: 'The core has no DOM code and no framework code. Adapters connect it to a framework.'
+	},
+	{
+		title: 'Strategies',
+		text: 'Each container decides what a drop target is. A list uses an index. A free grid uses a column and a row.'
+	},
+	{
+		title: 'Extensible',
+		text: 'Replace sensors, modifiers, collision detection and the look of the ghost.'
+	},
+	{
+		title: 'Animated',
+		text: 'Items move, drop and return with built-in animations that you can tune.'
+	},
+	{
+		title: 'Accessible',
+		text: 'Every drag works with the keyboard. Screen readers hear each step of a drag.'
+	},
+	{
+		title: 'Typed',
+		text: 'Written in TypeScript. The result of a drop has the type that the strategy gives.'
+	}
+]
+
+const sample = `<script lang="ts">
+	import { DndProvider, Draggable, Droppable, list, moveItem } from '@unidnd/svelte'
+
+	let items = $state(['one', 'two', 'three'])
+</script>
+
+<DndProvider>
+	<Droppable
+		id="list"
+		strategy={list()}
+		ondrop={({ item, result }) => (items = moveItem(items, item.id, result.index))}
+	>
+		{#each items as id, index (id)}
+			<Draggable {id} {index}>{id}</Draggable>
+		{/each}
+	</Droppable>
+</DndProvider>`
+
+const typescriptSample = `import { moveItem } from '@unidnd/dom'
+import { DomDnd, DomItem, list } from '@unidnd/dom'
+import '@unidnd/dom/base.css'
+import '@unidnd/dom/theme.css'
+
+const dnd = new DomDnd()
+const root = document.querySelector<HTMLElement>('#list')!
+const container = dnd.addContainer({ id: 'list', element: root, strategy: list() })
+
+const items = new Map<string, DomItem>()
+for (const [index, element] of [...root.children].entries()) {
+	const item = new DomItem({ id: element.id, element: element as HTMLElement, index })
+	items.set(item.id, item)
+	dnd.addItem(container, item)
+}
+
+let order = [...items.keys()]
+dnd.manager.events.on('drop', ({ item, target }) => {
+	const { index } = target.result as { index: number }
+	order = moveItem(order, item.id, index)
+	for (const [position, id] of order.entries()) {
+		const entry = items.get(id)!
+		entry.index = position
+		root.append(entry.element)
+	}
+})`
+
+const typescriptHtml = `<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>Sortable list</title>
+		<link rel="stylesheet" href="./style.css" />
+	</head>
+	<body>
+		<div id="list">
+			<div id="one" class="unidnd-item" tabindex="0" role="button">one</div>
+			<div id="two" class="unidnd-item" tabindex="0" role="button">two</div>
+			<div id="three" class="unidnd-item" tabindex="0" role="button">three</div>
+		</div>
+		<script type="module" src="./list.ts"></script>
+	</body>
+</html>`
+
+const typescriptStyle = `#list {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	max-width: 24rem;
+}`
+
+const examples = [
+	['Vertical List', '/examples/svelte/vertical'],
+	['Multi Container', '/examples/svelte/multi-container'],
+	['Widgets Grid', '/examples/svelte/widgets-grid'],
+	['Sidebar', '/examples/svelte/sidebar'],
+	['Filtered Board', '/examples/svelte/filtered-board'],
+	['Custom Visuals', '/examples/svelte/custom-visuals']
+]
+
+const icons = { svelte: IconSvelte, typescript: IconTs }
+---
+
+<Layout
+	title="Drag and drop toolkit"
+	description="unidnd is a modular toolkit for drag and drop. Sort lists, move items on a free grid and between containers, with a framework-agnostic core."
+	markdown={false}
+	landing
+>
+	<main class="mx-auto max-w-5xl px-6 py-16 lg:py-24">
+		<section class="text-center">
+			<p class="text-primary text-sm font-medium">Drag and drop toolkit</p>
+			<h1 class="mx-auto mt-3 max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">
+				Drag and drop for any interface
+			</h1>
+			<p class="text-muted-foreground mx-auto mt-6 max-w-2xl text-lg">
+				Sort lists, move items on a free grid, drop them on target zones and move them between
+				containers. A framework-agnostic core, with an adapter for Svelte.
+			</p>
+			<div class="mt-8 flex justify-center">
+				<Switch
+					name="hero-framework"
+					label="Framework"
+					initialFrom="framework"
+					options={FRAMEWORKS.map(({ id, title }) => ({ id, label: title, icon: icons[id] }))}
+				/>
+			</div>
+			<div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+				{
+					FRAMEWORKS.map(({ id, title, start }) => (
+						<a
+							data-demo-for={id}
+							href={start}
+							class="bg-primary text-primary-foreground rounded-lg px-5 py-2.5 text-sm font-medium transition-opacity hover:opacity-90"
+						>
+							Get started with {title}
+						</a>
+					))
+				}
+				<a
+					data-examples-link
+					href="/examples/svelte/vertical"
+					class="bg-card hover:bg-accent rounded-lg border px-5 py-2.5 text-sm font-medium transition-colors"
+				>
+					Examples
+				</a>
+			</div>
+			<div class="mx-auto mt-12 max-w-3xl">
+				<HeroDemo client:load />
+				<p class="text-muted-foreground mt-3 text-sm">
+					Try it. Drag a friend to a new place, or put it to sleep.
+				</p>
+			</div>
+			<div class="mx-auto mt-10 max-w-xl text-left">
+				<div data-demo-for="svelte"><InstallTabs pkg="@unidnd/svelte" /></div>
+				<div data-demo-for="typescript"><InstallTabs pkg="@unidnd/dom" /></div>
+			</div>
+		</section>
+
+		<section class="mt-24">
+			<h2 class="text-2xl font-semibold tracking-tight">A sortable list in a few lines</h2>
+			<p class="text-muted-foreground mt-2">
+				The same list in Svelte and in plain TypeScript. The library does not change your data. You
+				update it when an item drops.
+			</p>
+			<div class="mt-6">
+				<Switch
+					name="sample"
+					label="Language"
+					class="mb-4"
+					initialFrom="framework"
+					options={FRAMEWORKS.map(({ id, title }) => ({ id, label: title }))}
+				/>
+				<div data-switch-panel="svelte" data-switch-for="sample">
+					<CodeBlock files={[{ name: 'List.svelte', code: sample, lang: 'svelte' }]} />
+				</div>
+				<div data-switch-panel="typescript" data-switch-for="sample" hidden>
+					<CodeBlock
+						files={[
+							{ name: 'index.html', code: typescriptHtml, lang: 'html' },
+							{ name: 'list.ts', code: typescriptSample, lang: 'ts' },
+							{ name: 'style.css', code: typescriptStyle, lang: 'css' }
+						]}
+					/>
+				</div>
+			</div>
+		</section>
+
+		<section class="mt-24">
+			<h2 class="text-2xl font-semibold tracking-tight">Why unidnd</h2>
+			<ul class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+				{
+					features.map((feature) => (
+						<li class="bg-card rounded-xl border p-5">
+							<h3 class="text-base font-semibold">{feature.title}</h3>
+							<p class="text-muted-foreground mt-2 text-sm">{feature.text}</p>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<section class="mt-24">
+			<h2 class="text-2xl font-semibold tracking-tight">Choose your stack</h2>
+			<PackageCards />
+		</section>
+
+		<section class="mt-24">
+			<h2 class="text-2xl font-semibold tracking-tight">See it work</h2>
+			<p class="text-muted-foreground mt-2">Each example runs on the page, with its source.</p>
+			<ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{
+					examples.map(([title, href]) => (
+						<li>
+							<a
+								href={href}
+								class="bg-card hover:bg-accent/50 block rounded-xl border p-4 text-sm font-medium transition-colors"
+							>
+								{title}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+	</main>
+</Layout>

@@ -1,0 +1,59 @@
+---
+title: Multiple containers
+description: Move items between containers and limit which items a container accepts.
+section: Concepts
+order: 2
+---
+
+Put several `Droppable` components in one provider. An item can drop into any container that accepts it.
+
+## Move between containers
+
+Keep the items of all containers in one object. Use `moveBetween` in each `ondrop`. It removes the item from its old container and inserts it at the index.
+
+```svelte
+<script lang="ts">
+	import { DndProvider, Draggable, Droppable, list, moveBetween } from '@unidnd/svelte'
+
+	let columns = $state({
+		todo: [{ id: '1' }, { id: '2' }],
+		done: [{ id: '3' }]
+	})
+</script>
+
+<DndProvider>
+	{#each Object.entries(columns) as [columnId, cards] (columnId)}
+		<Droppable
+			id={columnId}
+			strategy={list()}
+			ondrop={({ item, result }) =>
+				(columns = moveBetween(columns, item.id, columnId, result.index))}
+		>
+			{#each cards as card, index (card.id)}
+				<Draggable id={card.id} {index}>{card.id}</Draggable>
+			{/each}
+		</Droppable>
+	{/each}
+</DndProvider>
+```
+
+`moveBetween` returns a new object. An unknown item or container leaves the data unchanged.
+
+## Accept only some items
+
+Give each `Draggable` a `type`. Give each `Droppable` the types that it accepts.
+
+```svelte
+<Draggable id="a" index={0} type="task">...</Draggable>
+<Droppable id="done" strategy={list()} accepts="task">...</Droppable>
+```
+
+`accepts` also takes a list of types or a function that receives the item.
+
+An item can always return to its own container. A container that rejects an item is not a drop target for it.
+
+## Scroll between containers
+
+A board with columns that scroll needs two things. Each column is a `Droppable` with an overflow style, and it scrolls by itself. The element that holds the columns needs the `data-unidnd-scroll` attribute when it scrolls too. Auto scroll uses both. See [Plugins](/docs/concepts/plugins).
+
+See the multi container example for [Svelte](/examples/svelte/multi-container) and for [TypeScript](/examples/typescript/multi-container).

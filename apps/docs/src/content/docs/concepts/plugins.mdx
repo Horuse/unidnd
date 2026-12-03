@@ -1,0 +1,58 @@
+---
+title: Plugins
+description: Extend a drag with auto scroll and your own plugins.
+section: Concepts
+order: 8
+---
+
+A plugin extends a `DomDnd`. It is a function that receives the instance and returns a function that removes the extension. The default list has one plugin, `autoScroll()`.
+
+```ts
+import { autoScroll, DomDnd } from '@unidnd/dom'
+
+const dnd = new DomDnd({ plugins: [autoScroll({ maxSpeed: 20 })] })
+```
+
+A list that you give replaces the default. Give `plugins: []` to turn auto scroll off.
+
+## Auto scroll
+
+During a pointer drag, auto scroll scrolls an element when the pointer is near its edge. The element must overflow. Auto scroll handles every `Droppable` container and every element with the `data-unidnd-scroll` attribute.
+
+| Option       | Meaning                                                    | Default |
+| ------------ | ---------------------------------------------------------- | ------- |
+| `zoneRatio`  | The size of the edge area as a part of the container size. | `0.3`   |
+| `maxSpeed`   | The largest speed in px per frame at 60 frames per second. | `30`    |
+| `stopOnDrop` | Stops the scroll when the pointer lifts over a target.     | `false` |
+
+Auto scroll does not run for keyboard drags.
+
+## Dwell
+
+`dwell` tracks the element under the drag pointer. Use it to open something that the drag needs, for example a collapsed group.
+
+```ts
+import { dwell } from '@unidnd/dom'
+
+const stop = dwell(dnd, folderElement, {
+	delay: 600,
+	onDwell: () => openFolder()
+})
+```
+
+Options: `delay` (default 600 ms), `accepts`, `onEnter`, `onLeave` and `onDwell`. `onDwell` runs once when the pointer stays on the element. The pointer must leave to run it again. `dwell` returns a function that stops it.
+
+## Try it
+
+<Demo slug="plugins" />
+
+## Write a plugin
+
+```ts
+import type { Plugin } from '@unidnd/dom'
+
+const logger: Plugin = (dnd) => {
+	const off = dnd.manager.events.on('drop', ({ item }) => console.log('dropped', item.id))
+	return off
+}
+```

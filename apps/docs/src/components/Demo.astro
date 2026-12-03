@@ -1,0 +1,52 @@
+---
+import DemoView from '../lib/components/DemoView.svelte'
+import { svelteExampleFor, typescriptExampleFor } from '../lib/examples'
+import IconChevron from '~icons/fluent/chevron-right-24-regular'
+import IconCode from '~icons/fluent/code-24-regular'
+import CodeBlock from './CodeBlock.astro'
+
+interface Props {
+	slug: string
+}
+
+const { slug } = Astro.props
+const variants = [
+	{ framework: 'svelte' as const, example: svelteExampleFor(slug) },
+	{ framework: 'typescript' as const, example: typescriptExampleFor(slug) }
+].flatMap(({ framework, example }) => (example ? [{ framework, example }] : []))
+---
+
+<div class="not-prose my-6" data-demo>
+	{
+		variants.map(({ framework, example }) => (
+			<div data-demo-for={framework}>
+				<div class="rounded-xl border bg-card p-4 lg:p-6">
+					<DemoView client:visible slug={slug} framework={framework} />
+				</div>
+				<details class="group mt-3">
+					<summary class="bg-card text-muted-foreground hover:bg-accent hover:text-foreground inline-flex cursor-pointer list-none items-center gap-2 rounded-xl border px-3 py-1.5 text-sm font-medium transition-colors select-none [&::-webkit-details-marker]:hidden">
+						<IconCode class="size-4" />
+						Show code
+						<IconChevron class="size-4 transition-transform duration-200 group-open:rotate-90" />
+					</summary>
+					<div class="demo-code mt-3">
+						<CodeBlock files={example.files} />
+					</div>
+				</details>
+			</div>
+		))
+	}
+</div>
+
+<style is:global>
+	.demo-code {
+		animation: demo-code-in 0.2s ease-out;
+	}
+
+	@keyframes demo-code-in {
+		from {
+			opacity: 0;
+			transform: translateY(-0.5rem);
+		}
+	}
+</style>

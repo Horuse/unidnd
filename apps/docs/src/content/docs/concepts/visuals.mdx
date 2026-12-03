@@ -1,0 +1,202 @@
+---
+title: Visuals
+description: The visual parts of a drag, what each part does, and how to replace or turn off one of them.
+section: Concepts
+order: 7
+---
+
+A drag has nine visual parts. Each part is a slot in the `visuals` option. A slot is a function, or `false` to turn it off. A slot that you leave out keeps its default.
+
+```ts
+const dnd = new DomDnd({
+	visuals: {
+		source: false,
+		placeholder: line,
+		fly: springDrop
+	}
+})
+```
+
+In Svelte, give the same object to `options` of `DndProvider`.
+
+```svelte
+<DndProvider options={{ visuals: { source: false, placeholder: line } }}>...</DndProvider>
+```
+
+## What to change
+
+| You want                                             | Change this                                  |
+| ---------------------------------------------------- | -------------------------------------------- |
+| The ghost to look or move in another way             | `ghost`                                      |
+| The original item to stay visible during the drag    | `source: false`, or your own `source`        |
+| A line or an own marker in place of the dashed box   | `placeholder`                                |
+| No gap that opens, only a line between the items     | `displace: false` and your own `placeholder` |
+| A different landing of the item                      | `fly`                                        |
+| The gap of the old container to close in another way | `collapse`                                   |
+| Another animation for `animateLayout`                | `layout`                                     |
+| No change of the cursor and the text selection       | `page: false`                                |
+| A container that does not get larger for the item    | `grow: false`                                |
+
+## The slots
+
+| Slot          | Default                                                  | Type       |
+| ------------- | -------------------------------------------------------- | ---------- |
+| `source`      | Sets `opacity: 0` on the dragged element.                | `Mount`    |
+| `ghost`       | Adds a copy of the element to `body`.                    | `Mount`    |
+| `placeholder` | Shows a box at the drop place.                           | `Mount`    |
+| `displace`    | Moves the neighbours away with a CSS transition.         | `Mount`    |
+| `grow`        | Adds padding to a container that needs more space.       | `Mount`    |
+| `page`        | Shows the grab cursor and blocks text selection.         | `Mount`    |
+| `fly`         | Moves the ghost to its place in a straight line.         | `Fly`      |
+| `collapse`    | Closes the gap that an item leaves in its old container. | `Collapse` |
+| `layout`      | `flipLayout`. Moves items after `animateLayout`.         | `Layout`   |
+
+## Mount
+
+A `Mount` starts when the drag starts. It receives a `SlotContext` and returns a function. The library runs that function when the drag ends. The function must remove what the slot made.
+
+| Field        | Meaning                                                                                              |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| `operation`  | The drag. Its fields are signals: `position`, `size`, `status`, `over`, `placement`, `displacement`. |
+| `dragged`    | The `DomItem` that the user drags. `undefined` when it is not in a container.                        |
+| `containers` | The containers by id.                                                                                |
+| `config`     | A function that returns the timing of the animations. Call it when you need it.                      |
+
+To follow a signal, run `effect` and read the signal inside it. The effect runs again when the signal changes.
+
+## source
+
+The default hides the dragged element, because the ghost shows it. Turn it off when the original must stay visible, for example when a drag copies an item from a library.
+
+```ts
+const dnd = new DomDnd({ visuals: { source: false } })
+```
+
+To dim the original and not hide it, write your own slot.
+
+```ts
+const dim: Mount = ({ dragged }) => {
+	if (!dragged) return () => undefined
+	dragged.content.style.opacity = '0.3'
+	return () => {
+		dragged.content.style.opacity = ''
+	}
+}
+```
+
+## ghost
+
+The default copies the dragged element and adds the copy to `body`. The copy has the class `unidnd-ghost` and follows `operation.position`. See [HTML attributes](/docs/reference/html-attributes) for the CSS hooks. For a change of the look, CSS is enough.
+
+Write your own `ghost` slot when the ghost needs its own behavior, for example a tilt with the speed of the pointer. The [Custom visuals example](#example-a-playful-card) does this.
+
+In Svelte, the `ghost` snippet of `DndProvider` is the simpler way to draw a ghost. See [Custom ghost](/docs/svelte/custom-ghost). A provider with a `ghost` snippet sets `visuals.ghost` to `false`.
+
+`ghost: false` shows no ghost. Use it when you draw the drag in another way.
+
+## placeholder
+
+The default is `fadePlaceholder()`. It shows a dashed box at the drop place. `slidePlaceholder()` shows one box that moves from target to target. Both take the timing of the box. See [Animation](/docs/concepts/animation#placeholder). Turn the slot off when the neighbours that move away are enough.
+
+```ts
+const dnd = new DomDnd({ visuals: { placeholder: false } })
+```
+
+To show a line between two items, write your own slot. Read `operation.placement`. It holds the rect of the drop place in viewport coordinates.
+
+```ts
+const line: Mount = ({ operation }) => {
+	const bar = document.createElement('div')
+	bar.className = 'drop-line'
+	document.body.append(bar)
+	const stop = effect(() => {
+		const rect = operation.placement.value?.rect
+		bar.hidden = rect === undefined
+		if (rect) {
+			bar.style.translate = `${rect.x}px ${rect.y}px`
+			bar.style.width = `${rect.width}px`
+		}
+		return undefined
+	})
+	return () => {
+		stop()
+		bar.remove()
+	}
+}
+```
+
+```css
+.drop-line {
+	position: fixed;
+	top: 0;
+	left: 0;
+	height: 3px;
+	border-radius: 2px;
+	background: royalblue;
+	pointer-events: none;
+}
+```
+
+## displace
+
+The default moves each neighbour by the offset that the strategy gives. The move is a CSS transition with the time `animation.siblingShift`. The slot sets `z-index: 9998` on the moving neighbours, so they stay above the placeholder. This can put them above a sticky header or an overlay that has a lower `z-index`. Give such an element a `z-index` above 9998, or turn the slot off. With `displace: false`, the neighbours stay and no gap opens. Combine it with a `placeholder` that is a line.
+
+```ts
+const dnd = new DomDnd({ visuals: { displace: false, placeholder: line } })
+```
+
+## grow
+
+A strategy can ask for more space, for example when the item is taller than the container. The default adds padding to the container. Turn it off when the container has a fixed size and you handle the overflow yourself.
+
+## page
+
+The default sets the cursor `grabbing` on the whole page, blocks text selection and clears the current selection. Turn it off when you set the cursor yourself.
+
+## fly
+
+The `fly` slot moves the ghost when the drag ends, and after each key press of a keyboard drag. It receives a `Flight` after the context.
+
+| Field         | Meaning                                                                              |
+| ------------- | ------------------------------------------------------------------------------------ |
+| `kind`        | `'drop'`, `'cancel'` or `'keyboard'`.                                                |
+| `to`          | A function that returns the rect of the place. Call it often, the place can move.    |
+| `timing`      | The `duration` and the `easing` from `animation.drop`, `return` or `keyboardFlight`. |
+| `containerId` | The container that holds the place.                                                  |
+
+The slot writes the new position to `operation.position` and returns a `Motion`. The ghost lands when `motion.finished` resolves. `animateItem` uses this slot too.
+
+```ts
+const springDrop: Fly = ({ operation }, flight) =>
+	tweenPoint(
+		operation.position.peek(),
+		flight.to,
+		450,
+		parseEasing('cubic-bezier(0.34, 1.56, 0.64, 1)'),
+		(point) => {
+			operation.position.value = point
+		}
+	)
+```
+
+With `fly: false`, the item lands at once.
+
+## collapse
+
+An item that leaves a container leaves a gap. The strategy describes the gap in a `Leave` object, and the `collapse` slot closes it. The default keeps the items after the gap in place, and then shrinks the padding of the container. The slot receives the context, the `Leave` and the timing `animation.slotCollapse`. It returns a `Motion`.
+
+With `collapse: false`, the gap closes at once when the framework removes the element.
+
+## layout
+
+The `layout` slot moves items after a call of `animateLayout`. The default is `flipLayout`. The package also has `overlayLayout`, which moves the items on a layer above the page. A layout function of your own is also possible. See [Simulations](/docs/concepts/simulations#layout-functions).
+
+With `layout: false`, `animateLayout` only applies the change and does not animate it.
+
+## Example: a playful card
+
+This example changes two slots. The `ghost` slot tilts the card with the speed of the pointer. The `fly` slot lands the card with a spring.
+
+<Demo slug="custom-visuals" />
+
+The ghost reads `operation.position` in an `effect`, so it follows the pointer. The tilt comes from the change of `x` between two updates. The spring is a `tweenPoint` with an easing that goes past the end point.

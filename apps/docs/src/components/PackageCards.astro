@@ -1,0 +1,37 @@
+---
+import Svelte from '~icons/vscode-icons/file-type-svelte'
+import Typescript from '~icons/vscode-icons/file-type-typescript-official'
+
+const cards = [
+	{
+		title: 'Svelte',
+		text: 'Build drag and drop interfaces with Svelte 5 components.',
+		packages: '@unidnd/svelte',
+		href: '/docs/svelte/quick-start',
+		icon: Svelte
+	},
+	{
+		title: 'TypeScript',
+		text: 'Build drag and drop interfaces on plain DOM, without a framework.',
+		packages: '@unidnd/dom',
+		href: '/docs/typescript/quick-start',
+		icon: Typescript
+	}
+]
+---
+
+<div class="not-prose my-6 grid gap-4 sm:grid-cols-2">
+	{
+		cards.map((card) => (
+			<a
+				href={card.href}
+				class="bg-card hover:bg-accent/50 flex flex-col items-start gap-1.5 rounded-xl border p-5 transition-colors"
+			>
+				<card.icon class="mb-1 size-7" />
+				<span class="text-base font-semibold text-foreground">{card.title}</span>
+				<span class="text-muted-foreground text-sm">{card.text}</span>
+				<code class="bg-muted text-muted-foreground mt-2 w-fit rounded-md border px-2 py-1 font-mono text-xs">{card.packages}</code>
+			</a>
+		))
+	}
+</div>

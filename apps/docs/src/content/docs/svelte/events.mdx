@@ -1,0 +1,58 @@
+---
+title: Events and announcements
+description: React to the stages of a drag and change the texts that screen readers read.
+section: Svelte
+order: 8
+---
+
+## Events
+
+`DndProvider` has one prop for each event. Each prop receives the event of the core.
+
+```svelte
+<DndProvider
+	ondragstart={({ operation }) => console.log('start', operation.item.id)}
+	ondragover={({ over }) => console.log('over', over?.containerId)}
+	ondrop={({ item, source, target }) => console.log(item.id, source, target)}
+	ondragend={({ drop }) => console.log(drop ? 'dropped' : 'cancelled')}
+>
+	...
+</DndProvider>
+```
+
+| Prop             | When it runs                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `ondragstart`    | A drag starts.                                                                          |
+| `ondragover`     | The dragged item moves over a drop target. `over` is `null` when no target is under it. |
+| `onbeforedrop`   | An item is released over a target. The ghost flies after this event.                    |
+| `onbeforecancel` | A drag is cancelled. The ghost flies back after this event.                             |
+| `ondrop`         | An item drops, in any container. It runs after the ghost lands.                         |
+| `ondragend`      | A drag ends, after a drop or a cancel. `drop` is `null` after a cancel.                 |
+
+The order of a drop is `onbeforedrop`, the flight of the ghost, `ondrop` and `ondragend`. The order of a cancel is `onbeforecancel`, the flight, and `ondragend`.
+
+The `ondrop` of the provider runs for every container. To act on one container only, use the `ondrop` of its [Droppable](/docs/svelte/droppable). That event also gives the typed `result`.
+
+## Announcements
+
+The provider keeps a live region for screen readers. It reads a short text at each step. Use `announcements` to change the texts.
+
+```svelte
+<DndProvider
+	announcements={{
+		onDragStart: ({ item }) => `You lifted ${item.id}.`,
+		onDrop: ({ item, target }) => `You dropped ${item.id} in ${target.containerId}.`
+	}}
+>
+	...
+</DndProvider>
+```
+
+| Function      | Receives                           |
+| ------------- | ---------------------------------- |
+| `onDragStart` | `item` and `containerId`           |
+| `onDragOver`  | `item`, `containerId` and `target` |
+| `onDrop`      | The drop event                     |
+| `onCancel`    | `item`                             |
+
+A function that you leave out keeps the default text. The default texts are in English. Give your own functions to translate them.

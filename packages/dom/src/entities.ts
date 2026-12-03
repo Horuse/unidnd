@@ -1,0 +1,191 @@
+import type {
+	CollisionAlgorithm,
+	Container,
+	ContainerId,
+	Item,
+	ItemId,
+	ItemInfo,
+	Rect,
+	Strategy
+} from '@unidnd/core'
+
+import type { ResolvedAnimationConfig } from './animation/config'
+import { DEFAULT_ANIMATION_CONFIG } from './animation/config'
+import { viewportRect } from './measure'
+
+export interface DomItemOptions {
+	id: ItemId
+	/** The layout element. It must not get transforms. */
+	element: HTMLElement
+	/** The element that moves. The default is `element`'s first child, or `element`. */
+	content?: HTMLElement
+	/** The element that starts a drag. The default is `content`. */
+	handle?: HTMLElement
+	index?: number
+	type?: string
+	data?: Record<string, unknown>
+	disabled?: boolean
+}
+
+/** A draggable item that has DOM elements. Adapters change its fields when props change. */
+export class DomItem implements Item {
+	readonly id: ItemId
+	element: HTMLElement
+	content: HTMLElement
+	handle: HTMLElement
+	index: number
+	type: string | undefined
+	data: Record<string, unknown> | undefined
+	isDisabled: boolean
+	container: DomContainer | null = null
+	#marked: HTMLElement | undefined
+
+	constructor(options: DomItemOptions) {
+		this.id = options.id
+		this.element = options.element
+		const first = options.element.firstElementChild
+		this.content = options.content ?? (first instanceof HTMLElement ? first : options.element)
+		this.handle = options.handle ?? this.content
+		this.index = options.index ?? 0
+		this.type = options.type
+		this.data = options.data
+		this.isDisabled = options.disabled ?? false
+	}
+
+	/** Sets `data-unidnd-item` on the content element, unless the element already has it. */
+	mark(): void {
+		if (ITEM_ATTRIBUTE in this.content.dataset) return
+		this.content.dataset[ITEM_ATTRIBUTE] = this.id
+		this.#marked = this.content
+	}
+
+	/** Removes the item attribute that `mark` set. */
+	release(): void {
+		this.#marked?.removeAttribute(ITEM_ATTRIBUTE_NAME)
+		this.#marked = undefined
+	}
+
+	containerId(): ContainerId {
+		return this.container?.id ?? ''
+	}
+
+	disabled(): boolean {
+		return this.isDisabled
+	}
+}
+
+export interface DomContainerOptions {
+	id: ContainerId
+	/**
+	 * The container element. An adapter can set `DomContainer.element` later, before the first
+	 * drag.
+	 */
+	element?: HTMLElement
+	strategy: Strategy
+	data?: Record<string, unknown>
+	disabled?: boolean
+	/** Item types that the container accepts. Omit it to accept all items. */
+	accepts?: string | readonly string[] | ((item: ItemInfo) => boolean)
+	collision?: CollisionAlgorithm
+}
+
+const CONTAINER_ATTRIBUTE = 'unidndContainer'
+const ITEM_ATTRIBUTE = 'unidndItem'
+const ITEM_ATTRIBUTE_NAME = 'data-unidnd-item'
+const CONTAINER_ATTRIBUTE_NAME = 'data-unidnd-container'
+
+/** A drop container that has a DOM element. Adapters change its fields when props change. */
+export class DomContainer implements Container {
+	readonly id: ContainerId
+	#element: HTMLElement | undefined
+	#marked: HTMLElement | undefined
+	/** Runs when the element is set. `DomDnd` uses it to add the container to a drag. */
+	onElement: (() => void) | undefined
+	currentStrategy: Strategy
+	data: Record<string, unknown> | undefined
+	isDisabled: boolean
+	acceptRule: DomContainerOptions['accepts']
+	collisionAlgorithm: CollisionAlgorithm | undefined
+	readonly items = new Map<ItemId, DomItem>()
+	/** Timing of the animations. `DomDnd` sets it when the container is added. */
+	animation: () => ResolvedAnimationConfig = () => DEFAULT_ANIMATION_CONFIG
+
+	constructor(options: DomContainerOptions) {
+		this.id = options.id
+		if (options.element) this.element = options.element
+		this.currentStrategy = options.strategy
+		this.data = options.data
+		this.isDisabled = options.disabled ?? false
+		this.acceptRule = options.accepts
+		this.collisionAlgorithm = options.collision
+	}
+
+	get element(): HTMLElement {
+		if (!this.#element) throw new Error(`The container "${this.id}" has no element`)
+		return this.#element
+	}
+
+	set element(value: HTMLElement) {
+		if (this.#element !== value) this.release()
+		this.#element = value
+		if (!(CONTAINER_ATTRIBUTE in value.dataset)) {
+			value.dataset[CONTAINER_ATTRIBUTE] = this.id
+			this.#marked = value
+		}
+		this.onElement?.()
+	}
+
+	/** Removes the container attribute that this container set on its element. */
+	release(): void {
+		this.#marked?.removeAttribute(CONTAINER_ATTRIBUTE_NAME)
+		this.#marked = undefined
+	}
+
+	ready(): boolean {
+		return this.#element !== undefined
+	}
+
+	strategy(): Strategy {
+		return this.currentStrategy
+	}
+
+	disabled(): boolean {
+		return this.isDisabled
+	}
+
+	accepts(item: ItemInfo): boolean {
+		const rule = this.acceptRule
+		if (rule === undefined) return true
+		if (typeof rule === 'function') return rule(item)
+		if (item.type === undefined) return false
+		return typeof rule === 'string' ? rule === item.type : rule.includes(item.type)
+	}
+
+	collision(): CollisionAlgorithm | undefined {
+		return this.collisionAlgorithm
+	}
+
+	bounds(): Rect | null {
+		return viewportRect(this.element)
+	}
+
+	/** Items sorted by index. */
+	sortedItems(): DomItem[] {
+		return [...this.items.values()].toSorted((a, b) => a.index - b.index)
+	}
+
+	addItem(item: DomItem): () => void {
+		this.items.set(item.id, item)
+		item.container = this
+		return () => {
+			if (this.items.get(item.id) === item) this.items.delete(item.id)
+			if (item.container === this) item.container = null
+		}
+	}
+}
+
+/** Returns the dom container of a strategy context, or throws when the adapter did not use one. */
+export function asDomContainer(container: Container): DomContainer {
+	if (container instanceof DomContainer) return container
+	throw new Error(`[unidnd] Container "${container.id}" is not a DomContainer`)
+}

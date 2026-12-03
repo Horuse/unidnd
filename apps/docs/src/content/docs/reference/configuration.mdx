@@ -1,0 +1,158 @@
+---
+title: Full configuration
+description: Each option of DomDnd with its default value, in one place.
+section: Reference
+order: 1
+---
+
+This page shows every option in one example. Each option is optional. The values in the first example are not the defaults. The second example shows the defaults.
+
+## All options
+
+```ts
+import {
+	autoScroll,
+	delay,
+	distance,
+	DomDnd,
+	keyboardSensor,
+	overlap,
+	overlayLayout,
+	pointerSensor,
+	restrictToVerticalAxis,
+	slidePlaceholder
+} from '@unidnd/dom'
+import { flushSync, tick } from 'svelte'
+
+const dnd = new DomDnd({
+	plugins: [autoScroll({ zoneRatio: 0.2, maxSpeed: 20, stopOnDrop: true })], // see /docs/concepts/plugins
+	sensors: [
+		pointerSensor({
+			conditions: (e) => (e.pointerType === 'mouse' ? [distance(5)] : [delay(300, 8)])
+		}),
+		keyboardSensor()
+	], // see /docs/concepts/sensors
+	collision: overlap('25%'), // see /docs/concepts/collision
+	modifiers: [restrictToVerticalAxis], // see /docs/concepts/modifiers
+	animation: {
+		ghostLift: { duration: 200, easing: 'ease-out' }, // the scale of the ghost at the start and the end
+		siblingShift: { duration: 220, easing: 'ease' }, // neighbours that move away, and the growth of a container
+		ghostResize: { duration: 180, easing: 'ease-out' }, // the size change of the ghost between containers
+		drop: { duration: 200, easing: 'cubic-bezier(0.5, 1, 0.89, 1)' }, // the flight of the ghost to the target
+		return: { duration: 250, easing: 'ease-out' }, // the flight of the ghost back after a cancel
+		slotCollapse: 200, // a number is a duration, and the easing keeps its default
+		layout: { duration: 280, easing: 'ease-in-out' }, // the default of animateLayout
+		keyboardFlight: 150 // the flight of the ghost for each key press
+	}, // see /docs/concepts/animation
+	visuals: {
+		placeholder: slidePlaceholder({ show: { delay: 150 }, hide: { delay: 400 } }), // delay: a wait before the box appears or goes away
+		layout: overlayLayout
+	}, // see /docs/concepts/visuals
+	afterDrop: () => tick(), // wait for the framework to update the DOM after a drop
+	flush: () => flushSync() // apply the pending DOM updates of the framework at once
+})
+```
+
+In Svelte, give the same object to `options` of `DndProvider`. The provider reads it one time, when it mounts. It sets `afterDrop` and `flush` for you.
+
+```svelte
+<DndProvider options={{ collision: overlap('25%'), animation: { drop: 200 } }}>…</DndProvider>
+```
+
+## The defaults
+
+```ts
+const dnd = new DomDnd({
+	plugins: [autoScroll()],
+	sensors: [pointerSensor(), keyboardSensor()],
+	collision: centerPoint,
+	modifiers: [],
+	animation: {
+		ghostLift: { duration: 200, easing: 'ease-out' },
+		siblingShift: { duration: 200, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' },
+		ghostResize: { duration: 150, easing: 'ease' },
+		drop: { duration: 250, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' },
+		return: { duration: 300, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+		slotCollapse: { duration: 250, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+		layout: { duration: 300, easing: 'ease' },
+		keyboardFlight: { duration: 150, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' }
+	},
+	visuals: defaultVisuals, // the placeholder is fadePlaceholder()
+	afterDrop: undefined, // waits two microtasks
+	flush: undefined // does nothing
+})
+```
+
+A number in `animation` sets the duration of every part. In an object, a number sets the duration of one part, and `{ duration, easing }` also sets the `easing`. The `easing` is any CSS timing function. `animation: false` turns every animation off. See [Animation](/docs/concepts/animation).
+
+The look of the ghost, such as its opacity and scale, is CSS. See [HTML attributes and classes](/docs/reference/html-attributes).
+
+## Options of DomDnd
+
+| Option      | Default                               | Meaning                                                                                     |
+| ----------- | ------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `plugins`   | `[autoScroll()]`                      | Extensions of the drag. A list that you give replaces the default list.                     |
+| `sensors`   | `[pointerSensor(), keyboardSensor()]` | The inputs that start a drag. See [Sensors](/docs/concepts/sensors).                        |
+| `collision` | `centerPoint`                         | The algorithm that finds the target. See [Collision](/docs/concepts/collision).             |
+| `modifiers` | `[]`                                  | Functions that change the position of the ghost. See [Modifiers](/docs/concepts/modifiers). |
+| `animation` | See above                             | The timing of the built-in animations.                                                      |
+| `visuals`   | `defaultVisuals`                      | The slots that draw the drag. See [Visuals](/docs/concepts/visuals).                        |
+| `afterDrop` | Waits two microtasks                  | Waits until the framework updates the DOM after a drop. See below.                          |
+| `flush`     | None                                  | Applies the pending DOM updates at once. See below.                                         |
+
+## Hooks of the adapter
+
+`afterDrop` and `flush` connect the library to the way that a framework updates the DOM. A framework adapter sets both. `DndProvider` sets them for Svelte. In plain TypeScript, with no framework, you do not need them.
+
+They are functions and not events. The library must wait for their result, and an event listener returns nothing.
+
+### afterDrop
+
+`afterDrop(): Promise<void>` runs after the ghost lands. The library removes the ghost, and shows the original element again, when the promise resolves. In the `drop` event you change your data, and the framework updates the DOM in a later step. If the ghost went away before that step, one frame would show the old order.
+
+The default waits two microtasks. That is enough for a framework that updates the DOM at once. For a framework that updates later, return the promise of its next update.
+
+```ts
+import { tick } from 'svelte'
+
+const dnd = new DomDnd({ afterDrop: () => tick() })
+```
+
+### flush
+
+`flush(): void` applies the pending DOM updates of the framework in the same step. `animateLayout` calls it after your function changes the data. The animation then measures the final layout, and no frame shows the old one.
+
+```ts
+import { flushSync } from 'svelte'
+
+const dnd = new DomDnd({ flush: () => flushSync() })
+```
+
+Without `flush`, `animateLayout` measures the layout right after your function returns. A framework that updates the DOM later gives the old layout, and the animation has nothing to move.
+
+You can set both after you make the instance. They are plain properties of `DomDnd`.
+
+```ts
+dnd.flush = () => flushSync()
+dnd.afterDrop = () => tick()
+```
+
+## Options of the plugins and sensors
+
+| Option                     | Default                                      | Meaning                                                           |
+| -------------------------- | -------------------------------------------- | ----------------------------------------------------------------- |
+| `autoScroll.zoneRatio`     | `0.3`                                        | Size of the edge area, as a part of the container size.           |
+| `autoScroll.maxSpeed`      | `30`                                         | The largest scroll speed in px per frame at 60 frames per second. |
+| `autoScroll.stopOnDrop`    | `false`                                      | Stops the scroll when the pointer lifts over a target.            |
+| `pointerSensor.conditions` | Mouse: `distance(5)`. Touch: `delay(300, 8)` | Conditions per pointer type. One met condition starts the drag.   |
+
+## Options of the strategies
+
+| Strategy       | Option      | Meaning                                                                                 |
+| -------------- | ----------- | --------------------------------------------------------------------------------------- |
+| `list`         | `direction` | `'vertical'` (default) or `'horizontal'`.                                               |
+| `list`         | `count`     | A function that returns the total number of items when a virtualizer renders only some. |
+| `list`, `grid` | `sortable`  | `false` locks the order inside the container. The default is `true`.                    |
+| `grid`         | `flow`      | `'row'` (default) or `'column'`.                                                        |
+
+See [Strategies](/docs/concepts/strategies) for `freeGrid` and `target`.

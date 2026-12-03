@@ -1,0 +1,39 @@
+---
+import CodeBlock from './CodeBlock.astro'
+
+interface Props {
+	pkg: string
+	dev?: boolean
+}
+
+const { pkg, dev = false } = Astro.props
+const files = [
+	{ name: 'npm', code: `npm install ${dev ? '-D ' : ''}${pkg}` },
+	{ name: 'pnpm', code: `pnpm add ${dev ? '-D ' : ''}${pkg}` },
+	{ name: 'bun', code: `bun add ${dev ? '-D ' : ''}${pkg}` },
+	{ name: 'yarn', code: `yarn add ${dev ? '-D ' : ''}${pkg}` }
+].map((file) => ({ ...file, lang: 'bash' as const, icon: file.name as 'npm' | 'pnpm' | 'bun' | 'yarn' }))
+---
+
+<CodeBlock files={files} install />
+
+<script>
+	const KEY = 'package-manager'
+	const blocks = () => document.querySelectorAll<HTMLElement>('[data-install]')
+	const select = (name: string) => {
+		for (const block of blocks()) {
+			for (const el of block.querySelectorAll<HTMLElement>('[data-tab], [data-panel]')) {
+				const key = el.dataset.tab ?? el.dataset.panel
+				el.toggleAttribute('data-active', key === name)
+			}
+		}
+	}
+	const saved = localStorage.getItem(KEY)
+	if (saved) select(saved)
+	document.addEventListener('click', (event) => {
+		const tab = (event.target as HTMLElement).closest<HTMLElement>('[data-install] [data-tab]')
+		if (!tab?.dataset.tab) return
+		localStorage.setItem(KEY, tab.dataset.tab)
+		select(tab.dataset.tab)
+	})
+</script>

@@ -1,0 +1,67 @@
+---
+title: Simulations
+description: Move items with code, without a pointer, and animate the change.
+section: Concepts
+order: 10
+---
+
+A simulation moves items without a user drag. Two calls on `DomDnd` do this. Both calls play the same animations as a real drag.
+
+| Call                        | Use it to                                                                                                                     |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `animateLayout(applyState)` | Change many items at once, for example to sort, filter, shuffle or group. Every item flies from its old place to the new one. |
+| `animateItem(id, options)`  | Fly one item to a place, for example to undo a move.                                                                          |
+
+In Svelte, use `bind:dnd` on `DndProvider` to get the `DomDnd`. See [DndProvider](/docs/svelte/provider#get-the-domdnd). In TypeScript, you already own the instance. See [After a drop](/docs/typescript/after-drop) for the options of both calls.
+
+## Group by color
+
+`animateLayout` runs your function. The function changes the data. The `DomDnd` measures the items before and after the change, and moves each item between the two places.
+
+<Demo slug="group-by-color" />
+
+## Sort and undo
+
+`animateLayout` sorts the list. `animateItem` with `style: 'return'` flies the last moved item back to its old place. Only one layout animation can run at a time, so the demo turns the buttons off while it runs.
+
+<Demo slug="programmatic-moves" />
+
+## Layout functions
+
+The `layout` slot of the [visuals](/docs/concepts/visuals) decides how `animateLayout` moves the items. The package has two layout functions.
+
+| Function        | How it moves the items                                                                                   | Use it when                                  |
+| --------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| `flipLayout`    | Puts each item back at its old place with a `transform`, then removes the `transform` with a transition. | The default. No parent clips the items.      |
+| `overlayLayout` | Moves copies of the items in a layer on the body, and hides the real items until the move ends.          | A parent has `overflow` and clips the items. |
+
+```ts
+import { DomDnd, overlayLayout } from '@unidnd/dom'
+
+const dnd = new DomDnd({ visuals: { layout: overlayLayout } })
+```
+
+The last frame of a copy is the real item, so the end of the move has no jump. A style rule that depends on an ancestor, for example `.board .card`, does not match in the copy. Put the style on the item. An item that has no old place shows at once. The Svelte package exports `overlayLayout` too.
+
+## Options of animateLayout
+
+| Option     | Meaning                                                                                         |
+| ---------- | ----------------------------------------------------------------------------------------------- |
+| `items`    | The ids of the items to animate. The default is each item, except the item that the user drags. |
+| `duration` | The duration in milliseconds. The default is `animation.layout`.                                |
+| `easing`   | Any CSS timing function. The default is `animation.layout`.                                     |
+| `morph`    | Copies the classes that an item lost, so styles that depend on a class change during the move.  |
+
+## Your own layout function
+
+A layout function gets a request with `items`, `current`, `apply`, `morph` and `timing`. Call `apply` one time. It changes the layout and waits until the DOM is current. Call `current()` after it to get the items again, because the adapter can make new elements. This function applies the change with no animation. Set `layout: false` for the same result.
+
+```ts
+import type { Layout } from '@unidnd/dom'
+
+const instant: Layout = async ({ apply }) => {
+	await apply()
+}
+
+const dnd = new DomDnd({ visuals: { layout: instant } })
+```

@@ -1,0 +1,79 @@
+---
+import IconSvelte from '~icons/vscode-icons/file-type-svelte'
+import IconTs from '~icons/vscode-icons/file-type-typescript-official'
+
+import Switch from './Switch.astro'
+import { FRAMEWORKS, type Framework, type NavSection } from '../lib/nav'
+
+interface Props {
+	navs: Record<Framework, NavSection[]>
+	current: string
+}
+
+const { navs, current } = Astro.props
+const icons = { svelte: IconSvelte, typescript: IconTs }
+const normalize = (path: string) => path.replace(/\/$/, '')
+---
+
+<aside
+	data-nav
+	class="bg-background fixed inset-x-0 top-14 bottom-0 z-30 hidden w-full shrink-0 overflow-y-auto border-r p-4 pr-2 [scrollbar-gutter:stable] data-open:block lg:sticky lg:top-14 lg:block lg:h-[calc(100vh-3.5rem)] lg:w-72 lg:bg-transparent"
+>
+	<Switch
+		name="framework"
+		label="Framework"
+		class="mb-6 flex w-full"
+		initialFrom="framework"
+		options={FRAMEWORKS.map(({ id, title, start }) => ({
+			id,
+			label: title,
+			href: start,
+			icon: icons[id]
+		}))}
+	/>
+	{
+		FRAMEWORKS.map((framework) => (
+			<nav
+				data-framework-nav={framework.id}
+				data-switch-panel={framework.id}
+				data-switch-for="framework"
+				class="flex flex-col gap-6 pb-8 text-sm">
+				{navs[framework.id].map((section) => (
+					<div>
+						<h4 class="mb-2 px-2 text-xs font-semibold tracking-wider uppercase">
+							{section.title}
+						</h4>
+						<ul class="flex flex-col gap-0.5">
+							{section.items.map((item) => {
+								const active = normalize(item.href) === normalize(current)
+								return (
+									<li>
+										<a
+											href={item.href}
+											aria-current={active ? 'page' : undefined}
+											class:list={[
+												'block rounded-md px-2 py-1.5 transition-colors',
+												active
+													? 'bg-accent text-accent-foreground font-medium'
+													: 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
+											]}
+										>
+											{item.title}
+										</a>
+									</li>
+								)
+							})}
+						</ul>
+					</div>
+				))}
+			</nav>
+		))
+	}
+</aside>
+
+<style is:global>
+	html:not([data-framework='typescript']) [data-framework-nav='typescript'],
+	html[data-framework='typescript'] [data-framework-nav='svelte'] {
+		display: none;
+	}
+</style>

@@ -1,0 +1,38 @@
+---
+title: Overview
+description: A modular toolkit for building any drag and drop interface.
+section: Getting started
+order: 1
+---
+
+import PackageCards from '../../components/PackageCards.astro'
+
+unidnd is a toolkit for drag and drop. It sorts lists, but it also moves items on a free grid, drops them on target zones, and moves them between containers.
+
+## Key features
+
+- **Framework agnostic**: the core has no DOM code and no framework code. Adapters connect it to a framework.
+- **Strategies**: each container decides what a drop target is. A list uses an index. A free grid uses a column and a row.
+- **Extensible**: replace sensors, modifiers, collision detection and the look of the ghost.
+- **Animated**: items move, drop and return with built-in animations.
+
+## Getting started
+
+Choose how you want to use unidnd:
+
+<PackageCards />
+
+## Packages
+
+| Package          | Purpose                                                                                                |
+| ---------------- | ------------------------------------------------------------------------------------------------------ |
+| `@unidnd/core`   | The drag manager, strategies, collision and modifiers. It has no DOM code.                             |
+| `@unidnd/dom`    | The browser part: sensors, ghost, animations, auto scroll and the list, grid and free grid strategies. |
+| `@unidnd/svelte` | `DndProvider`, `Droppable` and `Draggable` for Svelte 5.                                               |
+
+## What to read next
+
+1. Svelte: [Installation](/docs/svelte/installation), then the [Quick start](/docs/svelte/quick-start).
+2. TypeScript: [Installation](/docs/typescript/installation), then the [Quick start](/docs/typescript/quick-start).
+3. [Strategies](/docs/concepts/strategies) explain what a drop target is.
+4. [Visuals](/docs/concepts/visuals) change how a drag looks.

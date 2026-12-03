@@ -1,0 +1,55 @@
+---
+title: After a drop
+description: Tell DomDnd when your DOM update is complete, and animate layout changes.
+section: TypeScript
+order: 3
+---
+
+When an item drops, the ghost flies to the drop place. Then `DomDnd` emits the `drop` event. Then it waits for your DOM update. Then it removes its helper styles from the items. If the DOM is not current at that moment, items flash back to their old place.
+
+## afterDrop
+
+By default, `DomDnd` waits two microtasks after the `drop` event. This is enough for a synchronous update. If your update takes longer, give an `afterDrop` function. It returns a promise. `DomDnd` waits for it.
+
+```ts
+const dnd = new DomDnd({
+	afterDrop: async () => {
+		await store.save()
+		await nextRender()
+	}
+})
+```
+
+A framework adapter sets this option for you. The Svelte provider waits for `tick()`.
+
+## flush
+
+`animateLayout` needs the DOM to be current right after your change. Give a `flush` function that applies pending updates at once. For example, a framework gives `flushSync`. Plain DOM changes do not need it.
+
+## Animate a layout change
+
+Use `animateLayout` when your code changes the layout without a drag, for example to sort a list or to filter it. `DomDnd` measures the items, runs your function, and moves each item from its old place to the new one. Only one layout animation can run at a time. A second call throws an error.
+
+```ts
+await dnd.animateLayout(() => {
+	sortByName(root)
+})
+```
+
+Options:
+
+- `items`: the ids of the items to animate. The default is every item except the dragged one.
+- `morph`: copies the classes that an item lost, so class-based styles change with the movement.
+- `duration` and `easing`: the timing. The default comes from `animation.layout`.
+
+## Fly an item without a pointer
+
+Use `animateItem` to move an item to a place with the animation of a drop.
+
+```ts
+await dnd.animateItem('a', { to: { containerId: 'list', target: { index: 0 } } })
+```
+
+The `target` depends on the strategy of the container. A list uses `{ index }`. This call throws an error while a drag runs. Set `style: 'return'` for the animation of a cancelled drag. Set `emitEvents: true` to run the `drop` or `dragend` events at the end.
+
+See [Simulations](/docs/concepts/simulations) for live demos of both calls.

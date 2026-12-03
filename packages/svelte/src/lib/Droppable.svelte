@@ -1,0 +1,52 @@
+<script lang="ts" generics="TTarget, TResult">
+	import type { Strategy } from '@unidnd/core'
+	import { onDestroy, untrack } from 'svelte'
+
+	import { getDnd, setContainer } from './context'
+	import type { DroppableProps } from './types'
+
+	let {
+		id,
+		strategy,
+		accepts,
+		disabled = false,
+		data,
+		collision,
+		ondrop,
+		children,
+		...rest
+	}: DroppableProps<TTarget, TResult> = $props()
+
+	const dnd = getDnd()
+	const container = untrack(() =>
+		dnd.addContainer({ id, strategy: strategy as Strategy, accepts, disabled, data, collision })
+	)
+	setContainer(container)
+
+	$effect(() => {
+		container.currentStrategy = strategy as Strategy
+		container.acceptRule = accepts
+		container.isDisabled = disabled
+		container.data = data
+		container.collisionAlgorithm = collision
+	})
+
+	$effect(() =>
+		dnd.manager.events.on('drop', (e) => {
+			if (e.target.containerId !== id) return
+			ondrop?.({ item: e.item, result: e.target.result as TResult, source: e.source })
+		})
+	)
+
+	onDestroy(() => {
+		dnd.removeContainer(container)
+	})
+
+	const attach = (element: HTMLDivElement) => {
+		container.element = element
+	}
+</script>
+
+<div {...rest} data-unidnd-container={id} {@attach attach}>
+	{@render children?.()}
+</div>

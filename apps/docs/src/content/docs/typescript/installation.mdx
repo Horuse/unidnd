@@ -1,0 +1,33 @@
+---
+title: Installation
+description: Add unidnd to a project without a framework.
+section: TypeScript
+order: 1
+---
+
+import InstallTabs from '../../../components/InstallTabs.astro'
+
+Install the DOM package. It re-exports the core package, so you import collision algorithms and modifiers from it too.
+
+<InstallTabs pkg="@unidnd/dom" />
+
+## Import the styles
+
+The package has two stylesheets. Import the base stylesheet one time. Import the theme if you want it.
+
+```ts
+import '@unidnd/dom/base.css'
+import '@unidnd/dom/theme.css'
+```
+
+The base stylesheet has the rules that a drag needs. It sets `cursor: grab`, `touch-action: none` and `user-select: none` on each item. It selects the `data-unidnd-item` attribute, which the library sets. The rules have no specificity, so your own rules always win. Without the base stylesheet, touch drags do not work.
+
+The theme gives the items and the placeholder a look. It styles the elements with the class `unidnd-item` and `unidnd-placeholder`. Add the class `unidnd-item` to the content element of each item. The library adds the class `unidnd-placeholder` to the placeholder. To make your own theme, do not import the theme. Write your own rules for these two classes. The theme is a short file that you can copy as a start.
+
+The theme also sets `scrollbar-gutter: stable` on the containers. A scrollbar then does not change the width of the items when it appears during a drag. The items use the `Canvas` color to be opaque, so set `color-scheme` on a dark page.
+
+Your bundler must handle CSS imports. If it does not, copy the rules of the two files into your own CSS.
+
+## Next steps
+
+Build a list with the [Quick start](/docs/typescript/quick-start).

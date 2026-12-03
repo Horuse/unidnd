@@ -1,0 +1,52 @@
+---
+title: Custom ghost
+description: Draw the copy of the item that follows the pointer with your own markup.
+section: Svelte
+order: 6
+---
+
+By default, the provider shows a copy of the item as the ghost. Use the `ghost` snippet to draw something else.
+
+```svelte
+<script lang="ts">
+	import { DndProvider } from '@unidnd/svelte'
+</script>
+
+<DndProvider>
+	{#snippet ghost({ item })}
+		<div class="ghost">Moving {item.id}</div>
+	{/snippet}
+	...
+</DndProvider>
+```
+
+The snippet receives the `item` of the drag. The provider sets the size and the position of the ghost. Your markup fills the box.
+
+## Choose the ghost by item
+
+The `item` has the `id`, the `type` and the `data` of the dragged item. Use them to draw a different ghost for each kind of item.
+
+```svelte
+{#snippet ghost({ item })}
+	{#if item.type === 'image'}
+		<img src={String(item.data?.src)} alt="" />
+	{:else}
+		<div class="card">{item.id}</div>
+	{/if}
+{/snippet}
+```
+
+## Look of the ghost
+
+The look of the default ghost and of a custom ghost is CSS. Use the class `unidnd-ghost` and the attribute `data-status`.
+
+```css
+.unidnd-ghost {
+	opacity: 0.9;
+}
+.unidnd-ghost[data-status='dragging'] {
+	scale: 1.04;
+}
+```
+
+See [Animation](/docs/concepts/animation) for all timing values. The [Custom Ghost example](/examples/svelte/custom-ghost) shows a ghost with its own markup.

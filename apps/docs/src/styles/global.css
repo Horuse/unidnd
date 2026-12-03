@@ -1,0 +1,38 @@
+@import './theme.css';
+@import './code.css';
+@import './prose.css';
+@import './examples.css';
+
+@layer base {
+	* {
+		@apply border-border scroll-mt-20;
+	}
+
+	html {
+		@apply scroll-smooth;
+	}
+
+	body {
+		@apply bg-background text-foreground font-sans antialiased;
+	}
+
+	button {
+		@apply cursor-pointer;
+	}
+
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: color-mix(in oklab, var(--border) 85%, transparent) transparent;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+html[data-framework='svelte'] [data-demo-for='typescript'],
+html[data-framework='typescript'] [data-demo-for='svelte'] {
+	display: none;
+}

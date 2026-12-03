@@ -1,0 +1,24 @@
+---
+title: Changelog
+description: Notable changes to unidnd.
+section: Project
+order: 1
+nav: false
+---
+
+## Unreleased
+
+The first release is not published yet.
+
+- Rewrite of `@horuse/svelte-dnd` as `@unidnd/core`, `@unidnd/dom` and `@unidnd/svelte`.
+- Strategies decide the drop target: `list`, `grid`, `freeGrid` and `target`.
+- New `freeGrid` options: `collision`, `reflow` and `compact`.
+- The ghost resizes to the target cell and animates on lift and drop.
+- `overlayLayout` moves copies of the items above clipping parents, for `animateLayout`.
+- `DndProvider` has the props `onbeforedrop` and `onbeforecancel`. The ghost has a `data-status` attribute, and its opacity and scale are CSS.
+- `bind:dnd` on `DndProvider` gives the parent the `DomDnd` that the provider creates.
+- `@unidnd/dom` re-exports `@unidnd/core`, so TypeScript installs one package.
+- `animation` is flat: a number sets every duration, `false` turns animations off, and reduced motion is respected. The placeholder timing moved to `fadePlaceholder` and `slidePlaceholder`.
+- The `renderer` option is now `visuals`. The Visuals, Full configuration, API and HTML attributes pages describe every slot, option and member.
+- An error in an event listener no longer blocks the drag. `steps()`, `step-end` and `linear()` easings work in a drop.
+- Fixes: a container without an element no longer stops a drag, a second finger no longer moves the drag, scroll positions come back on both axes, touch scroll uses the axis of the gesture, the keyboard leaves a grid, and the topmost container under the pointer wins. Announcements count from 1.

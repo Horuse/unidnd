@@ -1,0 +1,91 @@
+@import '@twinkleplop/twoslash/style.css';
+
+:root {
+	--twp-background: var(--muted);
+	--twp-comment: color-mix(in oklch, var(--foreground) 55%, transparent);
+	--twp-identifier: var(--foreground);
+	--twp-punctuation: color-mix(in oklch, var(--foreground) 60%, transparent);
+	--twp-keyword: oklch(0.55 0.137 48.5);
+	--twp-string: oklch(0.5 0.09 196);
+	--twp-function: oklch(0.5 0.12 300);
+	--twp-number: oklch(0.5 0.137 120);
+	--twp-tag_name: oklch(0.55 0.137 48.5);
+	--twp-attr_name: oklch(0.5 0.12 300);
+}
+
+.dark {
+	--twp-background: var(--card);
+	--twp-comment: color-mix(in oklch, var(--foreground) 55%, transparent);
+	--twp-identifier: var(--foreground);
+	--twp-punctuation: color-mix(in oklch, var(--foreground) 60%, transparent);
+	--twp-keyword: oklch(0.8 0.134 50);
+	--twp-string: oklch(0.8 0.09 196);
+	--twp-function: oklch(0.8 0.134 305);
+	--twp-number: oklch(0.8 0.134 125);
+	--twp-tag_name: oklch(0.8 0.134 50);
+	--twp-attr_name: oklch(0.8 0.134 305);
+}
+
+pre.twinkleplop {
+	margin: 0;
+	padding: 1rem;
+	overflow-x: auto;
+	background: transparent;
+	font-family: var(--font-mono);
+	font-size: 0.8125rem;
+	line-height: 1.7;
+	tab-size: 4;
+	font-variant-ligatures: none;
+	white-space: pre;
+}
+
+pre.twinkleplop code {
+	display: block;
+	width: max-content;
+	min-width: 100%;
+	background: transparent;
+	padding: 0;
+	color: var(--twp-identifier);
+}
+
+pre.twinkleplop .l {
+	display: inline;
+}
+
+.twoslash {
+	--twp-twoslash-surface: var(--popover);
+}
+
+.twoslash-error-line,
+.twoslash-error-box {
+	display: none;
+}
+
+.twoslash-error {
+	text-decoration: none;
+}
+
+.twoslash-hover > .twoslash-popover[popover],
+.twoslash-hover:hover > .twoslash-popover[popover] {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	display: none;
+	color: var(--popover-foreground);
+	background: var(--popover);
+	border: 1px solid var(--border);
+	padding: 8px 10px;
+	box-shadow: 0 8px 24px rgb(0 0 0 / 0.4);
+	width: max-content;
+	white-space: pre-wrap;
+	text-align: left;
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	line-height: 1.6;
+	border-radius: var(--radius-md);
+	max-width: min(60ch, calc(100vw - 2rem));
+}
+
+.twoslash-hover > .twoslash-popover[popover]:popover-open {
+	display: block;
+}

@@ -1,0 +1,61 @@
+{
+	"name": "@unidnd/svelte",
+	"version": "0.1.0",
+	"description": "Drag and drop for Svelte 5: DndProvider, Droppable and Draggable components.",
+	"keywords": [
+		"dnd",
+		"drag-and-drop",
+		"sortable",
+		"svelte",
+		"svelte5"
+	],
+	"homepage": "https://unidnd.vercel.app",
+	"bugs": "https://github.com/Horuse/unidnd/issues",
+	"license": "MIT",
+	"author": "Horuse",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Horuse/unidnd.git",
+		"directory": "packages/svelte"
+	},
+	"files": [
+		"dist"
+	],
+	"type": "module",
+	"sideEffects": [
+		"**/*.css",
+		"**/*.svelte"
+	],
+	"types": "./dist/index.d.ts",
+	"svelte": "./dist/index.js",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"svelte": "./dist/index.js"
+		},
+		"./base.css": "./dist/base.css",
+		"./theme.css": "./dist/theme.css"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "svelte-package -i src/lib -o dist && cp ../dom/src/base.css ../dom/src/theme.css dist/",
+		"typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+		"test": "bun test --conditions browser --pass-with-no-tests"
+	},
+	"dependencies": {
+		"@unidnd/core": "workspace:*",
+		"@unidnd/dom": "workspace:*"
+	},
+	"devDependencies": {
+		"@happy-dom/global-registrator": "^21.0.4",
+		"@sveltejs/package": "3.0.3",
+		"svelte": "5.60.1",
+		"svelte-check": "4.7.9",
+		"typescript": "6.0.3"
+	},
+	"peerDependencies": {
+		"svelte": "^5.57.0"
+	}
+}

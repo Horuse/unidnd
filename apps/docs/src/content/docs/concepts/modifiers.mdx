@@ -1,0 +1,43 @@
+---
+title: Modifiers
+description: Change the position of the ghost during a drag.
+section: Concepts
+order: 5
+---
+
+A modifier is a function that changes the position of the ghost. Modifiers run in order. Each modifier receives the result of the one before it.
+
+```ts
+import { DomDnd, restrictToBounds, restrictToVerticalAxis } from '@unidnd/dom'
+
+const dnd = new DomDnd({ modifiers: [restrictToVerticalAxis, restrictToBounds] })
+```
+
+| Modifier                   | Effect                                                                       |
+| -------------------------- | ---------------------------------------------------------------------------- |
+| `restrictToHorizontalAxis` | The ghost moves only left and right.                                         |
+| `restrictToVerticalAxis`   | The ghost moves only up and down.                                            |
+| `restrictToBounds`         | The ghost stays inside the source container.                                 |
+| `snapToGrid(step)`         | The ghost moves to the nearest grid point. `step` is a number or `{ x, y }`. |
+
+## Try it
+
+<Demo slug="modifiers" />
+
+## Write a modifier
+
+A modifier receives a context. It returns a point.
+
+- `position`: the ghost position that the sensor reports, in viewport space.
+- `initial`: the ghost position when the drag started.
+- `ghost`: the size of the ghost.
+- `bounds`: the viewport rect of the source container, or `null`.
+
+```ts
+import type { Modifier } from '@unidnd/dom'
+
+const noLeftOfStart: Modifier = ({ position, initial }) => ({
+	x: Math.max(position.x, initial.x),
+	y: position.y
+})
+```

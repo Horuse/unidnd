@@ -1,0 +1,17 @@
+:where([data-unidnd-item]) {
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+:where([data-unidnd-item][aria-disabled='true']) {
+	cursor: default;
+}
+
+.unidnd-ghost {
+	transition:
+		width var(--unidnd-resize),
+		height var(--unidnd-resize),
+		scale var(--unidnd-lift);
+}

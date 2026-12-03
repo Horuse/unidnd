@@ -1,0 +1,14 @@
+.grid-board {
+	box-sizing: border-box;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+	gap: 1rem;
+	max-width: 42rem;
+	padding: 1rem;
+	border: 2px solid color-mix(in oklab, currentColor 20%, transparent);
+	border-radius: 0.75rem;
+}
+
+.grid-board .unidnd-item {
+	height: 100%;
+}

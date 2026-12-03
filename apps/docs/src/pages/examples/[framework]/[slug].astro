@@ -1,0 +1,46 @@
+---
+import CodeBlock from '../../../components/CodeBlock.astro'
+import CopyPage from '../../../components/CopyPage.astro'
+import Pager from '../../../components/Pager.astro'
+import Layout from '../../../layouts/Layout.astro'
+import ExampleView from '../../../lib/components/ExampleView.svelte'
+import TypescriptExampleView from '../../../lib/components/TypescriptExampleView.svelte'
+import { examplesOf, svelteExampleFor, typescriptExampleFor } from '../../../lib/examples'
+import { pagerItems } from '../../../lib/nav'
+
+export function getStaticPaths() {
+	return [
+		...examplesOf('svelte').map((example) => ({ params: { framework: 'svelte', slug: example.slug } })),
+		...examplesOf('typescript').map((example) => ({
+			params: { framework: 'typescript', slug: example.slug }
+		}))
+	]
+}
+
+const { framework, slug } = Astro.params
+const typescript = framework === 'typescript'
+const example = typescript ? typescriptExampleFor(slug) : svelteExampleFor(slug)
+if (!example) return Astro.redirect('/404')
+
+const items = await pagerItems(Astro.url.pathname)
+const index = items.findIndex((item) => item.href === Astro.url.pathname.replace(/\/$/, ''))
+---
+
+<Layout title={example.meta.title} description={example.meta.description}>
+	<main class="w-full max-w-4xl px-6 py-10 lg:px-10">
+		<div class="flex flex-wrap items-start justify-between gap-4">
+			<div>
+				<p class="text-primary text-sm font-medium">{typescript ? 'TypeScript' : 'Svelte'} examples</p>
+				<h1 class="mt-2 text-4xl font-bold tracking-tight">{example.meta.title}</h1>
+			</div>
+			<CopyPage />
+		</div>
+		<p class="text-muted-foreground mt-3 text-lg">{example.meta.description}</p>
+		<div class="mt-8">
+			{typescript ? <TypescriptExampleView client:load slug={slug} /> : <ExampleView client:load slug={slug} />}
+		</div>
+		<h2 class="text-foreground mt-12 text-xl font-semibold tracking-tight">Source</h2>
+		<CodeBlock files={example.files} />
+		<Pager prev={items[index - 1]} next={items[index + 1]} />
+	</main>
+</Layout>
