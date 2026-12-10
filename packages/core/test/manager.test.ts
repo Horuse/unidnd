@@ -49,6 +49,17 @@ describe('DragManager', () => {
 		])
 	})
 
+	it('gives the data of both containers in the drop event', async () => {
+		const { manager } = setup({ data: { a: { name: 'from' }, b: { name: 'to' } } })
+		const drops: DropEvent[] = []
+		manager.events.on('drop', (e) => drops.push(e))
+		manager.start(start)
+		manager.move({ x: 0, y: 0 }, { x: 110, y: 210 })
+		await manager.drop()
+		expect(drops[0]?.source.data).toEqual({ name: 'from' })
+		expect(drops[0]?.target.data).toEqual({ name: 'to' })
+	})
+
 	it('drops with the strategy result and disposes the sessions', async () => {
 		const { manager, log } = setup()
 		const drops: DropEvent[] = []
@@ -56,10 +67,11 @@ describe('DragManager', () => {
 		manager.start(start)
 		manager.move({ x: 0, y: 0 }, { x: 110, y: 210 })
 		await manager.drop()
-		expect(drops[0]?.target).toEqual({ containerId: 'b', result: 1 })
+		expect(drops[0]?.target).toEqual({ containerId: 'b', result: 1, data: undefined })
 		expect(drops[0]?.source).toEqual({
 			containerId: 'a',
-			target: { index: 0 }
+			target: { index: 0 },
+			data: undefined
 		})
 		expect(log.toSorted()).toEqual(['dispose:a', 'dispose:b'])
 		expect(manager.operation.value).toBeNull()

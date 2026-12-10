@@ -42,10 +42,15 @@ export function fakeStrategy(log: string[], origin: number | null = null): Strat
 	}
 }
 
-export function container(id: string, strategy: Strategy, accepts = true): Container {
+export function container(
+	id: string,
+	strategy: Strategy,
+	accepts = true,
+	data?: Container['data']
+): Container {
 	return {
 		id,
-		data: undefined,
+		data,
 		strategy: () => strategy,
 		disabled: () => false,
 		accepts: () => accepts,
@@ -67,6 +72,7 @@ export function item(id: string, containerId: string): Item {
 export function setup(
 	options: {
 		acceptsB?: boolean
+		data?: Record<string, Container['data']>
 		animator?: Animator
 		onError?: (error: unknown) => void
 		containersAt?: (point: { x: number; y: number }) => string[]
@@ -81,8 +87,8 @@ export function setup(
 		collision: options.collision
 	})
 	const strategy = fakeStrategy(log)
-	manager.registerContainer(container('a', strategy))
-	manager.registerContainer(container('b', strategy, options.acceptsB ?? true))
+	manager.registerContainer(container('a', strategy, true, options.data?.a))
+	manager.registerContainer(container('b', strategy, options.acceptsB ?? true, options.data?.b))
 	manager.registerItem(item('dragged', 'a'))
 	return { manager, log }
 }

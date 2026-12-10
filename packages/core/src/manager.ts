@@ -21,8 +21,18 @@ import type {
 
 export interface DropEvent {
 	readonly item: ItemInfo
-	readonly source: { readonly containerId: ContainerId; readonly target: unknown }
-	readonly target: { readonly containerId: ContainerId; readonly result: unknown }
+	readonly source: {
+		readonly containerId: ContainerId
+		readonly target: unknown
+		/** The `data` of the origin container. */
+		readonly data: Readonly<Record<string, unknown>> | undefined
+	}
+	readonly target: {
+		readonly containerId: ContainerId
+		readonly result: unknown
+		/** The `data` of the target container. */
+		readonly data: Readonly<Record<string, unknown>> | undefined
+	}
 }
 
 export interface DndEvents {
@@ -219,9 +229,14 @@ export class DragManager {
 			item: operation.item,
 			source: {
 				containerId: operation.originContainerId,
-				target: operation.sessions.get(operation.originContainerId)?.origin() ?? null
+				target: operation.sessions.get(operation.originContainerId)?.origin() ?? null,
+				data: this.#containers.get(operation.originContainerId)?.data
 			},
-			target: { containerId: over.containerId, result: session.result(over.target) }
+			target: {
+				containerId: over.containerId,
+				result: session.result(over.target),
+				data: this.#containers.get(over.containerId)?.data
+			}
 		}
 
 		operation.status.value = 'dropping'

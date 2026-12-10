@@ -238,7 +238,7 @@ An error in a listener does not stop the drag or the other listeners. The librar
 
 The order of a drop is `beforedrop`, the flight, `drop`, `dragend`. The order of a cancel is `beforecancel`, the flight, `dragend`.
 
-In `beforedrop` and `drop`, `source` is `{ containerId, target }` of the origin. `target` is `{ containerId, result }` of the destination. `result` comes from the strategy, for example `{ index }` for a list.
+In `beforedrop` and `drop`, `source` is `{ containerId, target, data }` of the origin. `target` is `{ containerId, result, data }` of the destination. `data` is the `data` of that container. `result` comes from the strategy, for example `{ index }` for a list.
 
 ## DragOperation
 

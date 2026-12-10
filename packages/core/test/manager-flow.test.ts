@@ -499,8 +499,8 @@ describe('registration', () => {
 		expect(manager.getContainer('a')).toBeUndefined()
 		manager.events.emit('beforedrop', {
 			item: { id: 'x', type: undefined, data: undefined },
-			source: { containerId: 'a', target: null },
-			target: { containerId: 'a', result: 0 }
+			source: { containerId: 'a', target: null, data: undefined },
+			target: { containerId: 'a', result: 0, data: undefined }
 		})
 		expect(events).toBe(0)
 	})
