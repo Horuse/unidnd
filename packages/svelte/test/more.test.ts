@@ -128,7 +128,7 @@ describe('useDnd', () => {
 		key(first, 'Escape')
 	})
 
-	it('gives the dragged item and the container under the drag', () => {
+	it('gives the dragged item and the container under the drag', async () => {
 		const dnd = make()
 		apps.push(mount(Basic, { target: document.body, props: { dnd } }))
 		flushSync()
@@ -141,6 +141,8 @@ describe('useDnd', () => {
 		expect(state.item.current?.id).toBe('a')
 		expect(state.over.current?.containerId).toBeDefined()
 		key(first, 'Escape')
+		await new Promise((resolve) => setTimeout(resolve, 50))
+		expect(state.over.current).toBeNull()
 	})
 })
 

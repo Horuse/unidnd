@@ -4,6 +4,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Features
+
+- `tryGetDnd` returns `undefined` outside a provider.
+- `useDnd` gives the dragged item and the container under the drag.
+- Drop events give the data of the origin and the target container.
+
+### Fixes
+
+- Disabled items no longer block scroll and text selection on touch screens.
+
 ## [v0.1.0] - 2026-12-10
 
 First release. unidnd succeeds `@horuse/svelte-dnd` and has three packages: `@unidnd/core`, `@unidnd/dom` and `@unidnd/svelte`.
