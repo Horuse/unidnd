@@ -7,6 +7,9 @@
 
 :where([data-unidnd-item][aria-disabled='true']) {
 	cursor: default;
+	touch-action: auto;
+	user-select: auto;
+	-webkit-user-select: auto;
 }
 
 .unidnd-ghost {
