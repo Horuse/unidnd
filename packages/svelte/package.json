@@ -42,7 +42,7 @@
 	"scripts": {
 		"build": "svelte-package -i src/lib -o dist && cp ../dom/src/base.css ../dom/src/theme.css dist/",
 		"typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-		"test": "bun test --conditions browser --pass-with-no-tests"
+		"test": "bun test --conditions browser --conditions source --pass-with-no-tests"
 	},
 	"dependencies": {
 		"@unidnd/core": "workspace:*",

@@ -11,7 +11,7 @@
     },
     "apps/docs": {
       "name": "@unidnd/docs",
-      "version": "0.0.1",
+      "version": "0.1.0",
       "dependencies": {
         "@unidnd/core": "workspace:*",
         "@unidnd/dom": "workspace:*",
@@ -60,24 +60,28 @@
     },
     "packages/core": {
       "name": "@unidnd/core",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "alien-signals": "3.2.1",
+      },
+      "devDependencies": {
+        "typescript": "6.0.3",
       },
     },
     "packages/dom": {
       "name": "@unidnd/dom",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@unidnd/core": "workspace:*",
       },
       "devDependencies": {
         "@happy-dom/global-registrator": "^21.0.4",
+        "typescript": "6.0.3",
       },
     },
     "packages/svelte": {
       "name": "@unidnd/svelte",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "@unidnd/core": "workspace:*",
         "@unidnd/dom": "workspace:*",

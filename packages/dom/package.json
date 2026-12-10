@@ -28,6 +28,7 @@
 	],
 	"exports": {
 		".": {
+			"source": "./src/index.ts",
 			"types": "./dist/index.d.ts",
 			"import": "./dist/index.js"
 		},
@@ -38,14 +39,15 @@
 		"access": "public"
 	},
 	"scripts": {
-		"build": "bun build ./src/index.ts --outdir dist --target browser --format esm --packages external --sourcemap=linked --dts && cp src/base.css src/theme.css dist/",
-		"typecheck": "bun check --no-script",
-		"test": "bun test --pass-with-no-tests"
+		"build": "bun build ./src/index.ts --outdir dist --target browser --format esm --packages external --sourcemap=linked && tsc -p tsconfig.json && cp src/base.css src/theme.css dist/",
+		"typecheck": "bun check -p tsconfig.test.json --no-script",
+		"test": "bun test --conditions source --pass-with-no-tests"
 	},
 	"dependencies": {
 		"@unidnd/core": "workspace:*"
 	},
 	"devDependencies": {
-		"@happy-dom/global-registrator": "^21.0.4"
+		"@happy-dom/global-registrator": "^21.0.4",
+		"typescript": "6.0.3"
 	}
 }

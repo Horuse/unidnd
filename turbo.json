@@ -5,10 +5,12 @@
 			"dependsOn": ["^build"],
 			"outputs": ["dist/**"]
 		},
-		"typecheck": {
+		"typecheck": {},
+		"test": {},
+		"@unidnd/docs#typecheck": {
 			"dependsOn": ["^build"]
 		},
-		"test": {
+		"@unidnd/e2e#typecheck": {
 			"dependsOn": ["^build"]
 		},
 		"dev": {

@@ -2,7 +2,14 @@
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
 		"lib": ["ES2023", "DOM", "DOM.Iterable"],
-		"outDir": "dist"
+		"customConditions": [],
+		"noEmit": false,
+		"emitDeclarationOnly": true,
+		"declaration": true,
+		"declarationMap": false,
+		"sourceMap": false,
+		"outDir": "dist",
+		"rootDir": "src"
 	},
-	"include": ["src", "test"]
+	"include": ["src"]
 }
