@@ -62,6 +62,26 @@ Set the `type` prop on a `Draggable` to match it with `accepts`.
 
 Set `disabled` to stop items from other containers from dropping into this container. An item that starts in a disabled container can still move inside it.
 
+## Limit the places
+
+`canDrop` decides if the item can drop at one place of the container. It gets `{ item, source, target }`. `target.target` is the place, and `target.kind` is the `kind` of the strategy. The rule can allow only moves toward the end of a list:
+
+```svelte
+<Droppable
+	id="queue"
+	strategy={list()}
+	canDrop={({ source, target }) =>
+		target.kind === 'list' &&
+		source.kind === 'list' &&
+		source.target !== null &&
+		target.target.index >= source.target.index}
+>
+	...
+</Droppable>
+```
+
+The start place of the item always passes, so the item can go back. The pointer and the keyboard both follow the rule.
+
 ## Data and collision
 
 - `data` is an object that your code reads later from the container.

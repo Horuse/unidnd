@@ -1,6 +1,6 @@
 import type { CollisionAlgorithm } from './collision'
 import type { Rect } from './geometry'
-import type { Strategy } from './strategy'
+import type { DropCheck, Strategy } from './strategy'
 
 export type ItemId = string
 export type ContainerId = string
@@ -30,6 +30,11 @@ export interface Container {
 	strategy(): Strategy
 	disabled(): boolean
 	accepts(item: ItemInfo): boolean
+	/**
+	 * Tells if the item can drop at a place of this container. The start place of the item always
+	 * passes. Without it, every place passes.
+	 */
+	canDrop?(check: DropCheck): boolean
 	/** Collision algorithm for this container. `undefined` uses the manager default. */
 	collision(): CollisionAlgorithm | undefined
 	/** Viewport rect of the container, or `null` when it is not known. */

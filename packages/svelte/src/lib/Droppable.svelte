@@ -9,6 +9,7 @@
 		id,
 		strategy,
 		accepts,
+		canDrop,
 		disabled = false,
 		data,
 		collision,
@@ -19,13 +20,22 @@
 
 	const dnd = getDnd()
 	const container = untrack(() =>
-		dnd.addContainer({ id, strategy: strategy as Strategy, accepts, disabled, data, collision })
+		dnd.addContainer({
+			id,
+			strategy: strategy as Strategy,
+			accepts,
+			canDrop,
+			disabled,
+			data,
+			collision
+		})
 	)
 	setContainer(container)
 
 	$effect(() => {
 		container.currentStrategy = strategy as Strategy
 		container.acceptRule = accepts
+		container.dropRule = canDrop
 		container.isDisabled = disabled
 		container.data = data
 		container.collisionAlgorithm = collision

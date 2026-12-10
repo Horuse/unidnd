@@ -1,4 +1,4 @@
-import type { CollisionAlgorithm, ItemInfo, Strategy } from '@unidnd/core'
+import type { CollisionAlgorithm, DropCheck, ItemInfo, Strategy } from '@unidnd/core'
 import type { Snippet } from 'svelte'
 import type { HTMLAttributes } from 'svelte/elements'
 
@@ -22,6 +22,11 @@ export interface DroppableProps<TTarget, TResult> extends Omit<
 	strategy: Strategy<TTarget, TResult>
 	/** The item types, or a check, that this container accepts. It accepts every item by default. */
 	accepts?: string | readonly string[] | ((item: ItemInfo) => boolean)
+	/**
+	 * Tells if the item can drop at a place of this container. The start place of the item always
+	 * passes.
+	 */
+	canDrop?: (check: DropCheck) => boolean
 	/** Turns the container off. An item cannot drop into it. */
 	disabled?: boolean
 	/** The data that the container carries. */

@@ -88,6 +88,7 @@ const container = dnd.addContainer({
 | `element`   | The element of the container. You can set `container.element` later, before the first drag.      |
 | `strategy`  | The strategy that decides what a target is, for example `list()`.                                |
 | `accepts`   | An item type, a list of types, or a function that gets the item. The default accepts every item. |
+| `canDrop`   | A function that gets `{ item, source, target }` and tells if the item can drop at that place.    |
 | `collision` | A collision algorithm for this container. It replaces the one of `DomDnd`.                       |
 | `data`      | Data that the container carries. The events give it back.                                        |
 | `disabled`  | `true` turns the container off. An item cannot drop into it.                                     |

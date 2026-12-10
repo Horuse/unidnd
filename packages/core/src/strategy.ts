@@ -35,6 +35,22 @@ export type DropDestination = [Kinds] extends [never]
 			[K in Kinds]: { readonly kind: K; readonly result: StrategyTypes[K]['result'] }
 		}[Kinds]
 
+/** A place in a container that the strategy of the container gives. */
+export type DropPlace = [Kinds] extends [never]
+	? { readonly kind: string; readonly target: unknown }
+	: {
+			[K in Kinds]: { readonly kind: K; readonly target: StrategyTypes[K]['target'] }
+		}[Kinds]
+
+/** The input of a `canDrop` rule. */
+export interface DropCheck {
+	readonly item: ItemInfo
+	/** Where the item comes from. */
+	readonly source: DropSource & { readonly containerId: ContainerId }
+	/** The place in the container that has the rule. */
+	readonly target: DropPlace & { readonly containerId: ContainerId }
+}
+
 /**
  * Defines how one container accepts a dragged item. The strategy owns the meaning of `TTarget` (for
  * example a list index or a grid cell). The manager does not read `TTarget`.

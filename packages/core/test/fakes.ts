@@ -10,6 +10,12 @@ export interface Slot {
 	index: number
 }
 
+declare module '../src/strategy' {
+	interface StrategyTypes {
+		fake: { target: Slot; result: number }
+	}
+}
+
 /** Two cells side by side. Index 0 is at x 0..100, index 1 at x 100..200. */
 export function fakeStrategy(log: string[], origin: number | null = null): Strategy<Slot, number> {
 	return {

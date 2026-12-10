@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Announcements, DomDnd, DropEvent } from '@unidnd/dom'
+	import type { Announcements, DomDnd, DropCheck, DropEvent } from '@unidnd/dom'
 
 	import { DndProvider, Draggable, Droppable, list } from '../../src/lib'
 	import type { DropInfo } from '../../src/lib'
@@ -11,6 +11,7 @@
 		disabled = false,
 		type,
 		accepts,
+		canDrop,
 		announcements,
 		ondrop,
 		onprovider,
@@ -21,6 +22,7 @@
 		disabled?: boolean
 		type?: string
 		accepts?: string
+		canDrop?: (check: DropCheck) => boolean
 		announcements?: Announcements
 		ondrop?: (event: DropInfo<{ index: number }>) => void
 		onprovider?: (event: DropEvent) => void
@@ -33,7 +35,15 @@
 {/snippet}
 
 <DndProvider {dnd} {announcements} ondrop={onprovider} ghost={showGhost ? ghost : undefined}>
-	<Droppable id="list" strategy={list()} class="column" {ondrop} {accepts} data-testid="list">
+	<Droppable
+		id="list"
+		strategy={list()}
+		class="column"
+		{ondrop}
+		{accepts}
+		{canDrop}
+		data-testid="list"
+	>
 		{#each items as id, index (id)}
 			<Draggable {id} {index} {disabled} {type} class="card"><span>{id}</span></Draggable>
 		{/each}

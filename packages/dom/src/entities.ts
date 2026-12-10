@@ -2,6 +2,7 @@ import type {
 	CollisionAlgorithm,
 	Container,
 	ContainerId,
+	DropCheck,
 	Item,
 	ItemId,
 	ItemInfo,
@@ -86,6 +87,8 @@ export interface DomContainerOptions {
 	disabled?: boolean
 	/** Item types that the container accepts. Omit it to accept all items. */
 	accepts?: string | readonly string[] | ((item: ItemInfo) => boolean)
+	/** Tells if the item can drop at a place. The start place of the item always passes. */
+	canDrop?: (check: DropCheck) => boolean
 	collision?: CollisionAlgorithm
 }
 
@@ -105,6 +108,7 @@ export class DomContainer implements Container {
 	data: Record<string, unknown> | undefined
 	isDisabled: boolean
 	acceptRule: DomContainerOptions['accepts']
+	dropRule: DomContainerOptions['canDrop']
 	collisionAlgorithm: CollisionAlgorithm | undefined
 	readonly items = new Map<ItemId, DomItem>()
 	/** Timing of the animations. `DomDnd` sets it when the container is added. */
@@ -117,6 +121,7 @@ export class DomContainer implements Container {
 		this.data = options.data
 		this.isDisabled = options.disabled ?? false
 		this.acceptRule = options.accepts
+		this.dropRule = options.canDrop
 		this.collisionAlgorithm = options.collision
 	}
 
@@ -159,6 +164,10 @@ export class DomContainer implements Container {
 		if (typeof rule === 'function') return rule(item)
 		if (item.type === undefined) return false
 		return typeof rule === 'string' ? rule === item.type : rule.includes(item.type)
+	}
+
+	canDrop(check: DropCheck): boolean {
+		return this.dropRule?.(check) ?? true
 	}
 
 	collision(): CollisionAlgorithm | undefined {

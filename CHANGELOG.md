@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `useDnd` gives the dragged item and the container under the drag.
 - Drop events give the data of the origin and the target container.
 - Drop events give the `kind` of the strategy, and `result` narrows by it. A custom strategy adds its types with `StrategyTypes`.
+- `canDrop` limits the places of a container where an item can drop, for the pointer and the keyboard.
 
 ### Fixes
 

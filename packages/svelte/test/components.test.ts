@@ -220,6 +220,16 @@ describe('a keyboard drag through the components', () => {
 		expect(live()).toBe('Item a is over list at position 2.')
 	})
 
+	it('skips a place that canDrop rejects', () => {
+		const { first } = drag({
+			canDrop: ({ target }: { target: { target: unknown } }) =>
+				(target.target as { index: number }).index !== 1
+		})
+		key(first, ' ')
+		key(first, 'ArrowDown')
+		expect(live()).toBe('Item a is over list at position 3.')
+	})
+
 	it('drops on Space and gives the result to the droppable and to the provider', async () => {
 		const results: unknown[] = []
 		const provider: DropEvent[] = []
