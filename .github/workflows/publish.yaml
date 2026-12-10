@@ -54,6 +54,11 @@ jobs:
                   for package in core dom svelte; do
                     (cd packages/$package && bun pm pack --destination "$RUNNER_TEMP/packs")
                   done
+                  VERSION="${GITHUB_REF_NAME#v}"
                   for package in core dom svelte; do
-                    npm publish "$RUNNER_TEMP/packs/unidnd-$package-${GITHUB_REF_NAME#v}.tgz" --provenance --access public $TAG
+                    if npm view "@unidnd/$package@$VERSION" version >/dev/null 2>&1; then
+                      echo "@unidnd/$package@$VERSION is on npm. Skipped."
+                      continue
+                    fi
+                    npm publish "$RUNNER_TEMP/packs/unidnd-$package-$VERSION.tgz" --provenance --access public $TAG
                   done
