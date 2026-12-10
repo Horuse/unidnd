@@ -21,13 +21,15 @@ Use `useDnd` in a component below `DndProvider`. It returns the state of the cur
 
 ## Values
 
-| Value       | Content                                        |
-| ----------- | ---------------------------------------------- |
-| `operation` | The current drag, or `null` when no drag runs. |
-| `status`    | The stage of the drag, or `null`.              |
-| `position`  | The viewport position of the ghost, or `null`. |
-| `size`      | The size of the ghost, or `null`.              |
-| `placement` | The place where the item will land, or `null`. |
+| Value       | Content                                                  |
+| ----------- | -------------------------------------------------------- |
+| `operation` | The current drag, or `null` when no drag runs.           |
+| `status`    | The stage of the drag, or `null`.                        |
+| `item`      | The item that the user drags, or `null`.                 |
+| `over`      | The `{ containerId, target }` under the drag, or `null`. |
+| `position`  | The viewport position of the ghost, or `null`.           |
+| `size`      | The size of the ghost, or `null`.                        |
+| `placement` | The place where the item will land, or `null`.           |
 
 ## Outside the provider
 

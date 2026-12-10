@@ -5,6 +5,7 @@ import { DomDnd } from '@unidnd/dom'
 import { flushSync, mount, unmount } from 'svelte'
 
 import { defaultAnnouncements } from '../src/lib/announcements'
+import { useDndOf } from '../src/lib/use-dnd'
 import Basic from './fixtures/Basic.svelte'
 import Bound from './fixtures/Bound.svelte'
 import Two from './fixtures/Two.svelte'
@@ -124,6 +125,21 @@ describe('useDnd', () => {
 		if (!first) throw new Error('no item')
 		key(first, ' ')
 		expect(size()).toBe('0')
+		key(first, 'Escape')
+	})
+
+	it('gives the dragged item and the container under the drag', () => {
+		const dnd = make()
+		apps.push(mount(Basic, { target: document.body, props: { dnd } }))
+		flushSync()
+		const first = document.querySelector<HTMLElement>('[data-unidnd-item="a"]')
+		if (!first) throw new Error('no item')
+		const state = useDndOf(dnd)
+		expect(state.item.current).toBeNull()
+		expect(state.over.current).toBeNull()
+		key(first, ' ')
+		expect(state.item.current?.id).toBe('a')
+		expect(state.over.current?.containerId).toBeDefined()
 		key(first, 'Escape')
 	})
 })
