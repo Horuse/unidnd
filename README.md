@@ -1,9 +1,27 @@
 # unidnd
 
+[![npm](https://img.shields.io/npm/v/@unidnd/svelte.svg?style=flat-square&label=%40unidnd%2Fsvelte)](https://www.npmjs.com/package/@unidnd/svelte)
+[![npm](https://img.shields.io/npm/v/@unidnd/dom.svg?style=flat-square&label=%40unidnd%2Fdom)](https://www.npmjs.com/package/@unidnd/dom)
+[![npm](https://img.shields.io/npm/v/@unidnd/core.svg?style=flat-square&label=%40unidnd%2Fcore)](https://www.npmjs.com/package/@unidnd/core)
+[![CI](https://img.shields.io/github/actions/workflow/status/Horuse/unidnd/ci.yaml?style=flat-square&label=CI)](https://github.com/Horuse/unidnd/actions/workflows/ci.yaml)
+[![GitHub issues](https://img.shields.io/github/issues/Horuse/unidnd.svg?style=flat-square)](https://github.com/Horuse/unidnd/issues)
+[![License](https://img.shields.io/github/license/Horuse/unidnd.svg?style=flat-square)](LICENSE.md)
+
 Drag and drop for lists, grids and free layouts, with animated drops, auto scroll, touch and keyboard support.
+
+unidnd is the successor of [`@horuse/svelte-dnd`](https://github.com/Horuse/svelte-dnd), which worked only with Svelte. The core now has no framework code, so the same engine can serve other frameworks. The Svelte adapter is ready. Adapters for the other popular frameworks are planned.
 
 - [Documentation](https://unidnd.vercel.app/docs/introduction)
 - [Examples](https://unidnd.vercel.app/examples/svelte/vertical)
+
+## Features
+
+- Lists, horizontal lists, grids, free grids and single drop targets
+- Move items between containers
+- Pointer, touch and keyboard sensors, with screen reader announcements
+- Animated drops, placeholders and ghost, with reduced motion support
+- Auto scroll near the edges of a container
+- Replaceable collision detection, modifiers and visuals
 
 ## Packages
 
