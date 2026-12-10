@@ -7,6 +7,11 @@
 		},
 		"typecheck": {},
 		"test": {},
+		"@unidnd/docs#build": {
+			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/CHANGELOG.md"],
+			"outputs": ["dist/**"]
+		},
 		"@unidnd/docs#typecheck": {
 			"dependsOn": ["^build"]
 		},
