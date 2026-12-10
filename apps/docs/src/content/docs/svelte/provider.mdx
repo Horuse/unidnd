@@ -68,7 +68,7 @@ Code outside the provider can need the `DomDnd`, for example to call `animateLay
 
 `dnd` is `undefined` until the provider mounts.
 
-A component below the provider gets the instance with `getDnd()`. See [Reactive state](/docs/svelte/reactive-state).
+A component below the provider gets the instance with `getDnd()`. `getDnd()` throws outside a provider. Use `tryGetDnd()` in a component that can also render outside one: it returns `undefined` there. See [Reactive state](/docs/svelte/reactive-state).
 
 ## Use your own DomDnd
 

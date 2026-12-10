@@ -8,8 +8,13 @@ export function setDnd(dnd: DomDnd): void {
 	setContext(DND, dnd)
 }
 
+/** Returns the `DomDnd` of the closest `<DndProvider>`, or `undefined` outside of one. */
+export function tryGetDnd(): DomDnd | undefined {
+	return getContext<DomDnd | undefined>(DND)
+}
+
 export function getDnd(): DomDnd {
-	const dnd = getContext<DomDnd | undefined>(DND)
+	const dnd = tryGetDnd()
 	if (!dnd) throw new Error('[unidnd] Put this component inside <DndProvider>.')
 	return dnd
 }

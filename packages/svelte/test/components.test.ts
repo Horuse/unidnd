@@ -7,6 +7,7 @@ import { flushSync, mount, unmount } from 'svelte'
 
 import Host from './fixtures/Host.svelte'
 import NoProvider from './fixtures/NoProvider.svelte'
+import Optional from './fixtures/Optional.svelte'
 import Outside from './fixtures/Outside.svelte'
 
 const FAST = { drop: 0, return: 0, slotCollapse: 0, keyboardFlight: 0, layout: 0 }
@@ -124,6 +125,11 @@ describe('Droppable', () => {
 		expect(() => mount(NoProvider, { target: document.body })).toThrow(
 			'Put this component inside <DndProvider>'
 		)
+	})
+
+	it('gives undefined from tryGetDnd outside a provider', () => {
+		mounted.push(mount(Optional, { target: document.body }))
+		expect(document.querySelector('[data-testid="optional"]')?.textContent).toBe('outside')
 	})
 })
 
