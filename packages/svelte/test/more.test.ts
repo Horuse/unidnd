@@ -71,7 +71,7 @@ describe('two droppables', () => {
 			{
 				item: { id: 'a', type: undefined, data: undefined },
 				result: { index: 1 },
-				source: { containerId: 'left', target: { index: 0 } }
+				source: { kind: 'list', containerId: 'left', target: { index: 0 } }
 			}
 		])
 	})

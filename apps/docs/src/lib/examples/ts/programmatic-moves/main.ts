@@ -96,9 +96,8 @@ export function mount(root: HTMLElement): () => void {
 	})
 
 	dnd.manager.events.on('drop', ({ item, target }) => {
+		if (target.kind !== 'list') return
 		const { result } = target
-		if (typeof result !== 'object' || result === null || !('index' in result)) return
-		if (typeof result.index !== 'number') return
 		history.push({ id: item.id, from: order.indexOf(item.id) })
 		order = moveItem(order, item.id, result.index)
 		apply()

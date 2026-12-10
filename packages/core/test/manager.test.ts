@@ -67,8 +67,14 @@ describe('DragManager', () => {
 		manager.start(start)
 		manager.move({ x: 0, y: 0 }, { x: 110, y: 210 })
 		await manager.drop()
-		expect(drops[0]?.target).toEqual({ containerId: 'b', result: 1, data: undefined })
+		expect(drops[0]?.target).toEqual({
+			kind: 'fake',
+			containerId: 'b',
+			result: 1,
+			data: undefined
+		})
 		expect(drops[0]?.source).toEqual({
+			kind: 'fake',
 			containerId: 'a',
 			target: { index: 0 },
 			data: undefined

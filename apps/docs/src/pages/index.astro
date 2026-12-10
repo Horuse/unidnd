@@ -72,7 +72,8 @@ for (const [index, element] of [...root.children].entries()) {
 
 let order = [...items.keys()]
 dnd.manager.events.on('drop', ({ item, target }) => {
-	const { index } = target.result as { index: number }
+	if (target.kind !== 'list') return
+	const { index } = target.result
 	order = moveItem(order, item.id, index)
 	for (const [position, id] of order.entries()) {
 		const entry = items.get(id)!

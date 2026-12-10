@@ -13,6 +13,29 @@ export interface StrategyContext {
 }
 
 /**
+ * Maps the `kind` of a strategy to its `target` and `result` types. A package that makes a strategy
+ * adds its entry with `declare module '@unidnd/core'`. Drop events then narrow by `kind`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface StrategyTypes {}
+
+type Kinds = keyof StrategyTypes
+
+/** The origin of a drop. `target` is `null` when the strategy has no origin target. */
+export type DropSource = [Kinds] extends [never]
+	? { readonly kind: string; readonly target: unknown }
+	: {
+			[K in Kinds]: { readonly kind: K; readonly target: StrategyTypes[K]['target'] | null }
+		}[Kinds]
+
+/** The destination of a drop. `result` is what the strategy gives to the user. */
+export type DropDestination = [Kinds] extends [never]
+	? { readonly kind: string; readonly result: unknown }
+	: {
+			[K in Kinds]: { readonly kind: K; readonly result: StrategyTypes[K]['result'] }
+		}[Kinds]
+
+/**
  * Defines how one container accepts a dragged item. The strategy owns the meaning of `TTarget` (for
  * example a list index or a grid cell). The manager does not read `TTarget`.
  */

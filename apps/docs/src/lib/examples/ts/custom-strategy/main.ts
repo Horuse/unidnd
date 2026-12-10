@@ -123,9 +123,8 @@ export function mount(root: HTMLElement): () => void {
 	}
 
 	dnd.manager.events.on('drop', ({ item, target }) => {
+		if (target.kind !== 'list') return
 		const { result } = target
-		if (typeof result !== 'object' || result === null || !('index' in result)) return
-		if (typeof result.index !== 'number') return
 		columns = moveBetween(columns, item.id, target.containerId, result.index)
 		for (const [columnId, tasks] of Object.entries(columns)) {
 			const container = containers.get(columnId)

@@ -7,7 +7,7 @@ import type { Over } from './operation'
 import { DragOperation } from './operation'
 import type { Signal } from './state'
 import { batch, signal } from './state'
-import type { StrategySession } from './strategy'
+import type { DropDestination, DropSource, StrategySession } from './strategy'
 import type {
 	Container,
 	ContainerId,
@@ -21,15 +21,13 @@ import type {
 
 export interface DropEvent {
 	readonly item: ItemInfo
-	readonly source: {
+	readonly source: DropSource & {
 		readonly containerId: ContainerId
-		readonly target: unknown
 		/** The `data` of the origin container. */
 		readonly data: Readonly<Record<string, unknown>> | undefined
 	}
-	readonly target: {
+	readonly target: DropDestination & {
 		readonly containerId: ContainerId
-		readonly result: unknown
 		/** The `data` of the target container. */
 		readonly data: Readonly<Record<string, unknown>> | undefined
 	}
@@ -225,19 +223,25 @@ export class DragManager {
 			return
 		}
 
-		const event: DropEvent = {
+		const origin = this.#containers.get(operation.originContainerId)
+		const destination = this.#containers.get(over.containerId)
+		// The strategies of the user add the `kind` types, so the manager cannot know them.
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		const event = {
 			item: operation.item,
 			source: {
+				kind: origin?.strategy().kind,
 				containerId: operation.originContainerId,
 				target: operation.sessions.get(operation.originContainerId)?.origin() ?? null,
-				data: this.#containers.get(operation.originContainerId)?.data
+				data: origin?.data
 			},
 			target: {
+				kind: destination?.strategy().kind,
 				containerId: over.containerId,
 				result: session.result(over.target),
-				data: this.#containers.get(over.containerId)?.data
+				data: destination?.data
 			}
-		}
+		} as DropEvent
 
 		operation.status.value = 'dropping'
 		this.events.emit('beforedrop', event)

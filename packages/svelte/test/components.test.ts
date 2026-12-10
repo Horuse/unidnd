@@ -234,7 +234,11 @@ describe('a keyboard drag through the components', () => {
 		key(first, ' ')
 		await wait(40)
 		expect(results).toEqual([['a', { index: 2 }]])
-		expect(provider[0]?.target).toEqual({ containerId: 'list', result: { index: 2 } })
+		expect(provider[0]?.target).toEqual({
+			kind: 'list',
+			containerId: 'list',
+			result: { index: 2 }
+		})
 		expect(live()).toBe('Dropped item a into list at position 3.')
 		expect(status()).toBe('idle')
 	})

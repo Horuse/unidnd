@@ -176,9 +176,8 @@ export function mount(root: HTMLElement): () => void {
 	})
 
 	dnd.manager.events.on('drop', ({ item, target }) => {
+		if (target.kind !== 'list') return
 		const { result } = target
-		if (typeof result !== 'object' || result === null || !('index' in result)) return
-		if (typeof result.index !== 'number') return
 		board.move(item.id, target.containerId, result.index)
 	})
 

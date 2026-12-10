@@ -238,7 +238,7 @@ An error in a listener does not stop the drag or the other listeners. The librar
 
 The order of a drop is `beforedrop`, the flight, `drop`, `dragend`. The order of a cancel is `beforecancel`, the flight, `dragend`.
 
-In `beforedrop` and `drop`, `source` is `{ containerId, target, data }` of the origin. `target` is `{ containerId, result, data }` of the destination. `data` is the `data` of that container. `result` comes from the strategy, for example `{ index }` for a list.
+In `beforedrop` and `drop`, `source` is `{ kind, containerId, target, data }` of the origin. `target` is `{ kind, containerId, result, data }` of the destination. `kind` is the `kind` of the strategy of that container, and `data` is the `data` of that container. `result` comes from the strategy, for example `{ index }` for a list. Check `kind` to narrow the type of `result`. A strategy of your own adds its `kind` to the `StrategyTypes` interface of `@unidnd/core` with `declare module`.
 
 ## DragOperation
 
@@ -290,7 +290,8 @@ Returns a copy of `items` where the item `id` sits at `index`. The index counts 
 
 ```ts
 dnd.manager.events.on('drop', ({ item, target }) => {
-	const { index } = target.result as { index: number }
+	if (target.kind !== 'list') return
+	const { index } = target.result
 	items = moveItem(items, item.id, index)
 })
 ```
@@ -303,7 +304,8 @@ Returns a copy of an object of lists where the item `id` moves to the list `to`.
 
 ```ts
 dnd.manager.events.on('drop', ({ item, target }) => {
-	const { index } = target.result as { index: number }
+	if (target.kind !== 'list') return
+	const { index } = target.result
 	columns = moveBetween(columns, item.id, target.containerId, index)
 })
 ```
