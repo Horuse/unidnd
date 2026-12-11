@@ -60,6 +60,13 @@ export const examples: ExampleMeta[] = [
 		file: 'MultiContainerExample'
 	},
 	{
+		slug: 'offscreen-drop',
+		title: 'Offscreen Drop',
+		description:
+			'A far drop into a long list. The offscreen option picks what the ghost does when its place is outside the visible part: scroll to it, or fly on and get cut by the edge of the list. Auto scrolls a short way and cuts a long one.',
+		file: 'OffscreenDropExample'
+	},
+	{
 		slug: 'sortable-containers',
 		title: 'Sortable Containers',
 		description:

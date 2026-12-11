@@ -26,11 +26,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `canDrop` limits the places where an item can drop, for the pointer and the keyboard.
 - `canDrag` stops the drag of items, or keeps them inside their container. `accepts` also takes a boolean.
 - `placeAt` lets the application choose where an item goes in a container.
+- `offscreen` sets what the ghost does when a drop lands outside the visible part of a container: scroll to it, or get cut by the container. The default scrolls a short way and cuts a long one.
 - `canMoveTo` on the manager tells if `moveTo` accepts a place.
 
 ### Fixes
 
 - Disabled items, and items that `canDrag` blocks, no longer block scroll and text selection on touch screens.
+- A drop near the edge of a long list no longer scrolls back and forth, because the auto scroll stops when the drop flight scrolls.
 - The keyboard follows `canDrop` and `disabled` when it moves an item to another container.
 
 ## [v0.1.0] - 2026-12-10

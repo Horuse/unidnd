@@ -89,16 +89,17 @@ The look of the ghost, such as its opacity and scale, is CSS. See [HTML attribut
 
 ## Options of DomDnd
 
-| Option      | Default                               | Meaning                                                                                     |
-| ----------- | ------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `plugins`   | `[autoScroll()]`                      | Extensions of the drag. A list that you give replaces the default list.                     |
-| `sensors`   | `[pointerSensor(), keyboardSensor()]` | The inputs that start a drag. See [Sensors](/docs/concepts/sensors).                        |
-| `collision` | `centerPoint`                         | The algorithm that finds the target. See [Collision](/docs/concepts/collision).             |
-| `modifiers` | `[]`                                  | Functions that change the position of the ghost. See [Modifiers](/docs/concepts/modifiers). |
-| `animation` | See above                             | The timing of the built-in animations.                                                      |
-| `visuals`   | `defaultVisuals`                      | The slots that draw the drag. See [Visuals](/docs/concepts/visuals).                        |
-| `afterDrop` | Waits two microtasks                  | Waits until the framework updates the DOM after a drop. See below.                          |
-| `flush`     | None                                  | Applies the pending DOM updates at once. See below.                                         |
+| Option      | Default                               | Meaning                                                                                                                        |
+| ----------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `offscreen` | `'auto'`                              | What the ghost does when a drop is outside the visible part of a container. See [Droppable](/docs/svelte/droppable#far-drops). |
+| `plugins`   | `[autoScroll()]`                      | Extensions of the drag. A list that you give replaces the default list.                                                        |
+| `sensors`   | `[pointerSensor(), keyboardSensor()]` | The inputs that start a drag. See [Sensors](/docs/concepts/sensors).                                                           |
+| `collision` | `centerPoint`                         | The algorithm that finds the target. See [Collision](/docs/concepts/collision).                                                |
+| `modifiers` | `[]`                                  | Functions that change the position of the ghost. See [Modifiers](/docs/concepts/modifiers).                                    |
+| `animation` | See above                             | The timing of the built-in animations.                                                                                         |
+| `visuals`   | `defaultVisuals`                      | The slots that draw the drag. See [Visuals](/docs/concepts/visuals).                                                           |
+| `afterDrop` | Waits two microtasks                  | Waits until the framework updates the DOM after a drop. See below.                                                             |
+| `flush`     | None                                  | Applies the pending DOM updates at once. See below.                                                                            |
 
 ## Hooks of the adapter
 

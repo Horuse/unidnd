@@ -98,6 +98,24 @@ With `disabled`, nothing drops into the container and its items do not drag. The
 
 The start place of the item always passes, so the item can go back. The pointer and the keyboard both follow the rule.
 
+## Far drops
+
+A drop can land outside the visible part of a container that scrolls. For example, `placeAt` can send every item to the end of a long list. The `offscreen` prop tells the ghost what to do:
+
+- `auto` (default): the container scrolls to the place. When the scroll is longer than the limit, the container does not scroll and its edge cuts the ghost.
+- `scroll`: the container always scrolls to the place.
+- `clip`: the container never scrolls, and its edge cuts the ghost.
+
+```svelte
+<Droppable id="backlog" strategy={list()} offscreen={{ limit: '300%' }}>...</Droppable>
+```
+
+`limit` is the length of the scroll. A number is in pixels, and a percent is a part of the container size. The default is `200%`. `Draggable` and the `options` of the provider take the same prop. The nearest setting wins: `Draggable`, then `Droppable`, then the provider.
+
+`offscreen` changes the flight after the drop. It does not change `autoScroll`, which scrolls while the drag runs. The keyboard always scrolls to the place, and a cancelled drag follows the setting of the container where it started.
+
+See the [Offscreen Drop example](/examples/svelte/offscreen-drop).
+
 ## Data and collision
 
 - `data` is an object that your code reads later from the container.
