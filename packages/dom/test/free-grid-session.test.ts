@@ -195,6 +195,13 @@ describe('freeGrid session, geometry', () => {
 		expect(session.normalize?.({ col: -3, row: -1 })).toEqual({ col: 0, row: 0 })
 	})
 
+	it('every zone has a place where the wide item fits', () => {
+		const { session } = setup([cell('a', 0, 0, 2, 1)])
+		const places = session.zones().map((zone) => zone.place)
+		expect(places.length).toBeGreaterThan(0)
+		for (const place of places) expect(place.col + 2).toBeLessThanOrEqual(4)
+	})
+
 	it('equals compares col and row', () => {
 		const { session } = setup(grid)
 		expect(session.equals({ col: 1, row: 2 }, { col: 1, row: 2 })).toBe(true)

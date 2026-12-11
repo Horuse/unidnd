@@ -79,7 +79,7 @@ Set the `type` prop on a `Draggable` to match it with `accepts`.
 </Droppable>
 ```
 
-With `disabled`, nothing drops into the container and its items do not drag. The items get `aria-disabled`. `canDrag={false}` stops the drag but does not mark the items, so on a touch screen they still block the scroll.
+With `disabled`, nothing drops into the container and its items do not drag. The items get `aria-disabled`. `canDrag={false}` marks the items in the same way. `canDrag="inside"` does not, because the items still drag.
 
 ## Limit the places
 
