@@ -66,7 +66,7 @@
 			id="pool"
 			strategy={list({ direction: 'horizontal' })}
 			class="zone-pool"
-			ondrop={({ item, result }) => void move(item.id, 'pool', result.index)}
+			ondrop={({ item, to }) => void move(item.id, 'pool', to.place.index)}
 		>
 			{#each zones.pool as item, index (item.id)}
 				<Draggable id={item.id} {index}>

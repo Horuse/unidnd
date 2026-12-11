@@ -85,7 +85,7 @@
 			announcement = texts.onDragOver({
 				item: e.operation.item,
 				containerId: e.over.containerId,
-				target: e.over.target
+				place: e.over.place
 			})
 		})
 	)

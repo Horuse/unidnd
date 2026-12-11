@@ -24,7 +24,7 @@ describe('DragManager', () => {
 		manager.move({ x: 130, y: 10 }, { x: 110, y: 10 })
 		expect(operation?.over.value).toEqual({
 			containerId: 'a',
-			target: { index: 1 }
+			place: { index: 1 }
 		})
 		manager.move({ x: 30, y: 10 }, { x: 10, y: 10 })
 		expect(operation?.placement.value?.rect).toEqual(rect(0, 0, 50, 50))
@@ -44,8 +44,8 @@ describe('DragManager', () => {
 		manager.move({ x: 0, y: 0 }, { x: 115, y: 10 })
 		manager.move({ x: 0, y: 0 }, { x: 110, y: 210 })
 		expect(overs).toEqual([
-			{ containerId: 'a', target: { index: 1 } },
-			{ containerId: 'b', target: { index: 1 } }
+			{ containerId: 'a', place: { index: 1 } },
+			{ containerId: 'b', place: { index: 1 } }
 		])
 	})
 
@@ -56,27 +56,27 @@ describe('DragManager', () => {
 		manager.start(start)
 		manager.move({ x: 0, y: 0 }, { x: 110, y: 210 })
 		await manager.drop()
-		expect(drops[0]?.source.data).toEqual({ name: 'from' })
-		expect(drops[0]?.target.data).toEqual({ name: 'to' })
+		expect(drops[0]?.from.data).toEqual({ name: 'from' })
+		expect(drops[0]?.to.data).toEqual({ name: 'to' })
 	})
 
-	it('drops with the strategy result and disposes the sessions', async () => {
+	it('drops with the place and disposes the sessions', async () => {
 		const { manager, log } = setup()
 		const drops: DropEvent[] = []
 		manager.events.on('drop', (e) => drops.push(e))
 		manager.start(start)
 		manager.move({ x: 0, y: 0 }, { x: 110, y: 210 })
 		await manager.drop()
-		expect(drops[0]?.target).toEqual({
+		expect(drops[0]?.to).toEqual({
 			kind: 'fake',
 			containerId: 'b',
-			result: 1,
+			place: { index: 1 },
 			data: undefined
 		})
-		expect(drops[0]?.source).toEqual({
+		expect(drops[0]?.from).toEqual({
 			kind: 'fake',
 			containerId: 'a',
-			target: { index: 0 },
+			place: { index: 0 },
 			data: undefined
 		})
 		expect(log.toSorted()).toEqual(['dispose:a', 'dispose:b'])
@@ -100,7 +100,7 @@ describe('DragManager', () => {
 		manager.start(start)
 		manager.move({ x: 0, y: 0 }, { x: 900, y: 900 })
 		await manager.drop()
-		expect(seen).toEqual([{ containerId: 'a', target: { index: 0 } }])
+		expect(seen).toEqual([{ containerId: 'a', place: { index: 0 } }])
 		expect(ended).toBe(true)
 	})
 
@@ -110,12 +110,12 @@ describe('DragManager', () => {
 		manager.navigate('right')
 		expect(operation?.over.value).toEqual({
 			containerId: 'a',
-			target: { index: 1 }
+			place: { index: 1 }
 		})
 		manager.navigate('right')
 		expect(operation?.over.value).toEqual({
 			containerId: 'a',
-			target: { index: 1 }
+			place: { index: 1 }
 		})
 	})
 

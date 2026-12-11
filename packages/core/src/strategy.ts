@@ -13,53 +13,65 @@ export interface StrategyContext {
 }
 
 /**
- * Maps the `kind` of a strategy to its `target` and `result` types. A package that makes a strategy
- * adds its entry with `declare module '@unidnd/core'`. Drop events then narrow by `kind`.
+ * Maps the `kind` of a strategy to its place type. A package that makes a strategy adds its entry
+ * with `declare module '@unidnd/core'`. Drop events then narrow by `kind`.
  */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface StrategyTypes {}
 
 type Kinds = keyof StrategyTypes
 
-/** The origin of a drop. `target` is `null` when the strategy has no origin target. */
-export type DropSource = [Kinds] extends [never]
-	? { readonly kind: string; readonly target: unknown }
-	: {
-			[K in Kinds]: { readonly kind: K; readonly target: StrategyTypes[K]['target'] | null }
-		}[Kinds]
+type Data = Readonly<Record<string, unknown>> | undefined
 
-/** The destination of a drop. `result` is what the strategy gives to the user. */
-export type DropDestination = [Kinds] extends [never]
-	? { readonly kind: string; readonly result: unknown }
-	: {
-			[K in Kinds]: { readonly kind: K; readonly result: StrategyTypes[K]['result'] }
-		}[Kinds]
+/** The `kind` of a strategy and a place that it gives. */
+export type KindPlace = [Kinds] extends [never]
+	? { readonly kind: string; readonly place: unknown }
+	: { [K in Kinds]: { readonly kind: K; readonly place: StrategyTypes[K] } }[Kinds]
 
-/** A place in a container that the strategy of the container gives. */
-export type DropPlace = [Kinds] extends [never]
-	? { readonly kind: string; readonly target: unknown }
-	: {
-			[K in Kinds]: { readonly kind: K; readonly target: StrategyTypes[K]['target'] }
-		}[Kinds]
+/** A container, and the `data` that it carries. */
+export interface ContainerRef {
+	readonly containerId: ContainerId
+	readonly data: Data
+}
+
+/** Where an item comes from. `place` is `null` when the strategy has no start place. */
+export type DropFrom = ContainerRef &
+	([Kinds] extends [never]
+		? { readonly kind: string; readonly place: unknown }
+		: { [K in Kinds]: { readonly kind: K; readonly place: StrategyTypes[K] | null } }[Kinds])
+
+/** Where an item goes. */
+export type DropTo = ContainerRef & KindPlace
+
+/** The input of a `canDrag` rule. */
+export interface DragCheck {
+	readonly item: ItemInfo
+	readonly from: DropFrom
+}
+
+/** The input of an `accepts` rule. */
+export interface AcceptCheck extends DragCheck {
+	/** The container that has the rule. */
+	readonly to: ContainerRef
+}
 
 /** The input of a `placeAt` rule. */
-export interface PlaceCheck {
-	readonly item: ItemInfo
-	/** Where the item comes from. */
-	readonly source: DropSource & { readonly containerId: ContainerId }
+export interface PlaceCheck<TPlace = unknown> extends AcceptCheck {
+	/** The start place of the item in this container, or `null` when it comes from another one. */
+	readonly origin: TPlace | null
 }
 
 /** The input of a `canDrop` rule. */
-export interface DropCheck extends PlaceCheck {
-	/** The place in the container that has the rule. */
-	readonly target: DropPlace & { readonly containerId: ContainerId }
+export interface DropCheck<TPlace = unknown> extends AcceptCheck {
+	/** The place in this container that the rule must allow. */
+	readonly place: TPlace
 }
 
 /**
  * Defines how one container accepts a dragged item. The strategy owns the meaning of `TTarget` (for
  * example a list index or a grid cell). The manager does not read `TTarget`.
  */
-export interface Strategy<TTarget = unknown, TResult = unknown> {
+export interface Strategy<TTarget = unknown> {
 	readonly kind: string
 	/**
 	 * `true` when a virtualizer renders only some items. The scroll position of the container is
@@ -68,14 +80,14 @@ export interface Strategy<TTarget = unknown, TResult = unknown> {
 	readonly virtualized?: boolean
 	/** `false` when the keyboard cannot move an item into this container. The default is `true`. */
 	readonly keyboardAcross?: boolean
-	createSession(context: StrategyContext): StrategySession<TTarget, TResult>
+	createSession(context: StrategyContext): StrategySession<TTarget>
 }
 
 /**
  * State of one strategy for one drag. Each method that takes `target` gets the current target in
  * this container, or `null` when the drag is not over it.
  */
-export interface StrategySession<TTarget = unknown, TResult = unknown> {
+export interface StrategySession<TTarget = unknown> {
 	/**
 	 * Target that matches the start place of the item. `null` when the item comes from another
 	 * container.
@@ -96,8 +108,6 @@ export interface StrategySession<TTarget = unknown, TResult = unknown> {
 	leavesContainer?(direction: Direction): boolean
 	/** Moves a target that the application gives into the range of this container. */
 	normalize?(target: TTarget): TTarget
-	/** Value that the drop event gives to the user. */
-	result(target: TTarget): TResult
 	/** The gap that the item leaves when it drops into another container. */
 	leave?(): Leave | null
 	dispose(): void

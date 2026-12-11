@@ -23,7 +23,7 @@
 		if (!last) return
 		busy = true
 		await dnd.animateItem(last.id, {
-			to: { containerId: 'moves-list', target: { index: last.from } },
+			to: { containerId: 'moves-list', place: { index: last.from } },
 			style: 'return'
 		})
 		items = moveItem(items, last.id, last.from)
@@ -45,16 +45,16 @@
 			id="moves-list"
 			strategy={list()}
 			class="moves-list"
-			ondrop={({ item, result }) => {
+			ondrop={({ item, to }) => {
 				history = [
 					...history,
 					{
 						id: item.id,
 						from: items.findIndex((i) => i.id === item.id),
-						to: result.index
+						to: to.place.index
 					}
 				]
-				items = moveItem(items, item.id, result.index)
+				items = moveItem(items, item.id, to.place.index)
 			}}
 		>
 			{#each items as item, index (item.id)}

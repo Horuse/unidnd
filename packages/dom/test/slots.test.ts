@@ -35,7 +35,6 @@ function session(
 		displacement: (t) => parts.displacement?.(t as Target | null) ?? new Map(),
 		growth: (t) => parts.growth?.(t as Target | null) ?? null,
 		navigate: () => null,
-		result: (t) => t,
 		dispose: () => undefined
 	}
 }
@@ -86,7 +85,7 @@ describe('showPreview', () => {
 
 	it('draws a fixed box at the placement, moved with translate', () => {
 		const { op, stop } = previewOf({ 0: rectAt(10, 20, 100, 50) })
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		const [box] = boxes()
 		expect(box?.style.translate).toBe('10px 20px')
 		expect([box?.style.width, box?.style.height]).toEqual(['100px', '50px'])
@@ -99,16 +98,16 @@ describe('showPreview', () => {
 
 	it('the first box shows at once, with no delay', () => {
 		const { op, stop } = previewOf({ 0: rectAt(0, 0) })
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		expect(boxes()[0]?.style.opacity).toBe('1')
 		stop()
 	})
 
 	it('a box for a new target waits for the show delay and then appears', async () => {
 		const { op, stop } = previewOf({ 0: rectAt(0, 0), 1: rectAt(0, 100) })
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		await wait(30)
-		op.over.value = { containerId: 'a', target: { i: 1 } }
+		op.over.value = { containerId: 'a', place: { i: 1 } }
 		const second = boxes().at(-1)
 		expect(second?.style.opacity).toBe('0')
 		await wait(60)
@@ -118,9 +117,9 @@ describe('showPreview', () => {
 
 	it('the old box fades out and is removed after the hide delay', async () => {
 		const { op, stop } = previewOf({ 0: rectAt(0, 0), 1: rectAt(0, 100) })
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		await wait(30)
-		op.over.value = { containerId: 'a', target: { i: 1 } }
+		op.over.value = { containerId: 'a', place: { i: 1 } }
 		const first = boxes()[0]
 		expect(first?.style.opacity).toBe('0')
 		expect(document.body.contains(first ?? null)).toBe(true)
@@ -131,11 +130,11 @@ describe('showPreview', () => {
 
 	it('a target that comes and goes before the delay never shows', async () => {
 		const { op, stop } = previewOf({ 0: rectAt(0, 0), 1: rectAt(0, 100) })
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		await wait(30)
-		op.over.value = { containerId: 'a', target: { i: 1 } }
+		op.over.value = { containerId: 'a', place: { i: 1 } }
 		const flicker = boxes().at(-1)
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		await wait(80)
 		expect(flicker?.style.opacity).toBe('0')
 		stop()
@@ -152,7 +151,7 @@ describe('showPreview', () => {
 			})
 		})
 		const stop = showPreview(op, fast)
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		const box = boxes()[0]
 		rects[0] = rectAt(5, 70, 80, 30)
 		op.layout.value++
@@ -164,15 +163,15 @@ describe('showPreview', () => {
 
 	it('draws nothing when the container has no placement for the target', () => {
 		const { op, stop } = previewOf({})
-		op.over.value = { containerId: 'a', target: { i: 5 } }
+		op.over.value = { containerId: 'a', place: { i: 5 } }
 		expect(boxes()).toHaveLength(0)
 		stop()
 	})
 
 	it('the cleanup removes every box at once, also the ones that fade', async () => {
 		const { op, stop } = previewOf({ 0: rectAt(0, 0), 1: rectAt(0, 100) })
-		op.over.value = { containerId: 'a', target: { i: 0 } }
-		op.over.value = { containerId: 'a', target: { i: 1 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 1 } }
 		stop()
 		expect(boxes()).toHaveLength(0)
 		await wait(80)
@@ -182,7 +181,7 @@ describe('showPreview', () => {
 	it('draws nothing more after the cleanup', () => {
 		const { op, stop } = previewOf({ 0: rectAt(0, 0) })
 		stop()
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		expect(boxes()).toHaveLength(0)
 	})
 })
@@ -206,7 +205,7 @@ describe('growContainers', () => {
 
 	it('adds the growth to the padding while the item is over a target', () => {
 		const { element, op, stop } = setup((t) => (t ? { width: 30, height: 80 } : null))
-		op.over.value = { containerId: 'a', target: { i: 1 } }
+		op.over.value = { containerId: 'a', place: { i: 1 } }
 		expect(element.style.paddingBottom).toBe('90px')
 		expect(element.style.paddingRight).toBe('40px')
 		stop()
@@ -220,14 +219,14 @@ describe('growContainers', () => {
 
 	it('does not add up when the target changes many times', () => {
 		const { element, op, stop } = setup((t) => (t ? { width: 0, height: 20 + t.i } : null))
-		for (let i = 0; i < 12; i++) op.over.value = { containerId: 'a', target: { i } }
+		for (let i = 0; i < 12; i++) op.over.value = { containerId: 'a', place: { i } }
 		expect(element.style.paddingBottom).toBe(`${String(10 + 20 + 11)}px`)
 		stop()
 	})
 
 	it('goes back to the base when the target goes away', () => {
 		const { element, op, stop } = setup((t) => (t ? { width: 0, height: 50 } : null))
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		op.over.value = null
 		expect(element.style.paddingBottom).toBe('10px')
 		stop()
@@ -235,7 +234,7 @@ describe('growContainers', () => {
 
 	it('puts back the inline padding of the page at the end', () => {
 		const { element, op, stop } = setup((t) => (t ? { width: 0, height: 50 } : null))
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		stop()
 		expect(element.style.paddingBottom).toBe('10px')
 		expect(element.style.paddingRight).toBe('10px')
@@ -252,7 +251,7 @@ describe('growContainers', () => {
 			containers: new Map([['a', container]]),
 			config: () => DEFAULT_ANIMATION_CONFIG
 		})
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		expect(element.style.paddingBottom).toBe('30px')
 		stop()
 		expect(element.style.paddingBottom).toBe('')
@@ -261,7 +260,7 @@ describe('growContainers', () => {
 	it('grows again after the layout counter changes', () => {
 		let height = 10
 		const { element, op, stop } = setup((t) => (t ? { width: 0, height } : null))
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		height = 60
 		op.layout.value++
 		expect(element.style.paddingBottom).toBe('70px')
@@ -295,7 +294,7 @@ describe('moveSiblings', () => {
 
 	it('moves each item by its offset, with the sibling transition', () => {
 		const { items, op, stop } = setup(() => new Map([['one', { x: 0, y: 60 }]]))
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		expect(items[1]?.content.style.transform).toBe('translate3d(0px, 60px, 0)')
 		expect(items[1]?.content.style.transition).toContain('transform 200ms')
 		stop()
@@ -303,14 +302,14 @@ describe('moveSiblings', () => {
 
 	it('an item without an offset has no transform', () => {
 		const { items, op, stop } = setup(() => new Map([['one', { x: 0, y: 60 }]]))
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		expect(items[2]?.content.style.transform).toBe('')
 		stop()
 	})
 
 	it('never touches the dragged item', () => {
 		const { items, op, stop } = setup(() => new Map([['dragged', { x: 0, y: 99 }]]))
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		expect(items[0]?.content.style.transform).toBe('')
 		expect(items[0]?.content.style.transition).toBe('')
 		stop()
@@ -320,7 +319,7 @@ describe('moveSiblings', () => {
 		const { items, op, stop } = setup((t) =>
 			t ? new Map([['one', { x: 0, y: 60 }]]) : new Map()
 		)
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		op.over.value = null
 		expect(items[1]?.content.style.transform).toBe('')
 		stop()
@@ -328,7 +327,7 @@ describe('moveSiblings', () => {
 
 	it('keeps the transition during the whole drag, so a drop is smooth too', () => {
 		const { items, op, stop } = setup(() => new Map([['one', { x: 0, y: 60 }]]))
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		op.status.value = 'dropping'
 		op.over.value = null
 		expect(items[1]?.content.style.transition).toContain('transform')
@@ -337,7 +336,7 @@ describe('moveSiblings', () => {
 
 	it('puts back the inline styles at the end, without a transition', () => {
 		const { items, op, stop } = setup(() => new Map([['one', { x: 0, y: 60 }]]))
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		stop()
 		expect(items[1]?.content.style.transform).toBe('')
 		expect(items[1]?.content.style.transition).toBe('none')
@@ -345,7 +344,7 @@ describe('moveSiblings', () => {
 
 	it('moves along x for a horizontal offset', () => {
 		const { items, op, stop } = setup(() => new Map([['one', { x: 80, y: 0 }]]))
-		op.over.value = { containerId: 'a', target: { i: 0 } }
+		op.over.value = { containerId: 'a', place: { i: 0 } }
 		expect(items[1]?.content.style.transform).toBe('translate3d(80px, 0px, 0)')
 		stop()
 	})

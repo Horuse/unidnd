@@ -48,13 +48,13 @@
 	const announcements: Announcements = {
 		onDragStart: ({ item, containerId }) =>
 			say(`Picked up "${labelOf(item.id)}" from ${titles[containerId]}.`),
-		onDragOver: ({ item, containerId, target }) =>
+		onDragOver: ({ item, containerId, place }) =>
 			say(
-				`"${labelOf(item.id)}" is over ${titles[containerId]}, position ${position(target)}.`
+				`"${labelOf(item.id)}" is over ${titles[containerId]}, position ${position(place)}.`
 			),
 		onDrop: (event) =>
 			say(
-				`Dropped "${labelOf(event.item.id)}" into ${titles[event.target.containerId]}, position ${position(event.target.result)}.`
+				`Dropped "${labelOf(event.item.id)}" into ${titles[event.to.containerId]}, position ${position(event.to.place)}.`
 			),
 		onCancel: ({ item }) => say(`Cancelled moving "${labelOf(item.id)}".`)
 	}
@@ -75,8 +75,8 @@
 						id={columnId}
 						strategy={list()}
 						class="a11y-cards"
-						ondrop={({ item, result }) =>
-							(board = moveBetween(board, item.id, columnId, result.index))}
+						ondrop={({ item, to }) =>
+							(board = moveBetween(board, item.id, columnId, to.place.index))}
 					>
 						{#each board[columnId] ?? [] as task, index (task.id)}
 							<Draggable class="unidnd-item" id={task.id} {index}

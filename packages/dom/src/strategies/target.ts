@@ -4,17 +4,17 @@ import { asDomContainer } from '../entities'
 import { viewportRect } from '../measure'
 
 /** The whole container is one drop target, for example a trash zone. The drop result is `true`. */
-export function target(): Strategy<true, true> {
+export function target(): Strategy<true> {
 	return {
 		kind: 'target',
-		createSession(context): StrategySession<true, true> {
+		createSession(context): StrategySession<true> {
 			const container = asDomContainer(context.container)
 			return {
 				origin: () => null,
 				zones: (): Zone<true>[] => [
 					{
 						containerId: container.id,
-						target: true,
+						place: true,
 						rect: viewportRect(container.element)
 					}
 				],
@@ -36,7 +36,6 @@ export function target(): Strategy<true, true> {
 				growth: () => null,
 				navigate: (current) => (current || context.isOrigin ? null : true),
 				leavesContainer: () => true,
-				result: () => true,
 				dispose: () => {
 					/* Nothing to release. */
 				}

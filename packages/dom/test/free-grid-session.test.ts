@@ -189,10 +189,10 @@ describe('freeGrid session, geometry', () => {
 		expect(setup(grid).session.placement(null)).toBeNull()
 	})
 
-	it('the result is the cell inside the grid', () => {
+	it('normalize moves a cell inside the grid', () => {
 		const { session } = setup([cell('a', 0, 0, 2, 1)])
-		expect(session.result({ col: 9, row: 2 })).toEqual({ col: 2, row: 2 })
-		expect(session.result({ col: -3, row: -1 })).toEqual({ col: 0, row: 0 })
+		expect(session.normalize?.({ col: 9, row: 2 })).toEqual({ col: 2, row: 2 })
+		expect(session.normalize?.({ col: -3, row: -1 })).toEqual({ col: 0, row: 0 })
 	})
 
 	it('equals compares col and row', () => {
@@ -207,7 +207,7 @@ describe('freeGrid session, zones', () => {
 
 	it('has a zone for each cell where the item fits, and one empty row below the items', () => {
 		const zones = setup(grid).session.zones()
-		const targets = zones.map((z) => `${String(z.target.col)}:${String(z.target.row)}`)
+		const targets = zones.map((z) => `${String(z.place.col)}:${String(z.place.row)}`)
 		expect(zones).toHaveLength(4 * 3)
 		expect(targets).toContain('3:2')
 		expect(targets).not.toContain('0:3')
@@ -215,7 +215,7 @@ describe('freeGrid session, zones', () => {
 
 	it('a wide item has fewer columns to start from', () => {
 		const zones = setup([cell('a', 0, 0, 3, 1)]).session.zones()
-		expect(Math.max(...zones.map((z) => z.target.col))).toBe(1)
+		expect(Math.max(...zones.map((z) => z.place.col))).toBe(1)
 	})
 
 	it('the zones stay inside the container', () => {
@@ -229,8 +229,8 @@ describe('freeGrid session, zones', () => {
 
 	it('the zones reach the edges of the container, with no dead area', () => {
 		const zones = setup(grid).session.zones()
-		const first = zones.find((z) => z.target.col === 0 && z.target.row === 0)
-		const last = zones.find((z) => z.target.col === 3 && z.target.row === 2)
+		const first = zones.find((z) => z.place.col === 0 && z.place.row === 0)
+		const last = zones.find((z) => z.place.col === 3 && z.place.row === 2)
 		expect(first?.rect.x).toBe(50)
 		expect(first?.rect.y).toBe(70)
 		expect((last?.rect.x ?? 0) + (last?.rect.width ?? 0)).toBe(450)
@@ -239,8 +239,8 @@ describe('freeGrid session, zones', () => {
 
 	it('neighbour zones share an edge and do not overlap', () => {
 		const zones = setup(grid).session.zones()
-		const left = zones.find((z) => z.target.col === 1 && z.target.row === 0)
-		const right = zones.find((z) => z.target.col === 2 && z.target.row === 0)
+		const left = zones.find((z) => z.place.col === 1 && z.place.row === 0)
+		const right = zones.find((z) => z.place.col === 2 && z.place.row === 0)
 		expect((left?.rect.x ?? 0) + (left?.rect.width ?? 0)).toBe(right?.rect.x ?? -1)
 	})
 
@@ -248,7 +248,7 @@ describe('freeGrid session, zones', () => {
 		const zones = setup([cell('a', 0, 0), cell('b', 1, 0), cell('c', 0, 1)], {
 			collision: 'none'
 		}).session.zones()
-		const targets = zones.map((z) => `${String(z.target.col)}:${String(z.target.row)}`)
+		const targets = zones.map((z) => `${String(z.place.col)}:${String(z.place.row)}`)
 		expect(targets).toContain('0:0')
 		expect(targets).not.toContain('1:0')
 		expect(targets).not.toContain('0:1')

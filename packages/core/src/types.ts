@@ -1,6 +1,6 @@
 import type { CollisionAlgorithm } from './collision'
 import type { Rect } from './geometry'
-import type { DropCheck, PlaceCheck, Strategy } from './strategy'
+import type { AcceptCheck, DragCheck, DropCheck, PlaceCheck, Strategy } from './strategy'
 
 export type ItemId = string
 export type ContainerId = string
@@ -34,8 +34,8 @@ export interface Container {
 	/** `true` turns the container off. Nothing drops into it, and its items do not drag. */
 	disabled(): boolean
 	/** Tells if a user can drag an item of this container. Without it, the answer is `true`. */
-	canDrag?(item: ItemInfo): DragPermission
-	accepts(item: ItemInfo): boolean
+	canDrag?(check: DragCheck): DragPermission
+	accepts(check: AcceptCheck): boolean
 	/**
 	 * Tells if the item can drop at a place of this container. The start place of the item always
 	 * passes. Without it, every place passes.

@@ -5,16 +5,16 @@ import {
 	asDomContainer,
 	DomDnd,
 	DomItem,
+	type IndexPlace,
 	type ItemInfo,
 	list,
-	type ListTarget,
 	moveBetween,
 	type Strategy
 } from '@unidnd/dom'
 
 declare module '@unidnd/core' {
 	interface StrategyTypes {
-		'sorted-list': { target: ListTarget; result: ListTarget }
+		'sorted-list': IndexPlace
 	}
 }
 
@@ -22,14 +22,14 @@ declare module '@unidnd/core' {
  * A list that sorts itself. An item goes to the place that its rank gives, wherever the pointer is.
  * Every zone of the list has the same target, so the placeholder shows the real place.
  */
-function sortedList(rank: (data: ItemInfo['data']) => number): Strategy<ListTarget, ListTarget> {
+function sortedList(rank: (data: ItemInfo['data']) => number): Strategy<IndexPlace> {
 	const base = list()
 	return {
 		kind: 'sorted-list',
 		createSession(context) {
 			const inner = base.createSession(context)
 			const container = asDomContainer(context.container)
-			const ranked = (): ListTarget => ({
+			const ranked = (): IndexPlace => ({
 				index: container
 					.sortedItems()
 					.filter((item) => item.id !== context.item.id)
@@ -48,7 +48,6 @@ function sortedList(rank: (data: ItemInfo['data']) => number): Strategy<ListTarg
 				navigate: (current) => current ?? ranked(),
 				leavesContainer: (direction) => inner.leavesContainer?.(direction) ?? false,
 				leave: () => inner.leave?.() ?? null,
-				result: (target) => inner.result(target),
 				dispose: () => {
 					inner.dispose()
 				}
@@ -128,10 +127,10 @@ export function mount(root: HTMLElement): () => void {
 		}
 	}
 
-	dnd.manager.events.on('drop', ({ item, target }) => {
-		if (target.kind !== 'list' && target.kind !== 'sorted-list') return
-		const { result } = target
-		columns = moveBetween(columns, item.id, target.containerId, result.index)
+	dnd.manager.events.on('drop', ({ item, to }) => {
+		if (to.kind !== 'list' && to.kind !== 'sorted-list') return
+		const { place } = to
+		columns = moveBetween(columns, item.id, to.containerId, place.index)
 		for (const [columnId, tasks] of Object.entries(columns)) {
 			const container = containers.get(columnId)
 			for (const [position, task] of tasks.entries()) {

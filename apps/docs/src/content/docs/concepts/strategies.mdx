@@ -5,7 +5,7 @@ section: Concepts
 order: 1
 ---
 
-Each container has a strategy. The strategy defines the drop target, the places where items can land, and how the other items move. It also defines the `result` that your `ondrop` receives.
+Each container has a strategy. The strategy defines the drop target, the places where items can land, and how the other items move. It also defines the `place` that your `ondrop` receives.
 
 | Strategy     | Drop target           | Result         |
 | ------------ | --------------------- | -------------- |
@@ -16,7 +16,7 @@ Each container has a strategy. The strategy defines the drop target, the places 
 
 ## list
 
-A sortable list. It can be vertical or horizontal. The index in the result counts after the dragged item leaves its old place. Use `moveItem` to apply it.
+A sortable list. It can be vertical or horizontal. The index in the place counts after the dragged item leaves its old place. Use `moveItem` to apply it.
 
 ```ts
 list({ direction: 'horizontal' })
@@ -28,7 +28,7 @@ list({ direction: 'horizontal' })
 
 ## grid
 
-A grid of items of the same kind. Items fill rows, or columns when you set `flow: 'column'`. The result is an index, the same as for a list.
+A grid of items of the same kind. Items fill rows, or columns when you set `flow: 'column'`. The place is an index, the same as for a list.
 
 ```ts
 grid({ flow: 'row' })
@@ -81,7 +81,7 @@ See the [Target Zones example](/examples/svelte/target-zones).
 
 ## Fix the place
 
-`placeAt` on a container gives the target where the item goes, wherever the pointer is. It gets `{ item, source }`. Return `null` to let the pointer and the keyboard decide. An index past the end of a list or a grid means the end.
+`placeAt` on a container gives the place where the item goes, wherever the pointer is. It gets `{ item, from, to, origin }`. `origin` is the start place of the item in this container, or `null` when it comes from another one. Return `null` to let the pointer and the keyboard decide. An index past the end of a list or a grid means the end.
 
 This rule locks the order of the container `done`. Its own items stay where they are, and an item from another container goes to the end. Use it for a filtered view, where an index in the view is not an index in the data.
 
@@ -90,8 +90,7 @@ dnd.addContainer({
 	id: 'done',
 	element,
 	strategy: list(),
-	placeAt: ({ source }) =>
-		source.containerId === 'done' ? source.target : { index: Number.POSITIVE_INFINITY }
+	placeAt: ({ origin }) => origin ?? { index: Number.POSITIVE_INFINITY }
 })
 ```
 

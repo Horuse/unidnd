@@ -1,12 +1,13 @@
 import type {
+	AcceptCheck,
 	CollisionAlgorithm,
 	Container,
 	ContainerId,
+	DragCheck,
 	DragPermission,
 	DropCheck,
 	Item,
 	ItemId,
-	ItemInfo,
 	PlaceCheck,
 	Rect,
 	Strategy
@@ -72,33 +73,46 @@ export class DomItem implements Item {
 		return this.container?.id ?? ''
 	}
 
+	#dragCheck(container: DomContainer): DragCheck {
+		// The strategies of the user add the `kind` types, so the item cannot know them.
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		return {
+			item: { id: this.id, type: this.type, data: this.data },
+			from: {
+				kind: container.currentStrategy.kind,
+				containerId: container.id,
+				place: null,
+				data: container.data
+			}
+		} as DragCheck
+	}
+
 	/** `true` when the item or its container does not let a user drag it. */
 	disabled(): boolean {
 		const container = this.container
 		if (this.isDisabled || !container) return this.isDisabled
-		const info = { id: this.id, type: this.type, data: this.data }
-		return container.isDisabled || container.canDrag(info) === false
+		return container.isDisabled || container.canDrag(this.#dragCheck(container)) === false
 	}
 }
 
-export interface DomContainerOptions {
+export interface DomContainerOptions<TPlace = unknown> {
 	id: ContainerId
 	/**
 	 * The container element. An adapter can set `DomContainer.element` later, before the first
 	 * drag.
 	 */
 	element?: HTMLElement
-	strategy: Strategy
+	strategy: Strategy<TPlace>
 	data?: Record<string, unknown>
 	disabled?: boolean
 	/** What the container accepts. Omit it to accept all items. */
-	accepts?: boolean | string | readonly string[] | ((item: ItemInfo) => boolean)
+	accepts?: boolean | string | readonly string[] | ((check: AcceptCheck) => boolean)
 	/** Tells if a user can drag an item of this container. The default is `true`. */
-	canDrag?: DragPermission | ((item: ItemInfo) => DragPermission)
+	canDrag?: DragPermission | ((check: DragCheck) => DragPermission)
 	/** Tells if the item can drop at a place. The start place of the item always passes. */
-	canDrop?: (check: DropCheck) => boolean
+	canDrop?: (check: DropCheck<TPlace>) => boolean
 	/** Gives the target where the item goes. `null` lets the pointer and the keyboard decide. */
-	placeAt?: (check: PlaceCheck) => unknown
+	placeAt?: (check: PlaceCheck<TPlace>) => TPlace | null
 	collision?: CollisionAlgorithm
 }
 
@@ -172,18 +186,19 @@ export class DomContainer implements Container {
 		return this.isDisabled
 	}
 
-	accepts(item: ItemInfo): boolean {
+	accepts(check: AcceptCheck): boolean {
+		const { item } = check
 		const rule = this.acceptRule
 		if (rule === undefined) return true
 		if (typeof rule === 'boolean') return rule
-		if (typeof rule === 'function') return rule(item)
+		if (typeof rule === 'function') return rule(check)
 		if (item.type === undefined) return false
 		return typeof rule === 'string' ? rule === item.type : rule.includes(item.type)
 	}
 
-	canDrag(item: ItemInfo): DragPermission {
+	canDrag(check: DragCheck): DragPermission {
 		const rule = this.dragRule
-		return (typeof rule === 'function' ? rule(item) : rule) ?? true
+		return (typeof rule === 'function' ? rule(check) : rule) ?? true
 	}
 
 	canDrop(check: DropCheck): boolean {

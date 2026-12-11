@@ -49,8 +49,7 @@ function startDrag(dnd: DomDnd, item: DomItem | undefined) {
 }
 
 /** New items go to the end. Own items stay where they are. */
-const append = ({ source }: PlaceCheck) =>
-	source.containerId === 'b' ? source.target : { index: Number.POSITIVE_INFINITY }
+const append = ({ origin }: PlaceCheck) => origin ?? { index: Number.POSITIVE_INFINITY }
 
 function place(dnd: DomDnd, id: string) {
 	const container = dnd.manager.getContainer(id)
@@ -70,7 +69,7 @@ for (const [name, strategy] of [
 			place(dnd, 'b')
 			const operation = startDrag(dnd, first)
 			dnd.manager.move({ x: 250, y: 10 }, { x: 200, y: 0 })
-			expect(operation.over.peek()).toEqual({ containerId: 'b', target: { index: 5 } })
+			expect(operation.over.peek()).toEqual({ containerId: 'b', place: { index: 5 } })
 		})
 
 		it('works in the empty part of the container', () => {
@@ -80,7 +79,7 @@ for (const [name, strategy] of [
 			place(dnd, 'b')
 			const operation = startDrag(dnd, first)
 			dnd.manager.move({ x: 250, y: 390 }, { x: 200, y: 360 })
-			expect(operation.over.peek()).toEqual({ containerId: 'b', target: { index: 0 } })
+			expect(operation.over.peek()).toEqual({ containerId: 'b', place: { index: 0 } })
 		})
 
 		it('keeps its own item in place with the keyboard, and the item can leave', () => {
@@ -106,7 +105,7 @@ describe('placeAt on a list with a virtualizer', () => {
 		place(dnd, 'b')
 		const operation = startDrag(dnd, first)
 		dnd.manager.moveTo('b', { index: 0 })
-		expect(operation.over.peek()?.target).toEqual({ index: 40 })
+		expect(operation.over.peek()?.place).toEqual({ index: 40 })
 	})
 })
 

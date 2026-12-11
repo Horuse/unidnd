@@ -15,20 +15,20 @@ describe('gridZones', () => {
 	it('gives two zones per item and insert indexes 0..n', () => {
 		const zones = gridZones([cell(0, 0, 0), cell(1, 100, 0)], 'row', bounds, -1)
 		expect(zones).toHaveLength(4)
-		expect(new Set(zones.map((z) => z.target.index))).toEqual(new Set([0, 1, 2]))
+		expect(new Set(zones.map((z) => z.place.index))).toEqual(new Set([0, 1, 2]))
 	})
 
 	it('puts the before zone left of the after zone in row flow', () => {
 		const zones = gridZones([cell(0, 100, 0), cell(1, 200, 0)], 'row', bounds, -1)
-		const before = zones.find((z) => z.target.index === 0)
-		const after = zones.find((z) => z.target.index === 1)
+		const before = zones.find((z) => z.place.index === 0)
+		const after = zones.find((z) => z.place.index === 1)
 		expect((before?.rect.x ?? 0) < (after?.rect.x ?? 0)).toBe(true)
 	})
 
 	it('uses y as the main axis in column flow', () => {
 		const zones = gridZones([cell(0, 0, 0), cell(1, 0, 100)], 'column', bounds, -1)
-		const before = zones.find((z) => z.target.index === 0)
-		const after = zones.find((z) => z.target.index === 1)
+		const before = zones.find((z) => z.place.index === 0)
+		const after = zones.find((z) => z.place.index === 1)
 		expect((before?.rect.y ?? 0) < (after?.rect.y ?? 0)).toBe(true)
 	})
 

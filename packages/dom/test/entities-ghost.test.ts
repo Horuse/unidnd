@@ -1,6 +1,7 @@
 /* eslint-disable unicorn/consistent-function-scoping */
 import { afterEach, describe, expect, it } from 'bun:test'
 
+import type { AcceptCheck } from '@unidnd/core'
 import { DragOperation } from '@unidnd/core'
 
 import { asDomContainer, DomContainer, DomItem } from '../src/entities'
@@ -28,36 +29,41 @@ afterEach(() => {
 
 describe('DomContainer.accepts', () => {
 	const info = (type?: string) => ({ id: 'x', type, data: undefined })
+	const checkFor = (item: ReturnType<typeof info>): AcceptCheck => ({
+		item,
+		from: { kind: 'list', containerId: 'o', place: null, data: undefined },
+		to: { containerId: 'c', data: undefined }
+	})
 	const container = (accepts?: DomContainer['acceptRule']) =>
 		new DomContainer({ id: 'c', element: el(), strategy: list(), accepts })
 
 	it('accepts everything without a rule', () => {
-		expect(container().accepts(info())).toBe(true)
-		expect(container().accepts(info('card'))).toBe(true)
+		expect(container().accepts(checkFor(info()))).toBe(true)
+		expect(container().accepts(checkFor(info('card')))).toBe(true)
 	})
 
 	it('a string rule needs the same type', () => {
 		const c = container('card')
-		expect(c.accepts(info('card'))).toBe(true)
-		expect(c.accepts(info('note'))).toBe(false)
-		expect(c.accepts(info())).toBe(false)
+		expect(c.accepts(checkFor(info('card')))).toBe(true)
+		expect(c.accepts(checkFor(info('note')))).toBe(false)
+		expect(c.accepts(checkFor(info()))).toBe(false)
 	})
 
 	it('a list rule needs one of the types', () => {
 		const c = container(['card', 'note'])
-		expect(c.accepts(info('note'))).toBe(true)
-		expect(c.accepts(info('file'))).toBe(false)
-		expect(c.accepts(info())).toBe(false)
+		expect(c.accepts(checkFor(info('note')))).toBe(true)
+		expect(c.accepts(checkFor(info('file')))).toBe(false)
+		expect(c.accepts(checkFor(info()))).toBe(false)
 	})
 
 	it('a function rule decides, also for an item without a type', () => {
-		const c = container((i) => i.id === 'x')
-		expect(c.accepts(info())).toBe(true)
-		expect(container(() => false).accepts(info('card'))).toBe(false)
+		const c = container(({ item }) => item.id === 'x')
+		expect(c.accepts(checkFor(info()))).toBe(true)
+		expect(container(() => false).accepts(checkFor(info('card')))).toBe(false)
 	})
 
 	it('an empty list rule accepts nothing', () => {
-		expect(container([]).accepts(info('card'))).toBe(false)
+		expect(container([]).accepts(checkFor(info('card')))).toBe(false)
 	})
 })
 
@@ -299,7 +305,7 @@ describe('target strategy', () => {
 		const s = session()
 		expect(s.origin()).toBeNull()
 		expect(s.zones()).toEqual([
-			{ containerId: 't', target: true, rect: { x: 100, y: 100, width: 200, height: 100 } }
+			{ containerId: 't', place: true, rect: { x: 100, y: 100, width: 200, height: 100 } }
 		])
 	})
 
@@ -323,9 +329,8 @@ describe('target strategy', () => {
 		expect(s.navigate(true, 'down')).toBeNull()
 	})
 
-	it('every target equals every other, and the result is true', () => {
+	it('every place equals every other', () => {
 		const s = session()
 		expect(s.equals(true, true)).toBe(true)
-		expect(s.result(true)).toBe(true)
 	})
 })

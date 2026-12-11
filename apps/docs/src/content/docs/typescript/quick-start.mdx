@@ -66,16 +66,16 @@ for (const [index, slot] of [...root.children].entries()) {
 
 ## Update the DOM after a drop
 
-The library does not change your DOM. Listen to the `drop` event and move the slot yourself. The `result` depends on the strategy. Check `target.kind` to narrow its type. The `result` of the `list()` strategy is `{ index }`. The index counts after the dragged item leaves its old place.
+The library does not change your DOM. Listen to the `drop` event and move the slot yourself. The place depends on the strategy. Check `to.kind` to narrow its type. The place of the `list()` strategy is `{ index }`. The index counts after the dragged item leaves its old place.
 
 After you reorder the slots, set `item.index` again for each item. The library uses it to find the order of the items.
 
 ```ts
-dnd.manager.events.on('drop', ({ item, target }) => {
+dnd.manager.events.on('drop', ({ item, to }) => {
 	const moved = items.get(item.id)
 	if (!moved) return
-	if (target.kind !== 'list') return
-	const { index } = target.result
+	if (to.kind !== 'list') return
+	const { index } = to.place
 	const slots = [...root.children].filter((slot) => slot !== moved.element)
 	slots.splice(index, 0, moved.element)
 	root.replaceChildren(...slots)

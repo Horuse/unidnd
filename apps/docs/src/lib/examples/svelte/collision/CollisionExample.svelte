@@ -34,8 +34,8 @@
 					strategy={list()}
 					collision={rule.collision}
 					class="collision-cards"
-					ondrop={({ item, result }) =>
-						(columns = moveBetween(columns, item.id, rule.id, result.index))}
+					ondrop={({ item, to }) =>
+						(columns = moveBetween(columns, item.id, rule.id, to.place.index))}
 				>
 					{#each columns[rule.id] ?? [] as card, index (card.id)}
 						<Draggable class="unidnd-item" id={card.id} {index}>{card.label}</Draggable>

@@ -142,10 +142,10 @@ export function mount(root: HTMLElement): () => void {
 		{ prefix: 'collision', collisions: { right: overlap(1) } }
 	)
 
-	dnd.manager.events.on('drop', ({ item, target }) => {
-		if (target.kind !== 'list') return
-		const { result } = target
-		board.move(item.id, target.containerId, result.index)
+	dnd.manager.events.on('drop', ({ item, to }) => {
+		if (to.kind !== 'list') return
+		const { place } = to
+		board.move(item.id, to.containerId, place.index)
 	})
 
 	return () => {

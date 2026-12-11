@@ -48,7 +48,7 @@ describe('freeGrid()', () => {
 
 		const dropped: unknown[] = []
 		dnd.manager.events.on('drop', (e) => {
-			dropped.push(e.target.result)
+			dropped.push(e.to.place)
 		})
 
 		const a = doms[0]
@@ -57,7 +57,7 @@ describe('freeGrid()', () => {
 		dnd.move({ x: 150, y: 50 }, { x: 100, y: 0 })
 
 		const operation = dnd.manager.operation.value
-		expect(operation?.over.value?.target).toEqual({ col: 1, row: 0 })
+		expect(operation?.over.value?.place).toEqual({ col: 1, row: 0 })
 		expect(operation?.displacement.value.get('b')).toEqual({ x: 100, y: 0 })
 
 		await dnd.manager.drop()

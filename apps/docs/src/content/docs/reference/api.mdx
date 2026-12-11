@@ -33,7 +33,7 @@ The drag manager of the core. Use it to listen to events and to read the drag th
 
 ```ts
 dnd.manager.events.on('drop', (event) => {
-	console.log(event.item.id, 'moved to', event.target.containerId)
+	console.log(event.item.id, 'moved to', event.to.containerId)
 })
 const operation = dnd.manager.operation.value
 ```
@@ -82,18 +82,18 @@ const container = dnd.addContainer({
 })
 ```
 
-| Option      | Meaning                                                                                       |
-| ----------- | --------------------------------------------------------------------------------------------- |
-| `id`        | The unique id of the container.                                                               |
-| `element`   | The element of the container. You can set `container.element` later, before the first drag.   |
-| `strategy`  | The strategy that decides what a target is, for example `list()`.                             |
-| `accepts`   | A boolean, an item type, a list of types, or a function. The default accepts every item.      |
-| `canDrag`   | `true`, `false`, `'inside'`, or a function that gets the item and gives one of them.          |
-| `canDrop`   | A function that gets `{ item, source, target }` and tells if the item can drop at that place. |
-| `placeAt`   | A function that gets `{ item, source }` and gives the target where the item goes, or `null`.  |
-| `collision` | A collision algorithm for this container. It replaces the one of `DomDnd`.                    |
-| `data`      | Data that the container carries. The events give it back.                                     |
-| `disabled`  | `true` turns the container off. Nothing drops into it, and its items do not drag.             |
+| Option      | Meaning                                                                                               |
+| ----------- | ----------------------------------------------------------------------------------------------------- |
+| `id`        | The unique id of the container.                                                                       |
+| `element`   | The element of the container. You can set `container.element` later, before the first drag.           |
+| `strategy`  | The strategy that decides what a target is, for example `list()`.                                     |
+| `accepts`   | A boolean, an item type, a list of types, or a function. The default accepts every item.              |
+| `canDrag`   | `true`, `false`, `'inside'`, or a function that gets `{ item, from }` and gives one of them.          |
+| `canDrop`   | A function that gets `{ item, from, to, place }` and tells if the item can drop at that place.        |
+| `placeAt`   | A function that gets `{ item, from, to, origin }` and gives the place where the item goes, or `null`. |
+| `collision` | A collision algorithm for this container. It replaces the one of `DomDnd`.                            |
+| `data`      | Data that the container carries. The events give it back.                                             |
+| `disabled`  | `true` turns the container off. Nothing drops into it, and its items do not drag.                     |
 
 Returns the `DomContainer`. Its fields are plain properties. Change them when your data changes.
 
@@ -158,7 +158,7 @@ Flies one item to a place, with no pointer. Use it to undo a move or to play a m
 
 ```ts
 await dnd.animateItem('a', {
-	to: { containerId: 'done', target: { index: 0 } },
+	to: { containerId: 'done', place: { index: 0 } },
 	style: 'drop',
 	emitEvents: true
 })
@@ -224,7 +224,7 @@ Adds a listener. Returns a function that removes it. In Svelte, `DndProvider` ha
 
 ```ts
 const off = dnd.manager.events.on('dragover', ({ over }) => {
-	if (over) console.log(over.containerId, over.target)
+	if (over) console.log(over.containerId, over.place)
 })
 ```
 
@@ -241,7 +241,7 @@ An error in a listener does not stop the drag or the other listeners. The librar
 
 The order of a drop is `beforedrop`, the flight, `drop`, `dragend`. The order of a cancel is `beforecancel`, the flight, `dragend`.
 
-In `beforedrop` and `drop`, `source` is `{ kind, containerId, target, data }` of the origin. `target` is `{ kind, containerId, result, data }` of the destination. `kind` is the `kind` of the strategy of that container, and `data` is the `data` of that container. `result` comes from the strategy, for example `{ index }` for a list. Check `kind` to narrow the type of `result`. A strategy of your own adds its `kind` to the `StrategyTypes` interface of `@unidnd/core` with `declare module`.
+In `beforedrop` and `drop`, `from` is `{ kind, containerId, place, data }` of the origin. `to` is `{ kind, containerId, place, data }` of the destination. `kind` is the `kind` of the strategy of that container, and `data` is the `data` of that container. `place` comes from the strategy, for example `{ index }` for a list. Check `kind` to narrow the type of `place`. A strategy of your own adds its `kind` to the `StrategyTypes` interface of `@unidnd/core` with `declare module`.
 
 ## DragOperation
 
@@ -292,9 +292,9 @@ See [Strategies](/docs/concepts/strategies).
 Returns a copy of `items` where the item `id` sits at `index`. The index counts after the item leaves its old place. An unknown `id` returns an unchanged copy.
 
 ```ts
-dnd.manager.events.on('drop', ({ item, target }) => {
-	if (target.kind !== 'list') return
-	const { index } = target.result
+dnd.manager.events.on('drop', ({ item, to }) => {
+	if (to.kind !== 'list') return
+	const { index } = to.place
 	items = moveItem(items, item.id, index)
 })
 ```
@@ -306,10 +306,10 @@ dnd.manager.events.on('drop', ({ item, target }) => {
 Returns a copy of an object of lists where the item `id` moves to the list `to`. Use it for a board.
 
 ```ts
-dnd.manager.events.on('drop', ({ item, target }) => {
-	if (target.kind !== 'list') return
-	const { index } = target.result
-	columns = moveBetween(columns, item.id, target.containerId, index)
+dnd.manager.events.on('drop', ({ item, to }) => {
+	if (to.kind !== 'list') return
+	const { index } = to.place
+	columns = moveBetween(columns, item.id, to.containerId, index)
 })
 ```
 

@@ -27,10 +27,10 @@ export function mount(root: HTMLElement): () => void {
 		dnd.addItem(container, item)
 	}
 
-	dnd.manager.events.on('drop', ({ item, target }) => {
-		if (target.kind !== 'grid') return
-		const { result } = target
-		const { index } = result
+	dnd.manager.events.on('drop', ({ item, to }) => {
+		if (to.kind !== 'grid') return
+		const { place } = to
+		const { index } = place
 		order = moveItem(order, item.id, index)
 		for (const [position, id] of order.entries()) {
 			const entry = items.get(id)

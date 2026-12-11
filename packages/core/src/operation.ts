@@ -9,7 +9,7 @@ export type OperationStatus = 'dragging' | 'dropping' | 'cancelling' | 'done'
 /** The container and the strategy target that the drag is over. */
 export interface Over {
 	readonly containerId: ContainerId
-	readonly target: unknown
+	readonly place: unknown
 }
 
 export interface OperationInit {
@@ -66,7 +66,7 @@ export class DragOperation {
 			this.trackLayout()
 			const over = this.over.value
 			if (!over) return null
-			return this.sessions.get(over.containerId)?.placement(over.target) ?? null
+			return this.sessions.get(over.containerId)?.placement(over.place) ?? null
 		})
 
 		this.size = computed(() => {
@@ -100,7 +100,7 @@ export class DragOperation {
 	/** Returns the target in `containerId`, or `null` when the drag is over another container. */
 	targetIn(containerId: ContainerId): unknown {
 		const over = this.over.value
-		return over?.containerId === containerId ? over.target : null
+		return over?.containerId === containerId ? over.place : null
 	}
 
 	/** Reads `layout`, so the calling effect runs again when the layout moves. */

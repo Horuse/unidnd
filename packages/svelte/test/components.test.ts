@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 
 import { asDomContainer, DomDnd } from '@unidnd/dom'
-import type { DropEvent } from '@unidnd/dom'
+import type { AcceptCheck, DropEvent } from '@unidnd/dom'
 import { flushSync, mount, unmount } from 'svelte'
 
 import Host from './fixtures/Host.svelte'
@@ -115,10 +115,15 @@ describe('Droppable', () => {
 	it('follows a change of the accepts rule', () => {
 		const { dnd, update } = render({ accepts: 'card' })
 		const info = (type?: string) => ({ id: 'x', type, data: undefined })
-		expect(domContainer(dnd, 'list').accepts(info('card'))).toBe(true)
-		expect(domContainer(dnd, 'list').accepts(info('note'))).toBe(false)
+		const check = (item: ReturnType<typeof info>): AcceptCheck => ({
+			item,
+			from: { kind: 'list', containerId: 'o', place: null, data: undefined },
+			to: { containerId: 'list', data: undefined }
+		})
+		expect(domContainer(dnd, 'list').accepts(check(info('card')))).toBe(true)
+		expect(domContainer(dnd, 'list').accepts(check(info('note')))).toBe(false)
 		update({ accepts: 'note' })
-		expect(domContainer(dnd, 'list').accepts(info('note'))).toBe(true)
+		expect(domContainer(dnd, 'list').accepts(check(info('note')))).toBe(true)
 	})
 
 	it('throws a clear error outside a provider', () => {
@@ -230,20 +235,19 @@ describe('a keyboard drag through the components', () => {
 
 	it('skips a place that canDrop rejects', () => {
 		const { first } = drag({
-			canDrop: ({ target }: { target: { target: unknown } }) =>
-				(target.target as { index: number }).index !== 1
+			canDrop: ({ place }: { place: unknown }) => (place as { index: number }).index !== 1
 		})
 		key(first, ' ')
 		key(first, 'ArrowDown')
 		expect(live()).toBe('Item a is over list at position 3.')
 	})
 
-	it('drops on Space and gives the result to the droppable and to the provider', async () => {
+	it('drops on Space and gives the place to the droppable and to the provider', async () => {
 		const results: unknown[] = []
 		const provider: DropEvent[] = []
 		const { first } = drag({
-			ondrop: (e: { item: { id: string }; result: unknown }) =>
-				results.push([e.item.id, e.result]),
+			ondrop: (e: { item: { id: string }; to: { place: unknown } }) =>
+				results.push([e.item.id, e.to.place]),
 			onprovider: (e: DropEvent) => provider.push(e)
 		})
 		key(first, ' ')
@@ -252,10 +256,11 @@ describe('a keyboard drag through the components', () => {
 		key(first, ' ')
 		await wait(40)
 		expect(results).toEqual([['a', { index: 2 }]])
-		expect(provider[0]?.target).toEqual({
+		expect(provider[0]?.to).toEqual({
 			kind: 'list',
 			containerId: 'list',
-			result: { index: 2 }
+			place: { index: 2 },
+			data: undefined
 		})
 		expect(live()).toBe('Dropped item a into list at position 3.')
 		expect(status()).toBe('idle')

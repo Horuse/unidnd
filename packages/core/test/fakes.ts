@@ -12,19 +12,19 @@ export interface Slot {
 
 declare module '../src/strategy' {
 	interface StrategyTypes {
-		fake: { target: Slot; result: number }
+		fake: Slot
 	}
 }
 
 /** Two cells side by side. Index 0 is at x 0..100, index 1 at x 100..200. */
-export function fakeStrategy(log: string[], origin: number | null = null): Strategy<Slot, number> {
+export function fakeStrategy(log: string[], origin: number | null = null): Strategy<Slot> {
 	return {
 		kind: 'fake',
-		createSession(context): StrategySession<Slot, number> {
+		createSession(context): StrategySession<Slot> {
 			const offsetY = context.container.id === 'b' ? 200 : 0
 			const zones: Zone<Slot>[] = [0, 1].map((index) => ({
 				containerId: context.container.id,
-				target: { index },
+				place: { index },
 				rect: rect(index * 100, offsetY, 100, 100)
 			}))
 			return {
@@ -39,7 +39,6 @@ export function fakeStrategy(log: string[], origin: number | null = null): Strat
 					const next = (current?.index ?? origin ?? 0) + (dir === 'right' ? 1 : -1)
 					return next < 0 || next > 1 ? null : { index: next }
 				},
-				result: (t) => t.index,
 				dispose: () => {
 					log.push(`dispose:${context.container.id}`)
 				}

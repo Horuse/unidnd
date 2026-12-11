@@ -41,7 +41,7 @@
 			? ''
 			: 'flex-col'}"
 		style={horizontal ? 'width:640px' : 'height:480px;width:320px'}
-		ondrop={({ item, result }) => (items = moveItem(items, item.id, result.index))}
+		ondrop={({ item, to }) => (items = moveItem(items, item.id, to.place.index))}
 	>
 		{#each items as item, index (item.id)}
 			<Draggable

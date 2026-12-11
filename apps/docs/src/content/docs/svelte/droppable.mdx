@@ -17,7 +17,7 @@ order: 4
 <Droppable
 	id="tasks"
 	strategy={list()}
-	ondrop={({ item, result }) => (items = moveItem(items, item.id, result.index))}
+	ondrop={({ item, to }) => (items = moveItem(items, item.id, to.place.index))}
 >
 	{#each items as id, index (id)}
 		<Draggable {id} {index}>{id}</Draggable>
@@ -27,21 +27,21 @@ order: 4
 
 ## The id
 
-Each container needs an `id` that is unique in its provider. The id appears in events, in the `source` of a drop, and in the `data-unidnd-container` attribute.
+Each container needs an `id` that is unique in its provider. The id appears in events, in the `from` of a drop, and in the `data-unidnd-container` attribute.
 
 ## The strategy
 
 The `strategy` prop decides what a drop target is. A list uses an index. A free grid uses a column and a row. See [Strategies](/docs/concepts/strategies).
 
-The strategy sets the type of `result` in `ondrop`. For `list()` and `grid()`, the result is `{ index }`. For `target()`, it is `true`.
+The strategy sets the type of `to.place` in `ondrop`. For `list()` and `grid()`, the place is `{ index }`. For `target()`, it is `true`.
 
 ## The drop event
 
 `ondrop` runs when an item drops into this container. The event has three fields:
 
 - `item`: the item that dropped. It has `id`, `type` and `data`.
-- `result`: the value that the strategy gives.
-- `source`: the container that the item came from, and the position there.
+- `from`: the container that the item came from, with its `kind`, `data` and the `place` there.
+- `to`: the container that got the item, with its `data` and the `place` there.
 
 The library does not change your data. Update your state in `ondrop`.
 
@@ -70,7 +70,11 @@ Set the `type` prop on a `Draggable` to match it with `accepts`.
 `accepts={false}` lets items leave and takes none. `canDrag="inside"` keeps the items in this container. A function decides for each item:
 
 ```svelte
-<Droppable id="team" strategy={list()} canDrag={(item) => (item.data?.pinned ? 'inside' : true)}>
+<Droppable
+	id="team"
+	strategy={list()}
+	canDrag={({ item }) => (item.data?.pinned ? 'inside' : true)}
+>
 	...
 </Droppable>
 ```
@@ -79,17 +83,14 @@ With `disabled`, nothing drops into the container and its items do not drag. The
 
 ## Limit the places
 
-`canDrop` decides if the item can drop at one place of the container. It gets `{ item, source, target }`. `target.target` is the place, and `target.kind` is the `kind` of the strategy. The rule can allow only moves toward the end of a list:
+`canDrop` decides if the item can drop at one place of the container. It gets `{ item, from, to, place }`. `place` is the place, and its type follows the strategy. The rule can allow only moves toward the end of a list:
 
 ```svelte
 <Droppable
 	id="queue"
 	strategy={list()}
-	canDrop={({ source, target }) =>
-		target.kind === 'list' &&
-		source.kind === 'list' &&
-		source.target !== null &&
-		target.target.index >= source.target.index}
+	canDrop={({ from, place }) =>
+		from.kind === 'list' && from.place !== null && place.index >= from.place.index}
 >
 	...
 </Droppable>

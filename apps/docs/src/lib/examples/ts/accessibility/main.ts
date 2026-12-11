@@ -173,7 +173,7 @@ export function mount(root: HTMLElement): () => void {
 	dnd.manager.events.on('dragover', ({ operation, over }) => {
 		if (!over) return
 		say(
-			`"${labelOf(operation.item.id)}" is over ${TITLES[over.containerId] ?? over.containerId}, position ${position(over.target)}.`
+			`"${labelOf(operation.item.id)}" is over ${TITLES[over.containerId] ?? over.containerId}, position ${position(over.place)}.`
 		)
 	})
 	dnd.manager.events.on('dragend', ({ operation, drop }) => {
@@ -181,10 +181,10 @@ export function mount(root: HTMLElement): () => void {
 		say(drop ? `Dropped "${label}".` : `Cancelled moving "${label}".`)
 	})
 
-	dnd.manager.events.on('drop', ({ item, target }) => {
-		if (target.kind !== 'list') return
-		const { result } = target
-		board.move(item.id, target.containerId, result.index)
+	dnd.manager.events.on('drop', ({ item, to }) => {
+		if (to.kind !== 'list') return
+		const { place } = to
+		board.move(item.id, to.containerId, place.index)
 	})
 
 	return () => {

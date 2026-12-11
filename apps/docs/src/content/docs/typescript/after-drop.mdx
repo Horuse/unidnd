@@ -47,7 +47,7 @@ Options:
 Use `animateItem` to move an item to a place with the animation of a drop.
 
 ```ts
-await dnd.animateItem('a', { to: { containerId: 'list', target: { index: 0 } } })
+await dnd.animateItem('a', { to: { containerId: 'list', place: { index: 0 } } })
 ```
 
 The `target` depends on the strategy of the container. A list uses `{ index }`. This call throws an error while a drag runs. Set `style: 'return'` for the animation of a cancelled drag. Set `emitEvents: true` to run the `drop` or `dragend` events at the end.

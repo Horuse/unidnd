@@ -1,8 +1,12 @@
 <script lang="ts">
 	import {
+		type AcceptCheck,
 		DndProvider,
+		type DragCheck,
 		Draggable,
+		type DropCheck,
 		Droppable,
+		type IndexPlace,
 		type ItemInfo,
 		list,
 		moveBetween,
@@ -65,32 +69,36 @@
 	const forbidden = (card: Card) => role === 'member' && card.author !== 'you'
 
 	/** A blocked card, and a card that is done, stays in its column for a member. */
-	const canDrag = (columnId: string) => (item: ItemInfo) =>
-		role === 'member' && (item.data?.blocked === true || columnId === 'done') ? 'inside' : true
+	const canDrag =
+		(columnId: string) =>
+		({ item }: DragCheck) =>
+			role === 'member' && (item.data?.blocked === true || columnId === 'done')
+				? 'inside'
+				: true
 
 	/** In Progress has a limit. Only a reviewed card can be done, unless you are an admin. */
-	const accepts = (columnId: string) => (item: ItemInfo) => {
-		if (columnId === 'in-progress') return (columns[columnId]?.length ?? 0) < WIP_LIMIT
-		if (columnId === 'done') return role === 'admin' || item.data?.column === 'review'
-		return true
-	}
+	const accepts =
+		(columnId: string) =>
+		({ from }: AcceptCheck) => {
+			if (columnId === 'in-progress') return (columns[columnId]?.length ?? 0) < WIP_LIMIT
+			if (columnId === 'done') return role === 'admin' || from.containerId === 'review'
+			return true
+		}
 
 	/** No card can go above the urgent cards. */
 	const belowUrgent =
 		(columnId: string) =>
-		({ item, target }: { item: ItemInfo; target: { target: { index: number } } }) => {
+		({ item, place }: DropCheck<IndexPlace>) => {
 			if (item.data?.urgent === true) return true
 			const urgent = (columns[columnId] ?? []).filter((card) => card.urgent).length
-			return target.target.index >= urgent
+			return place.index >= urgent
 		}
 
 	/** Own cards stay where they are. A card from another column goes to the end. */
 	const lockOrder =
-		(columnId: string) =>
-		({ source }: PlaceCheck) =>
-			source.containerId === columnId && source.kind === 'list'
-				? source.target
-				: { index: Number.POSITIVE_INFINITY }
+		() =>
+		({ origin }: PlaceCheck<IndexPlace>) =>
+			origin ?? { index: Number.POSITIVE_INFINITY }
 </script>
 
 <div class="toolbar">
@@ -145,12 +153,12 @@
 					accepts={accepts(columnId)}
 					canDrag={canDrag(columnId)}
 					canDrop={filtered ? undefined : belowUrgent(columnId)}
-					placeAt={filtered ? lockOrder(columnId) : undefined}
+					placeAt={filtered ? lockOrder() : undefined}
 					class="filtered-cards"
-					ondrop={({ item, result, source }) => {
+					ondrop={({ item, from, to }) => {
 						if (!filtered) {
-							columns = moveBetween(columns, item.id, columnId, result.index)
-						} else if (source.containerId !== columnId) {
+							columns = moveBetween(columns, item.id, columnId, to.place.index)
+						} else if (from.containerId !== columnId) {
 							columns = moveBetween(
 								columns,
 								item.id,
@@ -166,7 +174,7 @@
 							id={card.id}
 							{index}
 							disabled={forbidden(card)}
-							data={{ column: columnId, urgent: card.urgent, blocked: card.blocked }}
+							data={{ urgent: card.urgent, blocked: card.blocked }}
 						>
 							<span>{card.label}</span>
 							<small>

@@ -123,7 +123,7 @@ describe('scroll during a drag', () => {
 		const startY = offsetOf(firstBox ?? document.body).y
 
 		scrollTo(root, 30)
-		expect(dnd.manager.operation.value?.over.value?.target).toEqual({ index: 2 })
+		expect(dnd.manager.operation.value?.over.value?.place).toEqual({ index: 2 })
 		expect(boxes()).toHaveLength(3)
 		expect(firstBox?.style.opacity).toBe('0')
 		expect(offsetOf(firstBox ?? document.body).y).toBe(startY)

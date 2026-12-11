@@ -15,7 +15,7 @@
 		id="horizontal-list"
 		strategy={list({ direction: 'horizontal' })}
 		class="horizontal-list"
-		ondrop={({ item, result }) => (items = moveItem(items, item.id, result.index))}
+		ondrop={({ item, to }) => (items = moveItem(items, item.id, to.place.index))}
 	>
 		{#each items as item, index (item.id)}
 			<Draggable class="unidnd-item" id={item.id} {index} style="width: {item.width}px">

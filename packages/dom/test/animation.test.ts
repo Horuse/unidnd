@@ -401,7 +401,7 @@ describe('keyboard', () => {
 		dnd.navigate('down')
 		expect(dnd.manager.operation.value?.over.value).toEqual({
 			containerId: 'a',
-			target: { index: 1 }
+			place: { index: 1 }
 		})
 	})
 })
@@ -498,7 +498,7 @@ describe('animateItem', () => {
 		const items = addList(dnd, 'a', 0, 3)
 		const events: string[] = []
 		dnd.manager.events.on('drop', () => events.push('drop'))
-		await dnd.animateItem('a0', { to: { containerId: 'a', target: { index: 2 } } })
+		await dnd.animateItem('a0', { to: { containerId: 'a', place: { index: 2 } } })
 		expect(dnd.isDragging()).toBe(false)
 		expect(events).toEqual([])
 		expect(placeholders()).toHaveLength(0)
@@ -511,7 +511,7 @@ describe('animateItem', () => {
 		const events: string[] = []
 		dnd.manager.events.on('drop', () => events.push('drop'))
 		await dnd.animateItem('a0', {
-			to: { containerId: 'a', target: { index: 1 } },
+			to: { containerId: 'a', place: { index: 1 } },
 			emitEvents: true
 		})
 		expect(events).toEqual(['drop'])
@@ -553,7 +553,7 @@ describe('animateItem without events', () => {
 		for (const name of ['dragstart', 'dragover', 'beforedrop', 'drop', 'dragend'] as const) {
 			dnd.manager.events.on(name, () => events.push(name))
 		}
-		await dnd.animateItem('a0', { to: { containerId: 'a', target: { index: 2 } } })
+		await dnd.animateItem('a0', { to: { containerId: 'a', place: { index: 2 } } })
 		expect(events).toEqual([])
 	})
 })

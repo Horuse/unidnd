@@ -279,7 +279,7 @@ function showFadingPreview(
 		const status = operation.status.value
 		if (status === 'dropping') skip = true
 
-		const key = placed && over ? over.containerId + JSON.stringify(over.target) : null
+		const key = placed && over ? over.containerId + JSON.stringify(over.place) : null
 		if (key !== currentKey) {
 			if (current) hide(current)
 			current = null

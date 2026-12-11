@@ -57,7 +57,7 @@ export interface AnimateLayoutOptions {
 
 export interface AnimateItemOptions {
 	/** The destination. `target` is the target of the strategy, for example `{ index: 0 }`. */
-	to: { containerId: string; target: unknown }
+	to: { containerId: string; place: unknown }
 	/** `drop` (default) flies like a drop. `return` flies like a cancelled drag. */
 	style?: 'drop' | 'return'
 	/** Runs the `drop` or `dragend` events at the end. */
@@ -119,7 +119,7 @@ export class DomDnd implements SensorControls {
 			containersAt: (point) => this.#containersAt(point)
 		})
 		this.manager.events.on('drop', (event) => {
-			this.#keepScroll([event.source.containerId, event.target.containerId])
+			this.#keepScroll([event.from.containerId, event.to.containerId])
 		})
 		this.manager.events.on('dragstart', ({ operation }) => {
 			this.#begin(operation)
@@ -195,14 +195,14 @@ export class DomDnd implements SensorControls {
 		const rect = { x: r.left, y: r.top, width: r.width, height: r.height }
 		const started = this.manager.start(
 			{ itemId, pointer: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, rect },
-			true
+			{ silent: true }
 		)
 		if (!started) throw new Error(`[unidnd] Item "${itemId}" cannot start`)
 		this.#mode = 'pointer'
 		this.#scripted = true
 		try {
 			this.#begin(started)
-			this.manager.moveTo(options.to.containerId, options.to.target, true)
+			this.manager.moveTo(options.to.containerId, options.to.place, { silent: true })
 			await nextFrame()
 			const drop = (options.style ?? 'drop') === 'drop'
 			this.#flight?.cancel()
@@ -238,8 +238,10 @@ export class DomDnd implements SensorControls {
 		this.#config = resolveAnimationConfig(this.#animationSource)
 	}
 
-	addContainer(options: DomContainerOptions): DomContainer {
-		const container = new DomContainer(options)
+	addContainer<TPlace>(options: DomContainerOptions<TPlace>): DomContainer {
+		// A container gets its rules only with places of its own strategy.
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		const container = new DomContainer(options as DomContainerOptions)
 		container.animation = () => this.#config
 		container.onElement = () => {
 			this.manager.joinDrag(container.id)
@@ -384,7 +386,7 @@ export class DomDnd implements SensorControls {
 					c.ready() &&
 					!c.isDisabled &&
 					c.currentStrategy.keyboardAcross !== false &&
-					c.accepts(operation.item)
+					operation.sessions.has(c.id)
 				)
 			})
 			.map((container) => ({ container, rect: container.element.getBoundingClientRect() }))
@@ -398,17 +400,17 @@ export class DomDnd implements SensorControls {
 			const id = candidates[i]?.container.id
 			const session = id === undefined ? undefined : operation.sessions.get(id)
 			if (id === undefined || !session) continue
-			let best: { target: unknown; distance: number } | null = null
+			let best: { place: unknown; distance: number } | null = null
 			for (const zone of session.zones()) {
-				if (!this.manager.canMoveTo(id, zone.target)) continue
-				const rect = session.placement(zone.target)?.rect ?? zone.rect
+				if (!this.manager.canMoveTo(id, zone.place)) continue
+				const rect = session.placement(zone.place)?.rect ?? zone.rect
 				const center = horizontal ? rect.y + rect.height / 2 : rect.x + rect.width / 2
 				const distance = Math.abs(center - reference)
 				if (best === null || distance < best.distance)
-					best = { target: zone.target, distance }
+					best = { place: zone.place, distance }
 			}
 			if (best) {
-				this.manager.moveTo(id, best.target)
+				this.manager.moveTo(id, best.place)
 				return
 			}
 		}

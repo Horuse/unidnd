@@ -1,19 +1,17 @@
-import { asDomContainer, type ItemInfo, list, type ListTarget, type Strategy } from '@unidnd/svelte'
+import { asDomContainer, type IndexPlace, type ItemInfo, list, type Strategy } from '@unidnd/svelte'
 
 /**
  * A list that sorts itself. An item goes to the place that its rank gives, wherever the pointer is.
  * Every zone of the list has the same target, so the placeholder shows the real place.
  */
-export function sortedList(
-	rank: (data: ItemInfo['data']) => number
-): Strategy<ListTarget, ListTarget> {
+export function sortedList(rank: (data: ItemInfo['data']) => number): Strategy<IndexPlace> {
 	const base = list()
 	return {
 		kind: 'sorted-list',
 		createSession(context) {
 			const inner = base.createSession(context)
 			const container = asDomContainer(context.container)
-			const ranked = (): ListTarget => ({
+			const ranked = (): IndexPlace => ({
 				index: container
 					.sortedItems()
 					.filter((item) => item.id !== context.item.id)
@@ -32,7 +30,6 @@ export function sortedList(
 				navigate: (current) => current ?? ranked(),
 				leavesContainer: (direction) => inner.leavesContainer?.(direction) ?? false,
 				leave: () => inner.leave?.() ?? null,
-				result: (target) => inner.result(target),
 				dispose: () => {
 					inner.dispose()
 				}

@@ -21,13 +21,13 @@ describe('listZones', () => {
 	it('gives an empty list one zone at index 0', () => {
 		const zones = listZones([], 'y', rect(0, 0, 100, 0), -1)
 		expect(zones).toHaveLength(1)
-		expect(zones[0]?.target.index).toBe(0)
+		expect(zones[0]?.place.index).toBe(0)
 		expect(zones[0]?.rect.height).toBe(20)
 	})
 
 	it('covers before-first and after each item', () => {
 		const zones = listZones(items, 'y', bounds, -1)
-		expect(zones.map((z) => z.target.index)).toEqual([0, 1, 2, 3])
+		expect(zones.map((z) => z.place.index)).toEqual([0, 1, 2, 3])
 		expect(zones[0]?.rect).toEqual(rect(0, 0, 100, 25))
 		expect(zones[1]?.rect).toEqual(rect(0, 25, 100, 60))
 		expect(zones[3]?.rect.y).toBe(145)
@@ -37,7 +37,7 @@ describe('listZones', () => {
 	it('removes the dragged item from the insert indexes', () => {
 		const without = items.filter((i) => i.index !== 1)
 		const zones = listZones(without, 'y', bounds, 1)
-		expect(zones.map((z) => z.target.index)).toEqual([0, 1, 2])
+		expect(zones.map((z) => z.place.index)).toEqual([0, 1, 2])
 	})
 
 	it('uses x for horizontal lists', () => {
@@ -86,7 +86,7 @@ describe('listDisplacement', () => {
 })
 
 const zoneAt = (zones: ReturnType<typeof listCells>, y: number) =>
-	zones.find((z) => y >= z.rect.y && y < z.rect.y + z.rect.height)?.target.index
+	zones.find((z) => y >= z.rect.y && y < z.rect.y + z.rect.height)?.place.index
 
 describe('a drag from another container', () => {
 	const foreign = [0, 1, 2].map((index) => ({

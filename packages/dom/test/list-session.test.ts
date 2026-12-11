@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 
-import type { ListTarget, Rect, StrategySession } from '@unidnd/core'
+import type { IndexPlace, Rect, StrategySession } from '@unidnd/core'
 
 import { DomContainer, DomItem } from '../src/entities'
 import type { ListOptions } from '../src/strategies/list'
@@ -12,7 +12,7 @@ interface Built {
 	session: (
 		draggedId: string | null,
 		options?: { isOrigin?: boolean }
-	) => StrategySession<ListTarget, ListTarget>
+	) => StrategySession<IndexPlace>
 }
 
 function rectOf(element: HTMLElement, rect: Rect, scroller?: HTMLElement) {
@@ -102,27 +102,23 @@ describe('list session, origin', () => {
 		expect(s.equals({ index: 1 }, { index: 1 })).toBe(true)
 		expect(s.equals({ index: 1 }, { index: 2 })).toBe(false)
 	})
-
-	it('the result is the target', () => {
-		expect(build().session('i0').result({ index: 3 })).toEqual({ index: 3 })
-	})
 })
 
 describe('list session, zones', () => {
 	it('gives one zone for each insert index, in viewport coordinates', () => {
 		const zones = build().session('i1').zones()
-		expect(zones.map((z) => z.target.index)).toEqual([0, 1, 2, 3])
+		expect(zones.map((z) => z.place.index)).toEqual([0, 1, 2, 3])
 		expect(zones.every((z) => z.containerId === 'a')).toBe(true)
 	})
 
 	it('without the dragged item the indexes run to the item count', () => {
 		const zones = build().session(null).zones()
-		expect(zones.map((z) => z.target.index)).toEqual([0, 1, 2, 3, 4])
+		expect(zones.map((z) => z.place.index)).toEqual([0, 1, 2, 3, 4])
 	})
 
 	it('an empty list gives one zone at index 0', () => {
 		const zones = build({ count: 0 }).session(null).zones()
-		expect(zones.map((z) => z.target.index)).toEqual([0])
+		expect(zones.map((z) => z.place.index)).toEqual([0])
 	})
 
 	it('moves the zones with the scroll of the container', () => {

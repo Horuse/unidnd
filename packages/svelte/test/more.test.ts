@@ -70,8 +70,8 @@ describe('two droppables', () => {
 		expect(right).toEqual([
 			{
 				item: { id: 'a', type: undefined, data: undefined },
-				result: { index: 1 },
-				source: { kind: 'list', containerId: 'left', target: { index: 0 } }
+				from: { kind: 'list', containerId: 'left', place: { index: 0 }, data: undefined },
+				to: { kind: 'list', containerId: 'right', place: { index: 1 }, data: undefined }
 			}
 		])
 	})
@@ -157,7 +157,7 @@ describe('defaultAnnouncements', () => {
 
 	it('reads an index target as a position', () => {
 		expect(
-			defaultAnnouncements.onDragOver({ item, containerId: 'todo', target: { index: 3 } })
+			defaultAnnouncements.onDragOver({ item, containerId: 'todo', place: { index: 3 } })
 		).toBe('Item card-1 is over todo at position 4.')
 	})
 
@@ -166,14 +166,14 @@ describe('defaultAnnouncements', () => {
 			defaultAnnouncements.onDragOver({
 				item,
 				containerId: 'grid',
-				target: { col: 2, row: 5 }
+				place: { col: 2, row: 5 }
 			})
 		).toBe('Item card-1 is over grid at column 3, row 6.')
 	})
 
 	it('says nothing about a target that it does not know', () => {
-		for (const target of [true, null, undefined, 'x', 4, {}]) {
-			expect(defaultAnnouncements.onDragOver({ item, containerId: 'zone', target })).toBe(
+		for (const place of [true, null, undefined, 'x', 4, {}]) {
+			expect(defaultAnnouncements.onDragOver({ item, containerId: 'zone', place })).toBe(
 				'Item card-1 is over zone.'
 			)
 		}
@@ -183,8 +183,8 @@ describe('defaultAnnouncements', () => {
 		expect(
 			defaultAnnouncements.onDrop({
 				item,
-				source: { containerId: 'a', target: { index: 0 } },
-				target: { containerId: 'b', result: { index: 1 } }
+				from: { kind: 'list', containerId: 'a', place: { index: 0 }, data: undefined },
+				to: { kind: 'list', containerId: 'b', place: { index: 1 }, data: undefined }
 			})
 		).toBe('Dropped item card-1 into b at position 2.')
 	})

@@ -1,4 +1,4 @@
-<script lang="ts" generics="TTarget, TResult">
+<script lang="ts" generics="TPlace">
 	import type { Strategy } from '@unidnd/core'
 	import type { DomContainerOptions } from '@unidnd/dom'
 	import { onDestroy, untrack } from 'svelte'
@@ -19,7 +19,7 @@
 		ondrop,
 		children,
 		...rest
-	}: DroppableProps<TTarget, TResult> = $props()
+	}: DroppableProps<TPlace> = $props()
 
 	const dnd = getDnd()
 	const container = untrack(() =>
@@ -29,7 +29,7 @@
 			accepts,
 			canDrag,
 			canDrop: canDrop as DomContainerOptions['canDrop'],
-			placeAt,
+			placeAt: placeAt as DomContainerOptions['placeAt'],
 			disabled,
 			data,
 			collision
@@ -43,7 +43,7 @@
 		container.acceptRule = accepts
 		container.dragRule = canDrag
 		container.dropRule = canDrop as DomContainerOptions['canDrop']
-		container.placeRule = placeAt
+		container.placeRule = placeAt as DomContainerOptions['placeAt']
 		container.isDisabled = disabled
 		container.data = data
 		container.collisionAlgorithm = collision
@@ -51,8 +51,8 @@
 
 	$effect(() =>
 		dnd.manager.events.on('drop', (e) => {
-			if (e.target.containerId !== id) return
-			ondrop?.({ item: e.item, result: e.target.result as TResult, source: e.source })
+			if (e.to.containerId !== id) return
+			ondrop?.({ item: e.item, from: e.from, to: { ...e.to, place: e.to.place as TPlace } })
 		})
 	)
 

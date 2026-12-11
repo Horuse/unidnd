@@ -82,7 +82,7 @@ export function mount(root: HTMLElement): () => void {
 		busy = true
 		refresh()
 		await dnd.animateItem(last.id, {
-			to: { containerId: 'moves-list', target: { index: last.from } },
+			to: { containerId: 'moves-list', place: { index: last.from } },
 			style: 'return'
 		})
 		order = moveItem(order, last.id, last.from)
@@ -95,11 +95,11 @@ export function mount(root: HTMLElement): () => void {
 		void undo()
 	})
 
-	dnd.manager.events.on('drop', ({ item, target }) => {
-		if (target.kind !== 'list') return
-		const { result } = target
+	dnd.manager.events.on('drop', ({ item, to }) => {
+		if (to.kind !== 'list') return
+		const { place } = to
 		history.push({ id: item.id, from: order.indexOf(item.id) })
-		order = moveItem(order, item.id, result.index)
+		order = moveItem(order, item.id, place.index)
 		apply()
 		refresh()
 	})
