@@ -1,6 +1,6 @@
 import type { CollisionAlgorithm } from './collision'
 import type { Rect } from './geometry'
-import type { DropCheck, Strategy } from './strategy'
+import type { DropCheck, PlaceCheck, Strategy } from './strategy'
 
 export type ItemId = string
 export type ContainerId = string
@@ -35,6 +35,11 @@ export interface Container {
 	 * passes. Without it, every place passes.
 	 */
 	canDrop?(check: DropCheck): boolean
+	/**
+	 * Gives the strategy target where the item goes, wherever the drag is in this container. `null`
+	 * lets the pointer and the keyboard decide.
+	 */
+	placeAt?(check: PlaceCheck): unknown
 	/** Collision algorithm for this container. `undefined` uses the manager default. */
 	collision(): CollisionAlgorithm | undefined
 	/** Viewport rect of the container, or `null` when it is not known. */

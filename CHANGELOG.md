@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Breaking changes
+
+- The `sortable` option of `list` and `grid` is removed. Use `placeAt` on the container.
+
 ### Features
 
 - `tryGetDnd` returns `undefined` outside a provider.
@@ -13,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Drop events give the data of the origin and the target container.
 - Drop events give the `kind` of the strategy, and `result` narrows by it. A custom strategy adds its types with `StrategyTypes`.
 - `canDrop` limits the places of a container where an item can drop, for the pointer and the keyboard.
+- `placeAt` lets the application choose where an item goes in a container.
 
 ### Fixes
 

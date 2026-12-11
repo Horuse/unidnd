@@ -7,7 +7,13 @@ import type { Over } from './operation'
 import { DragOperation } from './operation'
 import type { Signal } from './state'
 import { batch, signal } from './state'
-import type { DropCheck, DropDestination, DropSource, StrategySession } from './strategy'
+import type {
+	DropCheck,
+	DropDestination,
+	DropSource,
+	PlaceCheck,
+	StrategySession
+} from './strategy'
 import type {
 	Container,
 	ContainerId,
@@ -190,6 +196,13 @@ export class DragManager {
 		const session = operation.sessions.get(containerId)
 		if (!session) return false
 		const current = over?.containerId === containerId ? over.target : null
+		const pinned = this.#pinned(operation, containerId)
+		if (pinned !== null) {
+			if (current !== null && session.equals(current, pinned)) return false
+			if (!this.#allows(operation, containerId, pinned)) return false
+			this.#setOver(operation, { containerId, target: pinned })
+			return true
+		}
 		let next = session.navigate(current, direction)
 		for (let step = 0; next !== null && !this.#allows(operation, containerId, next); step++) {
 			if (step >= session.zones().length) return false
@@ -204,16 +217,17 @@ export class DragManager {
 	moveTo(containerId: ContainerId, target: unknown, silent = false): void {
 		const operation = this.#active()
 		if (!operation?.sessions.has(containerId)) return
-		if (!this.#allows(operation, containerId, target)) return
-		this.#setOver(operation, { containerId, target }, silent)
+		const placed = this.#pinned(operation, containerId) ?? target
+		if (!this.#allows(operation, containerId, placed)) return
+		this.#setOver(operation, { containerId, target: placed }, silent)
 	}
 
 	/** Tells if `moveTo` accepts the target. The `canDrop` rule of the container decides. */
 	canMoveTo(containerId: ContainerId, target: unknown): boolean {
 		const operation = this.#active()
-		return (
-			!!operation?.sessions.has(containerId) && this.#allows(operation, containerId, target)
-		)
+		if (!operation?.sessions.has(containerId)) return false
+		const placed = this.#pinned(operation, containerId) ?? target
+		return this.#allows(operation, containerId, placed)
 	}
 
 	/** Ends the drag at once, without animation or events. */
@@ -363,9 +377,9 @@ export class DragManager {
 		const tried = new Set<ContainerId>()
 		const attempt = (containerId: ContainerId, session: StrategySession): boolean => {
 			tried.add(containerId)
-			const zones = session
-				.zones()
-				.filter((zone) => this.#allows(operation, containerId, zone.target))
+			const zones = this.#zones(operation, containerId, session).filter((zone) =>
+				this.#allows(operation, containerId, zone.target)
+			)
 			if (zones.length === 0) return false
 			const algorithm = this.#containers.get(containerId)?.collision() ?? this.collision
 			const hit: Zone | null = algorithm({ zones, pointer, ghost })
@@ -384,6 +398,43 @@ export class DragManager {
 		this.#setOver(operation, null)
 	}
 
+	/** The zones of a container. With a fixed place, the whole container is one zone. */
+	#zones(
+		operation: DragOperation,
+		containerId: ContainerId,
+		session: StrategySession
+	): readonly Zone[] {
+		const pinned = this.#pinned(operation, containerId)
+		if (pinned === null) return session.zones()
+		const rect = this.#containers.get(containerId)?.bounds()
+		if (rect) return [{ containerId, target: pinned, rect }]
+		return session.zones().map((zone) => Object.assign({}, zone, { target: pinned }))
+	}
+
+	/** The place that the `placeAt` rule of a container gives, or `null`. */
+	#pinned(operation: DragOperation, containerId: ContainerId): unknown {
+		const container = this.#containers.get(containerId)
+		const session = operation.sessions.get(containerId)
+		if (!container?.placeAt || !session) return null
+		const target = container.placeAt(this.#check(operation)) ?? null
+		return target === null ? null : (session.normalize?.(target) ?? target)
+	}
+
+	#check(operation: DragOperation): PlaceCheck {
+		const source = this.#containers.get(operation.originContainerId)
+		const target = operation.sessions.get(operation.originContainerId)?.origin() ?? null
+		// The strategies of the user add the `kind` types, so the manager cannot know them.
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		return {
+			item: operation.item,
+			source: {
+				kind: source?.strategy().kind,
+				containerId: operation.originContainerId,
+				target
+			}
+		} as PlaceCheck
+	}
+
 	/** Applies the `canDrop` rule of a container. The start place of the item always passes. */
 	#allows(operation: DragOperation, containerId: ContainerId, target: unknown): boolean {
 		const container = this.#containers.get(containerId)
@@ -391,17 +442,10 @@ export class DragManager {
 		if (!container?.canDrop || !session) return true
 		const origin = session.origin()
 		if (origin !== null && session.equals(origin, target)) return true
-		const source = this.#containers.get(operation.originContainerId)
-		const originTarget = operation.sessions.get(operation.originContainerId)?.origin() ?? null
 		// The strategies of the user add the `kind` types, so the manager cannot know them.
 		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
 		return container.canDrop({
-			item: operation.item,
-			source: {
-				kind: source?.strategy().kind,
-				containerId: operation.originContainerId,
-				target: originTarget
-			},
+			...this.#check(operation),
 			target: { kind: container.strategy().kind, containerId, target }
 		} as DropCheck)
 	}

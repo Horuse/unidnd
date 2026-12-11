@@ -1,5 +1,12 @@
 <script lang="ts">
-	import { DndProvider, Draggable, Droppable, list, moveBetween } from '@unidnd/svelte'
+	import {
+		DndProvider,
+		Draggable,
+		Droppable,
+		list,
+		moveBetween,
+		type PlaceCheck
+	} from '@unidnd/svelte'
 
 	interface Card {
 		id: string
@@ -36,6 +43,14 @@
 
 	const visible = (cards: Card[]) =>
 		filter === 'all' ? cards : cards.filter((card) => card.tag === filter)
+
+	/** Own cards stay where they are. A card from another column goes to the end. */
+	const lockOrder =
+		(columnId: string) =>
+		({ source }: PlaceCheck) =>
+			source.containerId === columnId && source.kind === 'list'
+				? source.target
+				: { index: Number.POSITIVE_INFINITY }
 </script>
 
 <div class="filters" role="radiogroup" aria-label="Filter">
@@ -59,7 +74,8 @@
 				<h2 class="title">{titles[columnId]}</h2>
 				<Droppable
 					id={columnId}
-					strategy={list({ sortable: filter === 'all' })}
+					strategy={list()}
+					placeAt={filter === 'all' ? undefined : lockOrder(columnId)}
 					class="filtered-cards"
 					ondrop={({ item, result, source }) => {
 						if (filter === 'all') {

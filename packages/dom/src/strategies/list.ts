@@ -36,12 +36,6 @@ export interface ListOptions {
 	 * strategy measures items each time, because the virtualizer can move them.
 	 */
 	count?: () => number
-	/**
-	 * Set it to `false` to lock the order. The items of the list cannot move inside it, and an item
-	 * from another container goes to the end. Any item can still leave the list. The default is
-	 * `true`.
-	 */
-	sortable?: boolean
 	/** Builds the drop zones. Default: `listCells`. */
 	zones?: ListGeometry
 }
@@ -61,7 +55,6 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 	readonly #axis: 'x' | 'y'
 	readonly #count: (() => number) | undefined
 	readonly #geometry: ListGeometry
-	readonly #locked: boolean
 	readonly #draggedIndex: number
 	readonly #step: number
 	readonly #mainSize: number
@@ -72,7 +65,6 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 		this.#axis = options.direction === 'horizontal' ? 'x' : 'y'
 		this.#count = options.count
 		this.#geometry = options.zones ?? listCells
-		this.#locked = options.sortable === false
 		const own = context.isOrigin ? this.#container.items.get(context.item.id) : undefined
 		this.#draggedIndex = own?.index ?? -1
 		this.#mainSize = this.#main(context.rect).size
@@ -86,10 +78,6 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 	zones(): readonly Zone<ListTarget>[] {
 		const el = this.#container.element
 		const bounds = visibleBounds(el)
-		if (this.#locked) {
-			const target = { index: this.#draggedIndex === -1 ? this.#total() : this.#draggedIndex }
-			return [toViewportZone(el, this.#container.id, { target, rect: bounds })]
-		}
 		const items = this.#measure().filter((i) => intersects(i.rect, bounds))
 		const zones = this.#geometry({
 			items,
@@ -148,7 +136,6 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 	}
 
 	navigate(current: ListTarget | null, direction: Direction): ListTarget | null {
-		if (this.#locked) return this.#draggedIndex === -1 ? { index: this.#total() } : null
 		const count = this.#total() - (this.#draggedIndex === -1 ? 0 : 1) + 1
 		const from = current?.index ?? this.#draggedIndex
 		if (direction === 'home') return { index: 0 }
@@ -168,6 +155,11 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 				? direction === 'up' || direction === 'down'
 				: direction === 'left' || direction === 'right'
 		return !along
+	}
+
+	normalize(target: ListTarget): ListTarget {
+		const last = this.#total() - (this.#draggedIndex === -1 ? 0 : 1)
+		return { index: Math.max(0, Math.min(target.index, last)) }
 	}
 
 	result(target: ListTarget): ListTarget {

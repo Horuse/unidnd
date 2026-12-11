@@ -42,11 +42,15 @@ export type DropPlace = [Kinds] extends [never]
 			[K in Kinds]: { readonly kind: K; readonly target: StrategyTypes[K]['target'] }
 		}[Kinds]
 
-/** The input of a `canDrop` rule. */
-export interface DropCheck {
+/** The input of a `placeAt` rule. */
+export interface PlaceCheck {
 	readonly item: ItemInfo
 	/** Where the item comes from. */
 	readonly source: DropSource & { readonly containerId: ContainerId }
+}
+
+/** The input of a `canDrop` rule. */
+export interface DropCheck extends PlaceCheck {
 	/** The place in the container that has the rule. */
 	readonly target: DropPlace & { readonly containerId: ContainerId }
 }
@@ -90,6 +94,8 @@ export interface StrategySession<TTarget = unknown, TResult = unknown> {
 	navigate(current: TTarget | null, direction: Direction): TTarget | null
 	/** `true` when a key moves the drag out of this container instead of inside it. */
 	leavesContainer?(direction: Direction): boolean
+	/** Moves a target that the application gives into the range of this container. */
+	normalize?(target: TTarget): TTarget
 	/** Value that the drop event gives to the user. */
 	result(target: TTarget): TResult
 	/** The gap that the item leaves when it drops into another container. */

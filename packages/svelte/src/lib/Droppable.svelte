@@ -1,5 +1,6 @@
 <script lang="ts" generics="TTarget, TResult">
 	import type { Strategy } from '@unidnd/core'
+	import type { DomContainerOptions } from '@unidnd/dom'
 	import { onDestroy, untrack } from 'svelte'
 
 	import { getDnd, setContainer } from './context'
@@ -10,6 +11,7 @@
 		strategy,
 		accepts,
 		canDrop,
+		placeAt,
 		disabled = false,
 		data,
 		collision,
@@ -24,7 +26,8 @@
 			id,
 			strategy: strategy as Strategy,
 			accepts,
-			canDrop,
+			canDrop: canDrop as DomContainerOptions['canDrop'],
+			placeAt,
 			disabled,
 			data,
 			collision
@@ -35,7 +38,8 @@
 	$effect(() => {
 		container.currentStrategy = strategy as Strategy
 		container.acceptRule = accepts
-		container.dropRule = canDrop
+		container.dropRule = canDrop as DomContainerOptions['canDrop']
+		container.placeRule = placeAt
 		container.isDisabled = disabled
 		container.data = data
 		container.collisionAlgorithm = collision

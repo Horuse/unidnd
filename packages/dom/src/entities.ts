@@ -6,6 +6,7 @@ import type {
 	Item,
 	ItemId,
 	ItemInfo,
+	PlaceCheck,
 	Rect,
 	Strategy
 } from '@unidnd/core'
@@ -89,6 +90,8 @@ export interface DomContainerOptions {
 	accepts?: string | readonly string[] | ((item: ItemInfo) => boolean)
 	/** Tells if the item can drop at a place. The start place of the item always passes. */
 	canDrop?: (check: DropCheck) => boolean
+	/** Gives the target where the item goes. `null` lets the pointer and the keyboard decide. */
+	placeAt?: (check: PlaceCheck) => unknown
 	collision?: CollisionAlgorithm
 }
 
@@ -109,6 +112,7 @@ export class DomContainer implements Container {
 	isDisabled: boolean
 	acceptRule: DomContainerOptions['accepts']
 	dropRule: DomContainerOptions['canDrop']
+	placeRule: DomContainerOptions['placeAt']
 	collisionAlgorithm: CollisionAlgorithm | undefined
 	readonly items = new Map<ItemId, DomItem>()
 	/** Timing of the animations. `DomDnd` sets it when the container is added. */
@@ -122,6 +126,7 @@ export class DomContainer implements Container {
 		this.isDisabled = options.disabled ?? false
 		this.acceptRule = options.accepts
 		this.dropRule = options.canDrop
+		this.placeRule = options.placeAt
 		this.collisionAlgorithm = options.collision
 	}
 
@@ -168,6 +173,10 @@ export class DomContainer implements Container {
 
 	canDrop(check: DropCheck): boolean {
 		return this.dropRule?.(check) ?? true
+	}
+
+	placeAt(check: PlaceCheck): unknown {
+		return this.placeRule?.(check) ?? null
 	}
 
 	collision(): CollisionAlgorithm | undefined {

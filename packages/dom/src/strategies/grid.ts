@@ -30,12 +30,6 @@ import {
 export interface GridOptions {
 	/** `row` (default): items fill rows. `column`: items fill columns. */
 	flow?: GridFlow
-	/**
-	 * Set it to `false` to lock the order. The items of the grid cannot move inside it, and an item
-	 * from another container goes to the end. Any item can still leave the grid. The default is
-	 * `true`.
-	 */
-	sortable?: boolean
 	/** Builds the drop zones. Default: `gridCells`. */
 	zones?: GridGeometry
 }
@@ -49,12 +43,7 @@ export function grid(options: GridOptions = {}): Strategy<ListTarget, ListTarget
 	return {
 		kind: 'grid',
 		createSession: (context) =>
-			new GridSession(
-				context,
-				options.flow ?? 'row',
-				options.zones ?? gridCells,
-				options.sortable === false
-			)
+			new GridSession(context, options.flow ?? 'row', options.zones ?? gridCells)
 	}
 }
 
@@ -80,7 +69,6 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 	readonly #context: StrategyContext
 	readonly #flow: GridFlow
 	readonly #geometry: GridGeometry
-	readonly #locked: boolean
 	readonly #snapshot: ListItem[]
 	readonly #draggedIndex: number
 	readonly #styles = new Map<string, BoxStyle>()
@@ -90,9 +78,8 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 	readonly #sourceStyle: string
 	readonly #baseHeight: number
 
-	constructor(context: StrategyContext, flow: GridFlow, geometry: GridGeometry, locked: boolean) {
+	constructor(context: StrategyContext, flow: GridFlow, geometry: GridGeometry) {
 		this.#geometry = geometry
-		this.#locked = locked
 		this.#context = context
 		this.#container = asDomContainer(context.container)
 		this.#flow = flow
@@ -125,12 +112,6 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 	zones(): readonly Zone<ListTarget>[] {
 		const el = this.#container.element
 		const bounds = visibleBounds(el)
-		if (this.#locked) {
-			const target = {
-				index: this.#draggedIndex === -1 ? this.#snapshot.length : this.#draggedIndex
-			}
-			return [toViewportZone(el, this.#container.id, { target, rect: bounds })]
-		}
 		const items = this.#snapshot.filter((i) => intersects(i.rect, bounds))
 		const zones = this.#geometry({
 			items,
@@ -172,7 +153,6 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 	}
 
 	navigate(current: ListTarget | null, direction: Direction): ListTarget | null {
-		if (this.#locked) return this.#draggedIndex === -1 ? { index: this.#snapshot.length } : null
 		const count = this.#others().length + 1
 		const from = current?.index ?? this.#draggedIndex
 		if (direction === 'home') return { index: 0 }
@@ -187,6 +167,10 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 	/** The arrow keys leave the grid when `navigate` finds no place in it. */
 	leavesContainer(direction: Direction): boolean {
 		return direction !== 'home' && direction !== 'end'
+	}
+
+	normalize(target: ListTarget): ListTarget {
+		return { index: Math.max(0, Math.min(target.index, this.#others().length)) }
 	}
 
 	result(target: ListTarget): ListTarget {

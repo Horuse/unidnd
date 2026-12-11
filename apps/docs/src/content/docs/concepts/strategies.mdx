@@ -23,7 +23,6 @@ list({ direction: 'horizontal' })
 ```
 
 - `direction`: `'vertical'` (default) or `'horizontal'`.
-- `sortable`: set `false` to lock the order. See below.
 - `count`: the total number of items when a virtualizer renders only some of them. The strategy then measures the items each time, because the virtualizer can move them.
 - `zones`: builds the drop zones. The default is `listCells`. Use `listHalves` for two zones for each item.
 
@@ -35,7 +34,7 @@ A grid of items of the same kind. Items fill rows, or columns when you set `flow
 grid({ flow: 'row' })
 ```
 
-The options are `flow`, `sortable` and `zones`. The default `zones` is `gridCells`. Use `gridHalves` for two zones for each item.
+The options are `flow` and `zones`. The default `zones` is `gridCells`. Use `gridHalves` for two zones for each item.
 
 ## freeGrid
 
@@ -80,12 +79,20 @@ target()
 
 See the [Target Zones example](/examples/svelte/target-zones).
 
-## Lock the order
+## Fix the place
 
-A list or a grid with `sortable: false` does not reorder its own items. An item from another container goes to the end. Any item can still leave. Use it for a filtered view, where an index in the view is not an index in the data.
+`placeAt` on a container gives the target where the item goes, wherever the pointer is. It gets `{ item, source }`. Return `null` to let the pointer and the keyboard decide. An index past the end of a list or a grid means the end.
+
+This rule locks the order of the container `done`. Its own items stay where they are, and an item from another container goes to the end. Use it for a filtered view, where an index in the view is not an index in the data.
 
 ```ts
-list({ sortable: filter === 'all' })
+dnd.addContainer({
+	id: 'done',
+	element,
+	strategy: list(),
+	placeAt: ({ source }) =>
+		source.containerId === 'done' ? source.target : { index: Number.POSITIVE_INFINITY }
+})
 ```
 
 See the [Filtered Board example](/examples/svelte/filtered-board).

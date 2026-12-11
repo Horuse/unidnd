@@ -70,7 +70,7 @@ export const examples: ExampleMeta[] = [
 		slug: 'filtered-board',
 		title: 'Filtered Board',
 		description:
-			'A board with a filter. While a filter is on, the hidden cards make the visible order incomplete, so the columns lock their order with the sortable option. Cards can still leave a column, and a card that drops into another column goes to its end.',
+			'A board with a filter. While a filter is on, the hidden cards make the visible order incomplete, so the columns lock their order with placeAt. Cards can still leave a column, and a card that drops into another column goes to its end.',
 		file: 'FilteredBoardExample'
 	},
 	{
