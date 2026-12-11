@@ -21,7 +21,7 @@ export function sortedList(rank: (data: ItemInfo['data']) => number): Strategy<I
 				origin: () => inner.origin(),
 				zones: () => {
 					const target = ranked()
-					return inner.zones().map((zone) => Object.assign({}, zone, { target }))
+					return inner.zones().map((zone) => Object.assign({}, zone, { place: target }))
 				},
 				equals: (a, b) => inner.equals(a, b),
 				placement: (target) => inner.placement(target),

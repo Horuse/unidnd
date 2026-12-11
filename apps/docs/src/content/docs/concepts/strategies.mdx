@@ -7,7 +7,7 @@ order: 1
 
 Each container has a strategy. The strategy defines the drop target, the places where items can land, and how the other items move. It also defines the `place` that your `ondrop` receives.
 
-| Strategy     | Drop target           | Result         |
+| Strategy     | Drop target           | Place          |
 | ------------ | --------------------- | -------------- |
 | `list()`     | An index in a list    | `{ index }`    |
 | `grid()`     | An index in a grid    | `{ index }`    |
@@ -104,7 +104,7 @@ Give `count` to a list when a virtualizer renders only some of the items. The st
 
 A strategy is an object with a `kind` and a `createSession` function. A session answers a few questions for one drag: the zones, the place of the item, and the move of the neighbours. Most strategies do not start from zero. They wrap a strategy that exists and change one answer.
 
-This strategy wraps `list()`. It gives every zone the same target, the place that the rank of the item gives. The pointer does not choose the place, so the placeholder always shows where the item will land.
+This strategy wraps `list()`. It gives every zone the same place, the one that the rank of the item gives. The pointer does not choose the place, so the placeholder always shows where the item will land.
 
 <Demo slug="custom-strategy" />
 
