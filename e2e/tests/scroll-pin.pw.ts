@@ -6,6 +6,8 @@ import { container, item, open } from './helpers'
 interface Log {
 	tops: number[]
 	clipped: boolean
+	/** Frames in which the ghost flew after the release. */
+	flight: number
 }
 
 async function dropAtEnd(page: Page, query: string, startTop: number, fraction: number) {
@@ -16,12 +18,13 @@ async function dropAtEnd(page: Page, query: string, startTop: number, fraction: 
 	}, startTop)
 	await page.evaluate(() => {
 		const el = document.querySelector('[data-unidnd-container="b"]')
-		const state: Log = { tops: [], clipped: false }
+		const state: Log = { tops: [], clipped: false, flight: 0 }
 		Object.assign(window, { scrollLog: state })
 		const tick = () => {
 			if (el) state.tops.push(el.scrollTop)
 			const ghost = document.querySelector<HTMLElement>('.unidnd-ghost')
 			if (ghost?.style.clipPath) state.clipped = true
+			if (ghost?.dataset.status === 'dropping') state.flight++
 			requestAnimationFrame(tick)
 		}
 		requestAnimationFrame(tick)
@@ -61,6 +64,7 @@ test('auto mode clips a far drop and does not scroll', async ({ page }) => {
 	const log = await dropAtEnd(page, '', 0, 0.5)
 	expect(Math.max(...log.tops)).toBe(0)
 	expect(log.clipped).toBe(true)
+	expect(log.flight).toBeGreaterThan(8)
 })
 
 test('auto mode still scrolls a near drop', async ({ page }) => {
