@@ -2,6 +2,7 @@ import type { Animator, DragOperation, Leave, Placement } from '@unidnd/core'
 
 import type { Timing } from './motion'
 import { NO_MOTION } from './motion'
+import type { ResolvedOffscreen } from './offscreen'
 import type { SlotContext, Visuals } from './visuals'
 
 export interface AnimatorHost {
@@ -12,6 +13,8 @@ export interface AnimatorHost {
 		slotCollapse: Timing
 	}
 	context(operation: DragOperation): SlotContext
+	/** The offscreen setting of the item, and of the container that `containerId` names. */
+	offscreen(itemId: string, containerId: string | undefined): ResolvedOffscreen
 	/** Runs `cleanup` when the drag has ended and the DOM is current. */
 	register(cleanup: () => void): void
 }
@@ -71,7 +74,11 @@ export class DomAnimator implements Animator {
 			kind,
 			to,
 			timing,
-			containerId: operation.over.peek()?.containerId
+			containerId: operation.over.peek()?.containerId,
+			offscreen: this.#host.offscreen(
+				operation.item.id,
+				kind === 'cancel' ? operation.originContainerId : operation.over.peek()?.containerId
+			)
 		}).finished
 	}
 }

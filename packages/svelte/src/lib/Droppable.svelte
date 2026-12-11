@@ -16,6 +16,7 @@
 		disabled = false,
 		data,
 		collision,
+		offscreen,
 		ondrop,
 		children,
 		...rest
@@ -32,7 +33,8 @@
 			placeAt: placeAt as DomContainerOptions['placeAt'],
 			disabled,
 			data,
-			collision
+			collision,
+			offscreen
 		})
 	)
 	setContainer(container)
@@ -57,7 +59,8 @@
 			placeAt: placeAt as DomContainerOptions['placeAt'],
 			disabled,
 			data,
-			collision
+			collision,
+			offscreen
 		}
 	})
 

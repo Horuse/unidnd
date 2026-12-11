@@ -3,6 +3,7 @@ import type { DragOperation, Leave, Rect } from '@unidnd/core'
 import type { ResolvedAnimationConfig } from './animation/config'
 import type { DomContainer, DomItem } from './entities'
 import type { Motion, Timing } from './motion'
+import type { ResolvedOffscreen } from './offscreen'
 
 /** What a slot of the visuals can read. */
 export interface SlotContext {
@@ -29,6 +30,8 @@ export interface Flight {
 	timing: Timing
 	/** The container that holds the place. */
 	containerId: string | undefined
+	/** What to do when the place is outside the visible part of a scroll container. */
+	offscreen: ResolvedOffscreen
 }
 
 /** Moves the ghost. Write the new position to `operation.position`. */

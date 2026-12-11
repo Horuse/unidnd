@@ -10,6 +10,14 @@
 	} from '@unidnd/svelte'
 	import { onMount } from 'svelte'
 
+	const params = new URLSearchParams(location.search)
+	const mode = params.get('offscreen')
+	const limit = params.get('limit')
+	const offscreen = {
+		mode: mode === 'scroll' || mode === 'clip' ? mode : 'auto',
+		...(limit ? { limit: Number(limit) } : {})
+	} as const
+
 	let columns = $state<Record<string, { id: string }[]>>({
 		a: [{ id: 'x' }],
 		b: Array.from({ length: 100 }, (_, i) => ({ id: `b${i + 1}` }))
@@ -26,6 +34,7 @@
 			<Droppable
 				id={columnId}
 				strategy={list()}
+				{offscreen}
 				placeAt={columnId === 'b' ? () => ({ index: Number.POSITIVE_INFINITY }) : undefined}
 				class="flex w-72 flex-col gap-2 overflow-auto rounded-xl border-2 border-border p-4"
 				style="height:480px"

@@ -35,6 +35,8 @@ export class DragOperation {
 	readonly over: Signal<Over | null> = signal(null)
 	/** Changes when the layout moves, for example on scroll. Derived values read it. */
 	readonly layout: Signal<number> = signal(0)
+	/** Viewport rect that cuts the ghost. `null` means no cut. */
+	readonly clip: Signal<Rect | null> = signal(null)
 
 	/** Offsets of the items that move away, for all containers. */
 	readonly displacement: ReadonlySignal<ReadonlyMap<ItemId, Vector>>

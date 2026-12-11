@@ -10,6 +10,7 @@ import type {
 	PlaceCheck,
 	Strategy
 } from '@unidnd/core'
+import type { Offscreen } from '@unidnd/dom'
 import type { Snippet } from 'svelte'
 import type { HTMLAttributes } from 'svelte/elements'
 
@@ -41,6 +42,11 @@ export interface DroppableProps<TPlace> extends Omit<HTMLAttributes<HTMLDivEleme
 	data?: Record<string, unknown>
 	/** Replaces the collision algorithm that finds the container under the pointer. */
 	collision?: CollisionAlgorithm
+	/**
+	 * What the ghost does when the place of a drop is outside the visible part of this container.
+	 * The default is `auto`.
+	 */
+	offscreen?: Offscreen
 	/** Runs when an item drops into this container. */
 	ondrop?: (event: {
 		readonly item: ItemInfo

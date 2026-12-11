@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { DomItem } from '@unidnd/dom'
+	import { DomItem, type Offscreen } from '@unidnd/dom'
 	import { type Snippet, untrack } from 'svelte'
 	import type { HTMLAttributes } from 'svelte/elements'
 
@@ -16,6 +16,8 @@
 		data?: Record<string, unknown>
 		/** Turns the item off. A user cannot drag it. */
 		disabled?: boolean
+		/** What the ghost does when this item drops outside the visible part of a container. */
+		offscreen?: Offscreen
 		/** Class of the layout element (the grid or flex item). */
 		slotClass?: string
 		/** Style of the layout element, for example `grid-column: span 2`. */
@@ -29,6 +31,7 @@
 		type,
 		data,
 		disabled = false,
+		offscreen,
 		slotClass = '',
 		slotStyle = '',
 		class: className = '',
@@ -44,14 +47,23 @@
 
 	$effect(() => {
 		if (!item) return
-		item.options = { index, type, data, disabled }
+		item.options = { index, type, data, disabled, offscreen }
 	})
 
 	const attach = (content: HTMLDivElement) =>
 		untrack(() => {
 			const element = content.parentElement
 			if (!element) return
-			const created = new DomItem({ id, element, content, index, type, data, disabled })
+			const created = new DomItem({
+				id,
+				element,
+				content,
+				index,
+				type,
+				data,
+				disabled,
+				offscreen
+			})
 			item = created
 			const remove = dnd.addItem(container, created)
 			return () => {

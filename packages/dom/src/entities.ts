@@ -16,6 +16,7 @@ import type {
 import type { ResolvedAnimationConfig } from './animation/config'
 import { DEFAULT_ANIMATION_CONFIG } from './animation/config'
 import { viewportRect } from './measure'
+import type { Offscreen } from './offscreen'
 
 export interface DomItemOptions {
 	id: ItemId
@@ -30,6 +31,7 @@ export interface DomItemOptions {
 	type?: string
 	data?: Record<string, unknown>
 	disabled?: boolean
+	offscreen?: Offscreen
 }
 
 export interface DomItemSettings {
@@ -37,6 +39,8 @@ export interface DomItemSettings {
 	type: string | undefined
 	data: Record<string, unknown> | undefined
 	disabled: boolean
+	/** Overrides the setting of the container and of the provider for this item. */
+	offscreen?: Offscreen
 }
 
 /** A draggable item that has DOM elements. Adapters change `options` when props change. */
@@ -61,7 +65,8 @@ export class DomItem implements Item {
 			index: options.index,
 			type: options.type,
 			data: options.data,
-			disabled: options.disabled ?? false
+			disabled: options.disabled ?? false,
+			offscreen: options.offscreen
 		}
 	}
 
@@ -138,6 +143,8 @@ export interface DomContainerOptions<TPlace = unknown> {
 	/** Gives the target where the item goes. `null` lets the pointer and the keyboard decide. */
 	placeAt?: (check: PlaceCheck<TPlace>) => TPlace | null
 	collision?: CollisionAlgorithm
+	/** What the ghost does when its place is outside the visible part of a scroll container. */
+	offscreen?: Offscreen
 }
 
 const CONTAINER_ATTRIBUTE = 'unidndContainer'

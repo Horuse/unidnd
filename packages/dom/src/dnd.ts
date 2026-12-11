@@ -9,6 +9,8 @@ import { mountDebugZones } from './debug'
 import type { DomContainerOptions, DomItem } from './entities'
 import { DomContainer } from './entities'
 import { canUseDom } from './measure'
+import type { Offscreen, ResolvedOffscreen } from './offscreen'
+import { resolveOffscreen } from './offscreen'
 import { autoScroll } from './plugins/auto-scroll'
 import type { Plugin } from './plugins/types'
 import { keyboardSensor } from './sensors/keyboard'
@@ -23,6 +25,11 @@ export interface DomDndOptions {
 	sensors?: Sensor[]
 	/** Timing of the built-in animations. */
 	animation?: AnimationConfig
+	/**
+	 * What the ghost does when its place is outside the visible part of a scroll container. A
+	 * `Draggable` or a container can set its own value. The default is `auto`.
+	 */
+	offscreen?: Offscreen
 	/** Extensions of the drag. The default is `[autoScroll()]`. A list that you give replaces it. */
 	plugins?: Plugin[]
 	/**
@@ -89,10 +96,12 @@ export class DomDnd implements SensorControls {
 	flush: (() => void) | undefined
 	/** Waits until the framework updates the DOM after a drop. */
 	afterDrop: (() => Promise<void>) | undefined
+	readonly #offscreenDefault: Offscreen | undefined
 
 	constructor(options: DomDndOptions = {}) {
 		this.visuals = { ...defaultVisuals, ...options.visuals }
 		this.flush = options.flush
+		this.#offscreenDefault = options.offscreen
 		this.afterDrop = options.afterDrop
 		this.#animationSource = options.animation
 		this.#config = resolveAnimationConfig(options.animation)
@@ -100,6 +109,7 @@ export class DomDnd implements SensorControls {
 			visuals: this.visuals,
 			timing: () => this.#config,
 			context: (operation) => this.#context(operation),
+			offscreen: (itemId, containerId) => this.#offscreen(itemId, containerId),
 			register: (cleanup) => {
 				this.#cleanup.push(cleanup)
 			}
@@ -312,6 +322,15 @@ export class DomDnd implements SensorControls {
 		this.#containers.clear()
 	}
 
+	#offscreen(itemId: string, containerId: string | undefined): ResolvedOffscreen {
+		const container = containerId === undefined ? undefined : this.#containers.get(containerId)
+		return resolveOffscreen(
+			this.#findItem(itemId)?.options.offscreen,
+			container?.options.offscreen,
+			this.#offscreenDefault
+		)
+	}
+
 	#context(operation: DragOperation): SlotContext {
 		return {
 			operation,
@@ -425,7 +444,8 @@ export class DomDnd implements SensorControls {
 				kind: 'keyboard',
 				to: () => operation.placement.peek()?.rect ?? placed.rect,
 				timing: this.#config.keyboardFlight,
-				containerId: over.containerId
+				containerId: over.containerId,
+				offscreen: this.#offscreen(operation.item.id, over.containerId)
 			})
 		})
 	}

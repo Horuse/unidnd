@@ -1,4 +1,4 @@
-import type { DragOperation } from '@unidnd/core'
+import type { DragOperation, Rect } from '@unidnd/core'
 import { effect } from '@unidnd/core'
 
 import type { ResolvedAnimationConfig } from './animation/config'
@@ -7,6 +7,19 @@ import { forceReflow } from './measure'
 
 function timing({ duration, easing }: { duration: number; easing: string }): string {
 	return `${duration}ms ${easing}`
+}
+
+/** The `clip-path` that cuts the part of `ghost` outside `clip`. The lift scale is included. */
+function insetFor(ghost: HTMLElement, rect: Rect, clip: Rect): string {
+	const scale = Number.parseFloat(getComputedStyle(ghost).scale) || 1
+	const cx = rect.x + rect.width / 2
+	const cy = rect.y + rect.height / 2
+	const local = (edge: number, center: number) => (edge - center) / scale
+	const top = Math.max(0, local(clip.y, cy) + rect.height / 2)
+	const left = Math.max(0, local(clip.x, cx) + rect.width / 2)
+	const bottom = Math.max(0, rect.height / 2 - local(clip.y + clip.height, cy))
+	const right = Math.max(0, rect.width / 2 - local(clip.x + clip.width, cx))
+	return `inset(${top}px ${right}px ${bottom}px ${left}px)`
 }
 
 /**
@@ -56,6 +69,8 @@ export function cloneGhost(
 		ghost.style.translate = `${p.x}px ${p.y}px`
 		ghost.style.width = `${size.width}px`
 		ghost.style.height = `${size.height}px`
+		const clip = operation.clip.value
+		ghost.style.clipPath = clip ? insetFor(ghost, { ...p, ...size }, clip) : ''
 		return undefined
 	})
 	return () => {

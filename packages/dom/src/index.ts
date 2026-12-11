@@ -61,5 +61,6 @@ export { pointerSensor, type PointerSensorOptions } from './sensors/pointer'
 export { keyboardSensor } from './sensors/keyboard'
 export { delay, distance, type StartCondition } from './sensors/conditions'
 export type { Sensor, SensorControls, InputMode, StartInput } from './sensors/types'
+export type { Offscreen, OffscreenLimit, OffscreenMode } from './offscreen'
 
 export * from '@unidnd/core'
