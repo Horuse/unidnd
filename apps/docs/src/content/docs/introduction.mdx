@@ -30,6 +30,20 @@ Choose how you want to use unidnd:
 | `@unidnd/dom`    | The browser part: sensors, ghost, animations, auto scroll and the list, grid and free grid strategies. |
 | `@unidnd/svelte` | `DndProvider`, `Droppable` and `Draggable` for Svelte 5.                                               |
 
+## Move from svelte-dnd
+
+| `@horuse/svelte-dnd`                           | unidnd                                                         |
+| ---------------------------------------------- | -------------------------------------------------------------- |
+| `DndDroppable`, `DndDraggable`                 | `Droppable`, `Draggable`                                       |
+| `position`                                     | `index`                                                        |
+| `sortable()`                                   | `list()`                                                       |
+| `sortable({ layout: 'grid' })`                 | `grid()`                                                       |
+| `spacing`                                      | `gap` in your CSS                                              |
+| `data-dnd-handle`, `data-dnd-no-drag`          | `data-unidnd-handle`, `data-unidnd-no-drag`                    |
+| `data-dnd-scroll`                              | `data-unidnd-scroll`                                           |
+| `controller.onDrop`, `controller.onBeforeDrop` | `manager.events.on('drop')`, `manager.events.on('beforedrop')` |
+| `dropPreview`                                  | `operation.over`                                               |
+
 ## What to read next
 
 1. Svelte: [Installation](/docs/svelte/installation), then the [Quick start](/docs/svelte/quick-start).

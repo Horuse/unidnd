@@ -29,6 +29,8 @@ A sortable list has three parts: `DndProvider`, `Droppable` and `Draggable`.
 </DndProvider>
 ```
 
+Import `@unidnd/svelte/base.css` one time in your app. Without it, touch drags do not work. See [Installation](/docs/svelte/installation).
+
 ## How it works
 
 - `DndProvider` creates the drag manager and the ghost. Put it above every droppable.
