@@ -1,8 +1,13 @@
 <script lang="ts">
-	import type { Announcements, DomDnd, DropCheck, DropEvent } from '@unidnd/dom'
+	import type {
+		Announcements,
+		DomContainerOptions,
+		DomDnd,
+		DropCheck,
+		DropEvent
+	} from '@unidnd/dom'
 
 	import { DndProvider, Draggable, Droppable, list } from '../../src/lib'
-	import type { DropInfo } from '../../src/lib'
 	import Status from './Status.svelte'
 
 	let {
@@ -12,6 +17,7 @@
 		type,
 		accepts,
 		canDrop,
+		canDrag,
 		off = false,
 		announcements,
 		ondrop,
@@ -24,9 +30,10 @@
 		type?: string
 		accepts?: string
 		canDrop?: (check: DropCheck) => boolean
+		canDrag?: DomContainerOptions['canDrag']
 		off?: boolean
 		announcements?: Announcements
-		ondrop?: (event: DropInfo<{ index: number }>) => void
+		ondrop?: (event: DropEvent) => void
 		onprovider?: (event: DropEvent) => void
 		showGhost?: boolean
 	} = $props()
@@ -44,6 +51,7 @@
 		{ondrop}
 		{accepts}
 		{canDrop}
+		{canDrag}
 		disabled={off}
 		data-testid="list"
 	>

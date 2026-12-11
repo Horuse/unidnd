@@ -1,3 +1,4 @@
+import type { ItemInfo } from '@unidnd/core'
 import type { DomContainer, DomDnd } from '@unidnd/dom'
 import { getContext, setContext } from 'svelte'
 
@@ -30,10 +31,13 @@ export function getContainer(): DomContainer {
 	return container
 }
 
-export function setContainerDisabled(read: () => boolean): void {
+/** Tells if the container does not let a user drag the item. Reads reactive props. */
+export type DragBlock = (item: ItemInfo) => boolean
+
+export function setDragBlock(read: DragBlock): void {
 	setContext(DISABLED, read)
 }
 
-export function getContainerDisabled(): () => boolean {
-	return getContext<() => boolean>(DISABLED)
+export function getDragBlock(): DragBlock {
+	return getContext<DragBlock>(DISABLED)
 }

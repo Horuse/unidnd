@@ -169,6 +169,27 @@ describe('Draggable', () => {
 		expect(first?.getAttribute('aria-disabled')).toBe('true')
 	})
 
+	it('canDrag false marks the items as disabled, and inside does not', () => {
+		render({ canDrag: false })
+		expect(items()[0]?.getAttribute('aria-disabled')).toBe('true')
+		expect(items()[0]?.getAttribute('tabindex')).toBe('-1')
+	})
+
+	it('canDrag inside keeps the items draggable', () => {
+		render({ canDrag: 'inside' })
+		expect(items()[0]?.getAttribute('aria-disabled')).toBe('false')
+		expect(items()[0]?.getAttribute('tabindex')).toBe('0')
+	})
+
+	it('a canDrag function decides for each item', () => {
+		render({ canDrag: ({ item }: { item: { id: string } }) => item.id !== 'a' })
+		expect(items().map((el) => el.getAttribute('aria-disabled'))).toEqual([
+			'true',
+			'false',
+			'false'
+		])
+	})
+
 	it('disabled and type follow the props after the first render', () => {
 		const { dnd, update } = render()
 		const first = () => domContainer(dnd, 'list').items.get('a')

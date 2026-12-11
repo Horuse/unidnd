@@ -3,13 +3,13 @@
 	import { type Snippet, untrack } from 'svelte'
 	import type { HTMLAttributes } from 'svelte/elements'
 
-	import { getContainer, getContainerDisabled, getDnd } from './context'
+	import { getContainer, getDnd, getDragBlock } from './context'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		/** The unique id of the item. */
 		id: string
-		/** Place of the item in its container list. */
-		index?: number
+		/** Place of the item in its container. Required. */
+		index: number
 		/** The type of the item. Containers use it to accept or reject the item. */
 		type?: string
 		/** The data that the item carries. */
@@ -25,7 +25,7 @@
 
 	let {
 		id,
-		index = 0,
+		index,
 		type,
 		data,
 		disabled = false,
@@ -38,8 +38,8 @@
 
 	const dnd = getDnd()
 	const container = getContainer()
-	const containerDisabled = getContainerDisabled()
-	const off = $derived(disabled || containerDisabled())
+	const blocked = getDragBlock()
+	const off = $derived(disabled || blocked({ id, type, data }))
 	let item: DomItem | null = null
 
 	$effect(() => {

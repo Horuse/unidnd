@@ -25,7 +25,8 @@ export interface DomItemOptions {
 	content?: HTMLElement
 	/** The element that starts a drag. The default is `content`. */
 	handle?: HTMLElement
-	index?: number
+	/** The position of the item in its container. Required. */
+	index: number
 	type?: string
 	data?: Record<string, unknown>
 	disabled?: boolean
@@ -49,13 +50,15 @@ export class DomItem implements Item {
 	#marked: HTMLElement | undefined
 
 	constructor(options: DomItemOptions) {
+		if (!Number.isInteger(options.index))
+			throw new TypeError(`[unidnd] The item "${options.id}" needs an integer "index"`)
 		this.id = options.id
 		this.element = options.element
 		const first = options.element.firstElementChild
 		this.content = options.content ?? (first instanceof HTMLElement ? first : options.element)
 		this.handle = options.handle ?? this.content
 		this.options = {
-			index: options.index ?? 0,
+			index: options.index,
 			type: options.type,
 			data: options.data,
 			disabled: options.disabled ?? false

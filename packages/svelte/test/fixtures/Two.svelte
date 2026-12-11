@@ -2,7 +2,6 @@
 	import type { DomDnd } from '@unidnd/dom'
 
 	import { DndProvider, Draggable, Droppable, list } from '../../src/lib'
-	import type { DropInfo } from '../../src/lib'
 
 	let {
 		dnd,
@@ -10,8 +9,8 @@
 		onright
 	}: {
 		dnd: DomDnd
-		onleft?: (event: DropInfo<{ index: number }>) => void
-		onright?: (event: DropInfo<{ index: number }>) => void
+		onleft?: (event: DropEvent) => void
+		onright?: (event: DropEvent) => void
 	} = $props()
 </script>
 

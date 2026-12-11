@@ -128,14 +128,23 @@ describe('DomContainer items', () => {
 		const slot = el()
 		const child = el('span')
 		slot.append(child)
-		const i = new DomItem({ id: 'a', element: slot })
+		const i = new DomItem({ index: 0, id: 'a', element: slot })
 		expect(i.content).toBe(child)
 		expect(i.handle).toBe(child)
 	})
 
+	it('throws for an item without an integer index', () => {
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		const options = { id: 'a', element: el() } as unknown as ConstructorParameters<
+			typeof DomItem
+		>[0]
+		expect(() => new DomItem(options)).toThrow('index')
+		expect(() => new DomItem({ ...options, index: 1.5 })).toThrow('index')
+	})
+
 	it('without a child the content is the element itself', () => {
 		const slot = el()
-		expect(new DomItem({ id: 'a', element: slot }).content).toBe(slot)
+		expect(new DomItem({ index: 0, id: 'a', element: slot }).content).toBe(slot)
 	})
 
 	it('a given content and handle win over the defaults', () => {
@@ -143,12 +152,12 @@ describe('DomContainer items', () => {
 		const content = el()
 		const handle = el()
 		slot.append(el())
-		const i = new DomItem({ id: 'a', element: slot, content, handle })
+		const i = new DomItem({ index: 0, id: 'a', element: slot, content, handle })
 		expect([i.content, i.handle]).toEqual([content, handle])
 	})
 
 	it('disabled follows the option and can be changed', () => {
-		const i = new DomItem({ id: 'a', element: el(), disabled: true })
+		const i = new DomItem({ index: 0, id: 'a', element: el(), disabled: true })
 		expect(i.disabled()).toBe(true)
 		i.options.disabled = false
 		expect(i.disabled()).toBe(false)

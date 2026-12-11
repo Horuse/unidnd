@@ -58,7 +58,7 @@ function makeItem(options: { disabled?: boolean; withHandle?: boolean } = {}) {
 	}
 	document.body.append(element)
 	return {
-		item: new DomItem({ id: 'a', element, content, disabled: options.disabled }),
+		item: new DomItem({ index: 0, id: 'a', element, content, disabled: options.disabled }),
 		element,
 		content,
 		handle
@@ -286,7 +286,7 @@ describe('pointer sensor, mouse', () => {
 		const inner = document.createElement('div')
 		inner.getBoundingClientRect = () => new DOMRect(100, 200, 120, 40)
 		outer.content.append(inner)
-		const innerItem = new DomItem({ id: 'b', element: inner, content: inner })
+		const innerItem = new DomItem({ index: 0, id: 'b', element: inner, content: inner })
 		const a = fakeControls()
 		const b = fakeControls()
 		pointerSensor().attach(outer.item, a.controls)

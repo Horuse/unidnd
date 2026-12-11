@@ -354,7 +354,7 @@ describe('hideSource and lockPage', () => {
 	it('hideSource makes the source invisible and brings it back', () => {
 		const content = document.createElement('div')
 		content.style.opacity = '0.7'
-		const item = new DomItem({ id: 'a', element: content, content })
+		const item = new DomItem({ index: 0, id: 'a', element: content, content })
 		const stop = hideSource({
 			operation: operation(),
 			dragged: item,
