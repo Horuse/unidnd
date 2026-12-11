@@ -228,14 +228,14 @@ const off = dnd.manager.events.on('dragover', ({ over }) => {
 })
 ```
 
-| Event          | Payload                    | When                                                                    |
-| -------------- | -------------------------- | ----------------------------------------------------------------------- |
-| `dragstart`    | `{ operation }`            | A drag starts.                                                          |
-| `dragover`     | `{ operation, over }`      | The item moves over a target. `over` is `null` with no target under it. |
-| `beforedrop`   | `{ item, source, target }` | The user releases the item over a target. The ghost flies after it.     |
-| `beforecancel` | `{ operation }`            | A drag is cancelled. The ghost flies back after it.                     |
-| `drop`         | `{ item, source, target }` | The ghost lands. Change your data here.                                 |
-| `dragend`      | `{ operation, drop }`      | The drag ends. `drop` is `null` after a cancel.                         |
+| Event          | Payload               | When                                                                    |
+| -------------- | --------------------- | ----------------------------------------------------------------------- |
+| `dragstart`    | `{ operation }`       | A drag starts.                                                          |
+| `dragover`     | `{ operation, over }` | The item moves over a target. `over` is `null` with no target under it. |
+| `beforedrop`   | `{ item, from, to }`  | The user releases the item over a target. The ghost flies after it.     |
+| `beforecancel` | `{ operation }`       | A drag is cancelled. The ghost flies back after it.                     |
+| `drop`         | `{ item, from, to }`  | The ghost lands. Change your data here.                                 |
+| `dragend`      | `{ operation, drop }` | The drag ends. `drop` is `null` after a cancel.                         |
 
 An error in a listener does not stop the drag or the other listeners. The library reports it with `reportError`.
 

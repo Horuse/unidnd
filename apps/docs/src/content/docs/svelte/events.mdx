@@ -13,7 +13,7 @@ order: 8
 <DndProvider
 	ondragstart={({ operation }) => console.log('start', operation.item.id)}
 	ondragover={({ over }) => console.log('over', over?.containerId)}
-	ondrop={({ item, source, target }) => console.log(item.id, source, target)}
+	ondrop={({ item, from, to }) => console.log(item.id, from, to)}
 	ondragend={({ drop }) => console.log(drop ? 'dropped' : 'cancelled')}
 >
 	...
