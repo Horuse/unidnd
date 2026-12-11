@@ -74,3 +74,36 @@ test('the order is free again when the filter is off', async ({ page }) => {
 	await dragAndDrop(page, item(page, '1'), item(page, '3'), { y: 10 })
 	expect((await order(page, 'todo')).indexOf('1')).toBeGreaterThan(0)
 })
+
+async function setRole(page: Page, name: string): Promise<void> {
+	await page
+		.getByRole('radiogroup', { name: 'Role' })
+		.getByRole('radio', { name, exact: true })
+		.click()
+}
+
+test('a member cannot drag the card of another author', async ({ page }) => {
+	await setRole(page, 'member')
+	await dragAndDrop(page, item(page, '2'), item(page, '5'))
+	expect(await order(page, 'todo')).toEqual(['1', '2', '3', '4'])
+})
+
+test('a member can move a card to Done only from Review', async ({ page }) => {
+	await setRole(page, 'member')
+	await dragAndDrop(page, item(page, '3'), item(page, '7'))
+	expect(await order(page, 'done')).toEqual(['7', '8'])
+	await dragAndDrop(page, item(page, '9'), item(page, '7'))
+	expect(await order(page, 'done')).toContain('9')
+})
+
+test('no card goes above the urgent card', async ({ page }) => {
+	await dragAndDrop(page, item(page, '3'), item(page, '1'), { y: -10 })
+	expect((await order(page, 'todo'))[0]).toBe('1')
+})
+
+test('a search locks the order', async ({ page }) => {
+	await page.getByRole('searchbox', { name: 'Search' }).fill('c')
+	await dragAndDrop(page, item(page, '3'), item(page, '4'), { y: 10 })
+	await page.getByRole('searchbox', { name: 'Search' }).fill('')
+	expect(await order(page, 'todo')).toEqual(['1', '2', '3', '4'])
+})
