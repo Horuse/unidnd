@@ -88,7 +88,7 @@ export function mount(root: HTMLElement): () => void {
 		for (const [position, id] of order.entries()) {
 			const entry = items.get(id)
 			if (!entry) continue
-			entry.index = position
+			entry.options.index = position
 			host.append(entry.element)
 		}
 	})

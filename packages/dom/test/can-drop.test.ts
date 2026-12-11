@@ -56,7 +56,7 @@ describe('canDrop with the keyboard', () => {
 		addList(dnd, 'c', 400, 2, list())
 		const b = dnd.manager.getContainer('b')
 		if (!b) throw new Error('no container')
-		asDomContainer(b).dropRule = () => false
+		asDomContainer(b).options.canDrop = () => false
 		const operation = startDrag(dnd, first)
 		dnd.navigate('right')
 		expect(operation.over.peek()?.containerId).toBe('c')

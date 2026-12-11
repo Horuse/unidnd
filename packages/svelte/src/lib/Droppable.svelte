@@ -39,14 +39,16 @@
 	setContainerDisabled(() => disabled)
 
 	$effect(() => {
-		container.currentStrategy = strategy as Strategy
-		container.acceptRule = accepts
-		container.dragRule = canDrag
-		container.dropRule = canDrop as DomContainerOptions['canDrop']
-		container.placeRule = placeAt as DomContainerOptions['placeAt']
-		container.isDisabled = disabled
-		container.data = data
-		container.collisionAlgorithm = collision
+		container.options = {
+			strategy: strategy as Strategy,
+			accepts,
+			canDrag,
+			canDrop: canDrop as DomContainerOptions['canDrop'],
+			placeAt: placeAt as DomContainerOptions['placeAt'],
+			disabled,
+			data,
+			collision
+		}
 	})
 
 	$effect(() =>

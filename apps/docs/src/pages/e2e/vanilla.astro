@@ -40,7 +40,7 @@ import '../../styles/global.css'
 				root.replaceChildren(...slots)
 				for (const [position, slot] of slots.entries()) {
 					const entry = items.get((slot as HTMLElement).dataset.id ?? '')
-					if (entry) entry.index = position
+					if (entry) entry.options.index = position
 				}
 			})
 		</script>

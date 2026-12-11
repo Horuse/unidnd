@@ -140,7 +140,7 @@ export function mount(root: HTMLElement): () => void {
 					removers.get(task.id)?.()
 					removers.set(task.id, dnd.addItem(container, entry))
 				}
-				entry.index = position
+				entry.options.index = position
 				hosts.get(columnId)?.append(entry.element)
 			}
 		}

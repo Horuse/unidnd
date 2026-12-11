@@ -54,7 +54,7 @@ const append = ({ origin }: PlaceCheck) => origin ?? { index: Number.POSITIVE_IN
 function place(dnd: DomDnd, id: string) {
 	const container = dnd.manager.getContainer(id)
 	if (!container) throw new Error('no container')
-	asDomContainer(container).placeRule = append
+	asDomContainer(container).options.placeAt = append
 }
 
 for (const [name, strategy] of [
@@ -130,12 +130,12 @@ describe('an item of a container that does not let it drag', () => {
 		const container = first?.container
 		if (!first || !container) throw new Error('no item')
 		expect(first.disabled()).toBe(false)
-		container.isDisabled = true
+		container.options.disabled = true
 		expect(first.disabled()).toBe(true)
-		container.isDisabled = false
-		container.dragRule = false
+		container.options.disabled = false
+		container.options.canDrag = false
 		expect(first.disabled()).toBe(true)
-		container.dragRule = 'inside'
+		container.options.canDrag = 'inside'
 		expect(first.disabled()).toBe(false)
 	})
 })

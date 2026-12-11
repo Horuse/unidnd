@@ -78,7 +78,7 @@ export function mount(root: HTMLElement): () => void {
 			for (const [position, card] of cards.entries()) {
 				const moved = items.get(card.id)
 				if (!moved) continue
-				moved.index = position
+				moved.options.index = position
 				hosts.get(columnId)?.append(moved.element)
 			}
 		}

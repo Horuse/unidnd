@@ -44,10 +44,7 @@
 
 	$effect(() => {
 		if (!item) return
-		item.index = index
-		item.type = type
-		item.data = data
-		item.isDisabled = disabled
+		item.options = { index, type, data, disabled }
 	})
 
 	const attach = (content: HTMLDivElement) =>

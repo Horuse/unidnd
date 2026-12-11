@@ -90,7 +90,7 @@ function createBoard(
 					removers.get(card.id)?.()
 					removers.set(card.id, dnd.addItem(container, item))
 				}
-				item.index = position
+				item.options.index = position
 				hosts.get(columnId)?.append(item.element)
 			}
 		}

@@ -77,7 +77,7 @@ dnd.manager.events.on('drop', ({ item, target }) => {
 	order = moveItem(order, item.id, index)
 	for (const [position, id] of order.entries()) {
 		const entry = items.get(id)!
-		entry.index = position
+		entry.options.index = position
 		root.append(entry.element)
 	}
 })`

@@ -172,9 +172,9 @@ describe('Draggable', () => {
 	it('disabled and type follow the props after the first render', () => {
 		const { dnd, update } = render()
 		const first = () => domContainer(dnd, 'list').items.get('a')
-		expect(first()?.isDisabled).toBe(false)
+		expect(first()?.options.disabled).toBe(false)
 		update({ disabled: true, type: 'card' })
-		expect(first()?.isDisabled).toBe(true)
+		expect(first()?.options.disabled).toBe(true)
 		expect(first()?.type).toBe('card')
 		expect(items()[0]?.getAttribute('aria-disabled')).toBe('true')
 	})

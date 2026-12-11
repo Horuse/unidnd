@@ -81,7 +81,7 @@ dnd.manager.events.on('drop', ({ item, to }) => {
 	root.replaceChildren(...slots)
 	for (const [position, slot] of slots.entries()) {
 		const entry = items.get((slot as HTMLElement).dataset.id ?? '')
-		if (entry) entry.index = position
+		if (entry) entry.options.index = position
 	}
 })
 ```

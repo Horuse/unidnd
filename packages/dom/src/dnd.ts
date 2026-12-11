@@ -384,8 +384,8 @@ export class DomDnd implements SensorControls {
 			.filter((c) => {
 				return (
 					c.ready() &&
-					!c.isDisabled &&
-					c.currentStrategy.keyboardAcross !== false &&
+					c.options.disabled !== true &&
+					c.options.strategy.keyboardAcross !== false &&
 					operation.sessions.has(c.id)
 				)
 			})
@@ -447,7 +447,7 @@ export class DomDnd implements SensorControls {
 		this.#savedScroll = []
 		for (const id of new Set(ids)) {
 			const container = this.#containers.get(id)
-			if (!container?.ready() || container.currentStrategy.virtualized === true) continue
+			if (!container?.ready() || container.options.strategy.virtualized === true) continue
 			const { element } = container
 			this.#savedScroll.push({ element, top: element.scrollTop, left: element.scrollLeft })
 		}

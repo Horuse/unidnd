@@ -5,6 +5,7 @@ import type { AcceptCheck } from '@unidnd/core'
 import { DragOperation } from '@unidnd/core'
 
 import { asDomContainer, DomContainer, DomItem } from '../src/entities'
+import type { DomContainerOptions } from '../src/entities'
 import { cloneGhost } from '../src/ghost'
 import { list } from '../src/strategies/list'
 import { target } from '../src/strategies/target'
@@ -34,7 +35,7 @@ describe('DomContainer.accepts', () => {
 		from: { kind: 'list', containerId: 'o', place: null, data: undefined },
 		to: { containerId: 'c', data: undefined }
 	})
-	const container = (accepts?: DomContainer['acceptRule']) =>
+	const container = (accepts?: DomContainerOptions['accepts']) =>
 		new DomContainer({ id: 'c', element: el(), strategy: list(), accepts })
 
 	it('accepts everything without a rule', () => {
@@ -149,7 +150,7 @@ describe('DomContainer items', () => {
 	it('disabled follows the option and can be changed', () => {
 		const i = new DomItem({ id: 'a', element: el(), disabled: true })
 		expect(i.disabled()).toBe(true)
-		i.isDisabled = false
+		i.options.disabled = false
 		expect(i.disabled()).toBe(false)
 	})
 
