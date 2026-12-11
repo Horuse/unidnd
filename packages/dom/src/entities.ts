@@ -72,8 +72,12 @@ export class DomItem implements Item {
 		return this.container?.id ?? ''
 	}
 
+	/** `true` when the item or its container does not let a user drag it. */
 	disabled(): boolean {
-		return this.isDisabled
+		const container = this.container
+		if (this.isDisabled || !container) return this.isDisabled
+		const info = { id: this.id, type: this.type, data: this.data }
+		return container.isDisabled || container.canDrag(info) === false
 	}
 }
 

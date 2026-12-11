@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Drop events give the `kind` of the strategy, and `result` narrows by it. A custom strategy adds its types with `StrategyTypes`.
 - `canDrop` limits the places of a container where an item can drop, for the pointer and the keyboard.
 - `canDrag` stops the drag of items, or keeps them inside their container. `accepts` also takes a boolean.
+- `canMoveTo` on the manager tells if `moveTo` accepts a target.
 - `placeAt` lets the application choose where an item goes in a container.
 
 ### Fixes

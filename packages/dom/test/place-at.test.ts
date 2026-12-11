@@ -109,3 +109,34 @@ describe('placeAt on a list with a virtualizer', () => {
 		expect(operation.over.peek()?.target).toEqual({ index: 40 })
 	})
 })
+
+describe('the keyboard and an empty container', () => {
+	for (const fixed of [true, false]) {
+		it(`enters it ${fixed ? 'with' : 'without'} placeAt`, () => {
+			const dnd = new DomDnd({ plugins: [] })
+			const [first] = addList(dnd, 'a', 0, 2, list())
+			addList(dnd, 'b', 200, 0, list())
+			if (fixed) place(dnd, 'b')
+			const operation = startDrag(dnd, first)
+			dnd.navigate('right')
+			expect(operation.over.peek()?.containerId).toBe('b')
+		})
+	}
+})
+
+describe('an item of a container that does not let it drag', () => {
+	it('is disabled, so the sensors ignore it', () => {
+		const dnd = new DomDnd({ plugins: [] })
+		const [first] = addList(dnd, 'a', 0, 2, list())
+		const container = first?.container
+		if (!first || !container) throw new Error('no item')
+		expect(first.disabled()).toBe(false)
+		container.isDisabled = true
+		expect(first.disabled()).toBe(true)
+		container.isDisabled = false
+		container.dragRule = false
+		expect(first.disabled()).toBe(true)
+		container.dragRule = 'inside'
+		expect(first.disabled()).toBe(false)
+	})
+})
