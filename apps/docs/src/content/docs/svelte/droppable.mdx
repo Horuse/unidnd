@@ -58,9 +58,24 @@ By default, a container accepts every item. Use `accepts` to limit it. Give an i
 
 Set the `type` prop on a `Draggable` to match it with `accepts`.
 
-## Turn a container off
+## Control what moves
 
-Set `disabled` to stop items from other containers from dropping into this container. An item that starts in a disabled container can still move inside it.
+| Prop       | Question                             | Values                                     |
+| ---------- | ------------------------------------ | ------------------------------------------ |
+| `accepts`  | What can come from other containers? | `boolean`, a type, a list, or a function.  |
+| `canDrag`  | Can a user drag an item from here?   | `true`, `false`, `'inside'` or a function. |
+| `canDrop`  | At which place can the item drop?    | A function. See below.                     |
+| `disabled` | Is the whole container off?          | `boolean`.                                 |
+
+`accepts={false}` lets items leave and takes none. `canDrag="inside"` keeps the items in this container. A function decides for each item:
+
+```svelte
+<Droppable id="team" strategy={list()} canDrag={(item) => (item.data?.pinned ? 'inside' : true)}>
+	...
+</Droppable>
+```
+
+With `disabled`, nothing drops into the container and its items do not drag. The items get `aria-disabled`. `canDrag={false}` stops the drag but does not mark the items, so on a touch screen they still block the scroll.
 
 ## Limit the places
 

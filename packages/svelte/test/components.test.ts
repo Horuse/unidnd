@@ -220,6 +220,14 @@ describe('a keyboard drag through the components', () => {
 		expect(live()).toBe('Item a is over list at position 2.')
 	})
 
+	it('does not drag the items of a disabled container, and marks them', () => {
+		const { first } = drag({ off: true })
+		expect(first.getAttribute('aria-disabled')).toBe('true')
+		expect(first.getAttribute('tabindex')).toBe('-1')
+		key(first, ' ')
+		expect(live()).not.toBe('Started dragging item a.')
+	})
+
 	it('skips a place that canDrop rejects', () => {
 		const { first } = drag({
 			canDrop: ({ target }: { target: { target: unknown } }) =>

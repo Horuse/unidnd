@@ -2,6 +2,7 @@ import type {
 	CollisionAlgorithm,
 	Container,
 	ContainerId,
+	DragPermission,
 	DropCheck,
 	Item,
 	ItemId,
@@ -86,8 +87,10 @@ export interface DomContainerOptions {
 	strategy: Strategy
 	data?: Record<string, unknown>
 	disabled?: boolean
-	/** Item types that the container accepts. Omit it to accept all items. */
-	accepts?: string | readonly string[] | ((item: ItemInfo) => boolean)
+	/** What the container accepts. Omit it to accept all items. */
+	accepts?: boolean | string | readonly string[] | ((item: ItemInfo) => boolean)
+	/** Tells if a user can drag an item of this container. The default is `true`. */
+	canDrag?: DragPermission | ((item: ItemInfo) => DragPermission)
 	/** Tells if the item can drop at a place. The start place of the item always passes. */
 	canDrop?: (check: DropCheck) => boolean
 	/** Gives the target where the item goes. `null` lets the pointer and the keyboard decide. */
@@ -112,6 +115,7 @@ export class DomContainer implements Container {
 	isDisabled: boolean
 	acceptRule: DomContainerOptions['accepts']
 	dropRule: DomContainerOptions['canDrop']
+	dragRule: DomContainerOptions['canDrag']
 	placeRule: DomContainerOptions['placeAt']
 	collisionAlgorithm: CollisionAlgorithm | undefined
 	readonly items = new Map<ItemId, DomItem>()
@@ -126,6 +130,7 @@ export class DomContainer implements Container {
 		this.isDisabled = options.disabled ?? false
 		this.acceptRule = options.accepts
 		this.dropRule = options.canDrop
+		this.dragRule = options.canDrag
 		this.placeRule = options.placeAt
 		this.collisionAlgorithm = options.collision
 	}
@@ -166,9 +171,15 @@ export class DomContainer implements Container {
 	accepts(item: ItemInfo): boolean {
 		const rule = this.acceptRule
 		if (rule === undefined) return true
+		if (typeof rule === 'boolean') return rule
 		if (typeof rule === 'function') return rule(item)
 		if (item.type === undefined) return false
 		return typeof rule === 'string' ? rule === item.type : rule.includes(item.type)
+	}
+
+	canDrag(item: ItemInfo): DragPermission {
+		const rule = this.dragRule
+		return (typeof rule === 'function' ? rule(item) : rule) ?? true
 	}
 
 	canDrop(check: DropCheck): boolean {

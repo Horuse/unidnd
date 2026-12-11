@@ -3,7 +3,7 @@
 	import { type Snippet, untrack } from 'svelte'
 	import type { HTMLAttributes } from 'svelte/elements'
 
-	import { getContainer, getDnd } from './context'
+	import { getContainer, getContainerDisabled, getDnd } from './context'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		/** The unique id of the item. */
@@ -38,6 +38,8 @@
 
 	const dnd = getDnd()
 	const container = getContainer()
+	const containerDisabled = getContainerDisabled()
+	const off = $derived(disabled || containerDisabled())
 	let item: DomItem | null = null
 
 	$effect(() => {
@@ -65,9 +67,9 @@
 <div class="unidnd-slot {slotClass}" style={slotStyle} data-unidnd-slot>
 	<div
 		role="button"
-		tabindex={disabled ? -1 : 0}
+		tabindex={off ? -1 : 0}
 		aria-roledescription="draggable"
-		aria-disabled={disabled}
+		aria-disabled={off}
 		{...rest}
 		class={className}
 		data-unidnd-item={id}

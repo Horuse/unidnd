@@ -23,12 +23,18 @@ export interface Item extends ItemInfo {
 	disabled(): boolean
 }
 
+/** `true`: drag anywhere. `false`: do not drag. `'inside'`: drag only in the origin container. */
+export type DragPermission = boolean | 'inside'
+
 /** A drop container that an adapter registers with the manager. */
 export interface Container {
 	readonly id: ContainerId
 	readonly data: Readonly<Record<string, unknown>> | undefined
 	strategy(): Strategy
+	/** `true` turns the container off. Nothing drops into it, and its items do not drag. */
 	disabled(): boolean
+	/** Tells if a user can drag an item of this container. Without it, the answer is `true`. */
+	canDrag?(item: ItemInfo): DragPermission
 	accepts(item: ItemInfo): boolean
 	/**
 	 * Tells if the item can drop at a place of this container. The start place of the item always

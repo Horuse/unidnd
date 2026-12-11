@@ -72,20 +72,38 @@ describe('start', () => {
 		expect(starts).toBe(1)
 	})
 
-	it('keeps a disabled origin container, and skips a disabled other container', () => {
-		const log: string[] = []
+	it('does not start a drag from a disabled container', () => {
 		const manager = new DragManager()
-		const strategy = fakeStrategy(log)
-		manager.registerContainer({
-			...container('a', strategy),
-			disabled: () => true
-		})
-		manager.registerContainer({
-			...container('b', strategy),
-			disabled: () => true
-		})
+		manager.registerContainer({ ...container('a', fakeStrategy([])), disabled: () => true })
+		manager.registerItem(item('dragged', 'a'))
+		expect(manager.start(start)).toBeNull()
+	})
+
+	it('skips a disabled other container', () => {
+		const manager = new DragManager()
+		const strategy = fakeStrategy([])
+		manager.registerContainer(container('a', strategy))
+		manager.registerContainer({ ...container('b', strategy), disabled: () => true })
 		manager.registerItem(item('dragged', 'a'))
 		const operation = manager.start(start)
+		expect([...(operation?.sessions.keys() ?? [])]).toEqual(['a'])
+	})
+
+	it('does not start a drag that canDrag rejects', () => {
+		const manager = new DragManager()
+		manager.registerContainer({ ...container('a', fakeStrategy([])), canDrag: () => false })
+		manager.registerItem(item('dragged', 'a'))
+		expect(manager.start(start)).toBeNull()
+	})
+
+	it('keeps the item in its container when canDrag gives inside', () => {
+		const manager = new DragManager()
+		const strategy = fakeStrategy([])
+		manager.registerContainer({ ...container('a', strategy), canDrag: () => 'inside' })
+		manager.registerContainer(container('b', strategy))
+		manager.registerItem(item('dragged', 'a'))
+		const operation = manager.start(start)
+		manager.registerContainer(container('c', strategy))
 		expect([...(operation?.sessions.keys() ?? [])]).toEqual(['a'])
 	})
 

@@ -1,4 +1,11 @@
-import type { CollisionAlgorithm, DropCheck, ItemInfo, PlaceCheck, Strategy } from '@unidnd/core'
+import type {
+	CollisionAlgorithm,
+	DragPermission,
+	DropCheck,
+	ItemInfo,
+	PlaceCheck,
+	Strategy
+} from '@unidnd/core'
 import type { Snippet } from 'svelte'
 import type { HTMLAttributes } from 'svelte/elements'
 
@@ -21,7 +28,12 @@ export interface DroppableProps<TTarget, TResult> extends Omit<
 	/** The strategy that decides what a drop target is, for example `list()` or `grid()`. */
 	strategy: Strategy<TTarget, TResult>
 	/** The item types, or a check, that this container accepts. It accepts every item by default. */
-	accepts?: string | readonly string[] | ((item: ItemInfo) => boolean)
+	accepts?: boolean | string | readonly string[] | ((item: ItemInfo) => boolean)
+	/**
+	 * Tells if a user can drag an item of this container. `'inside'` keeps the item in this
+	 * container. The default is `true`.
+	 */
+	canDrag?: DragPermission | ((item: ItemInfo) => DragPermission)
 	/**
 	 * Tells if the item can drop at a place of this container. The start place of the item always
 	 * passes.
@@ -32,7 +44,7 @@ export interface DroppableProps<TTarget, TResult> extends Omit<
 	 * pointer and the keyboard decide.
 	 */
 	placeAt?: (check: PlaceCheck) => TTarget | null
-	/** Turns the container off. An item cannot drop into it. */
+	/** Turns the container off. Nothing drops into it, and its items do not drag. */
 	disabled?: boolean
 	/** The data that the container carries. */
 	data?: Record<string, unknown>

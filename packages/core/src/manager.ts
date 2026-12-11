@@ -132,6 +132,8 @@ export class DragManager {
 
 		const originContainerId = item.containerId()
 		const info: ItemInfo = { id: item.id, type: item.type, data: item.data }
+		const origins = this.#containers.get(originContainerId)
+		if (origins?.disabled() || origins?.canDrag?.(info) === false) return null
 		const sessions = new Map<ContainerId, StrategySession>()
 		for (const container of this.#containers.values()) {
 			const session = this.#sessionFor(container, info, input.rect, originContainerId)
@@ -324,7 +326,10 @@ export class DragManager {
 	): StrategySession | null {
 		if (container.ready && !container.ready()) return null
 		const isOrigin = container.id === originContainerId
-		if (!isOrigin && (container.disabled() || !container.accepts(item))) return null
+		if (!isOrigin) {
+			if (container.disabled() || !container.accepts(item)) return null
+			if (this.#containers.get(originContainerId)?.canDrag?.(item) === 'inside') return null
+		}
 		return container.strategy().createSession({
 			container,
 			item,

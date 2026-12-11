@@ -3,13 +3,14 @@
 	import type { DomContainerOptions } from '@unidnd/dom'
 	import { onDestroy, untrack } from 'svelte'
 
-	import { getDnd, setContainer } from './context'
+	import { getDnd, setContainer, setContainerDisabled } from './context'
 	import type { DroppableProps } from './types'
 
 	let {
 		id,
 		strategy,
 		accepts,
+		canDrag,
 		canDrop,
 		placeAt,
 		disabled = false,
@@ -26,6 +27,7 @@
 			id,
 			strategy: strategy as Strategy,
 			accepts,
+			canDrag,
 			canDrop: canDrop as DomContainerOptions['canDrop'],
 			placeAt,
 			disabled,
@@ -34,10 +36,12 @@
 		})
 	)
 	setContainer(container)
+	setContainerDisabled(() => disabled)
 
 	$effect(() => {
 		container.currentStrategy = strategy as Strategy
 		container.acceptRule = accepts
+		container.dragRule = canDrag
 		container.dropRule = canDrop as DomContainerOptions['canDrop']
 		container.placeRule = placeAt
 		container.isDisabled = disabled

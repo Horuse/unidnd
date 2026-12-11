@@ -12,6 +12,7 @@
 		type,
 		accepts,
 		canDrop,
+		off = false,
 		announcements,
 		ondrop,
 		onprovider,
@@ -23,6 +24,7 @@
 		type?: string
 		accepts?: string
 		canDrop?: (check: DropCheck) => boolean
+		off?: boolean
 		announcements?: Announcements
 		ondrop?: (event: DropInfo<{ index: number }>) => void
 		onprovider?: (event: DropEvent) => void
@@ -42,6 +44,7 @@
 		{ondrop}
 		{accepts}
 		{canDrop}
+		disabled={off}
 		data-testid="list"
 	>
 		{#each items as id, index (id)}
