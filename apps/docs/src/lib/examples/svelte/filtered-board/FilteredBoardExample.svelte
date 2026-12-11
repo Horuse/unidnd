@@ -207,8 +207,13 @@
 		border-radius: 0.5rem;
 	}
 
+	:global(.filtered-card) {
+		flex-direction: column;
+		gap: 0.25rem;
+		text-align: center;
+	}
+
 	:global(.filtered-card small) {
-		display: block;
 		opacity: 0.6;
 	}
 
