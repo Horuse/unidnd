@@ -391,20 +391,27 @@ export class DomDnd implements SensorControls {
 			.toSorted((a, b) => (horizontal ? a.rect.left - b.rect.left : a.rect.top - b.rect.top))
 		const index = candidates.findIndex((c) => c.container.id === currentId)
 		if (index === -1) return
-		const next = candidates[forward ? index + 1 : index - 1]
-		const session = next ? operation.sessions.get(next.container.id) : undefined
-		if (!next || !session) return
-
 		const place = operation.placement.peek()?.rect ?? operation.initialRect
 		const reference = horizontal ? place.y + place.height / 2 : place.x + place.width / 2
-		let best: { target: unknown; distance: number } | null = null
-		for (const zone of session.zones()) {
-			const rect = session.placement(zone.target)?.rect ?? zone.rect
-			const center = horizontal ? rect.y + rect.height / 2 : rect.x + rect.width / 2
-			const distance = Math.abs(center - reference)
-			if (best === null || distance < best.distance) best = { target: zone.target, distance }
+		const step = forward ? 1 : -1
+		for (let i = index + step; i >= 0 && i < candidates.length; i += step) {
+			const id = candidates[i]?.container.id
+			const session = id === undefined ? undefined : operation.sessions.get(id)
+			if (id === undefined || !session) continue
+			let best: { target: unknown; distance: number } | null = null
+			for (const zone of session.zones()) {
+				if (!this.manager.canMoveTo(id, zone.target)) continue
+				const rect = session.placement(zone.target)?.rect ?? zone.rect
+				const center = horizontal ? rect.y + rect.height / 2 : rect.x + rect.width / 2
+				const distance = Math.abs(center - reference)
+				if (best === null || distance < best.distance)
+					best = { target: zone.target, distance }
+			}
+			if (best) {
+				this.manager.moveTo(id, best.target)
+				return
+			}
 		}
-		if (best) this.manager.moveTo(next.container.id, best.target)
 	}
 
 	/**

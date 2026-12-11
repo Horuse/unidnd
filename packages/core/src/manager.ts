@@ -208,6 +208,14 @@ export class DragManager {
 		this.#setOver(operation, { containerId, target }, silent)
 	}
 
+	/** Tells if `moveTo` accepts the target. The `canDrop` rule of the container decides. */
+	canMoveTo(containerId: ContainerId, target: unknown): boolean {
+		const operation = this.#active()
+		return (
+			!!operation?.sessions.has(containerId) && this.#allows(operation, containerId, target)
+		)
+	}
+
 	/** Ends the drag at once, without animation or events. */
 	discard(): void {
 		const operation = this.operation.peek()
