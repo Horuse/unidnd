@@ -12,6 +12,12 @@ import {
 	type Strategy
 } from '@unidnd/dom'
 
+declare module '@unidnd/core' {
+	interface StrategyTypes {
+		'sorted-list': { target: ListTarget; result: ListTarget }
+	}
+}
+
 /**
  * A list that sorts itself. An item goes to the place that its rank gives, wherever the pointer is.
  * Every zone of the list has the same target, so the placeholder shows the real place.
@@ -123,7 +129,7 @@ export function mount(root: HTMLElement): () => void {
 	}
 
 	dnd.manager.events.on('drop', ({ item, target }) => {
-		if (target.kind !== 'list') return
+		if (target.kind !== 'list' && target.kind !== 'sorted-list') return
 		const { result } = target
 		columns = moveBetween(columns, item.id, target.containerId, result.index)
 		for (const [columnId, tasks] of Object.entries(columns)) {
