@@ -103,7 +103,12 @@ describe('scroll during a drag', () => {
 		const { root, items } = build(dnd, 10)
 		const first = items[1]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 175 }, { x: 0, y: 160, width: 100, height: HEIGHT }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 175 },
+			rect: { x: 0, y: 160, width: 100, height: HEIGHT },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 200 }, { x: 0, y: 185 })
 
 		for (const top of [20, 60, 100, 140, 180]) {
@@ -117,7 +122,12 @@ describe('scroll during a drag', () => {
 		const { root, items } = build(dnd, 10, listHalves)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 125 }, { x: 0, y: 100, width: 100, height: HEIGHT }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 125 },
+			rect: { x: 0, y: 100, width: 100, height: HEIGHT },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 230 }, { x: 0, y: 205 })
 		const firstBox = boxes().at(-1)
 		const startY = offsetOf(firstBox ?? document.body).y
@@ -134,7 +144,12 @@ describe('scroll during a drag', () => {
 		const { root, items } = build(dnd, 10)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 125 }, { x: 0, y: 100, width: 100, height: HEIGHT }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 125 },
+			rect: { x: 0, y: 100, width: 100, height: HEIGHT },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 230 }, { x: 0, y: 205 })
 
 		for (const top of [0, 30, 90, 150, 210, 300]) {
@@ -156,7 +171,12 @@ describe('scroll during a drag', () => {
 		const { items } = build(dnd, 10)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 125 }, { x: 0, y: 100, width: 100, height: HEIGHT }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 125 },
+			rect: { x: 0, y: 100, width: 100, height: HEIGHT },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 230 }, { x: 0, y: 205 })
 		const before = boxes().map((b) => `${offsetOf(b).y}:${b.style.opacity}`)
 
@@ -213,12 +233,12 @@ describe('horizontal list with different widths', () => {
 		scrollTo(root, 900)
 		const rect = grabbed.content.getBoundingClientRect()
 		const press = { x: rect.left + 10, y: rect.top + 10 }
-		dnd.start(
-			grabbed,
-			press,
-			{ x: rect.left, y: rect.top, width: rect.width, height: rect.height },
-			'pointer'
-		)
+		dnd.start({
+			item: grabbed,
+			pointer: press,
+			rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+			mode: 'pointer'
+		})
 
 		for (let step = 0; step < 40; step++) {
 			const pointer = { x: 380 - step * 9, y: 130 }
@@ -235,7 +255,12 @@ describe('position and scale', () => {
 		const { items } = build(dnd, 5)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 125 }, { x: 0, y: 100, width: 100, height: HEIGHT }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 125 },
+			rect: { x: 0, y: 100, width: 100, height: HEIGHT },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 230 }, { x: 0, y: 205 })
 
 		const ghost = document.querySelector<HTMLElement>('.unidnd-ghost')
@@ -256,7 +281,12 @@ describe('displacement while the item flies', () => {
 		const first = items[0]
 		const neighbour = items[2]
 		if (!first || !neighbour) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 125 }, { x: 0, y: 100, width: 100, height: HEIGHT }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 125 },
+			rect: { x: 0, y: 100, width: 100, height: HEIGHT },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 300 }, { x: 0, y: 280 })
 		expect(neighbour.content.style.transition).toContain('transform')
 
@@ -278,7 +308,12 @@ describe('sliding preview during a scroll', () => {
 		const { root, items } = build(dnd, 10)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 125 }, { x: 0, y: 100, width: 100, height: HEIGHT }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 125 },
+			rect: { x: 0, y: 100, width: 100, height: HEIGHT },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 230 }, { x: 0, y: 205 })
 		const [box] = boxes()
 		expect(box?.style.transition).not.toBe('none')
@@ -307,12 +342,12 @@ describe('plugins', () => {
 		const first = items[0]
 		if (!first) throw new Error('no item')
 		const drag = async () => {
-			dnd.start(
-				first,
-				{ x: 50, y: 125 },
-				{ x: 0, y: 100, width: 100, height: HEIGHT },
-				'pointer'
-			)
+			dnd.start({
+				item: first,
+				pointer: { x: 50, y: 125 },
+				rect: { x: 0, y: 100, width: 100, height: HEIGHT },
+				mode: 'pointer'
+			})
 			dnd.move({ x: 50, y: 180 }, { x: 0, y: 155 })
 			await dnd.manager.drop()
 		}

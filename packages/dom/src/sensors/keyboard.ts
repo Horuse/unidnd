@@ -25,12 +25,12 @@ export function keyboardSensor(): Sensor {
 					e.preventDefault()
 					const r = item.content.getBoundingClientRect()
 					const rect = { x: r.left, y: r.top, width: r.width, height: r.height }
-					active = controls.start(
+					active = controls.start({
 						item,
-						{ x: r.left + r.width / 2, y: r.top + r.height / 2 },
+						pointer: { x: r.left + r.width / 2, y: r.top + r.height / 2 },
 						rect,
-						'keyboard'
-					)
+						mode: 'keyboard'
+					})
 					return
 				}
 				const direction = DIRECTIONS[e.key]

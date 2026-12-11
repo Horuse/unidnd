@@ -20,7 +20,7 @@
 		id="virtual-list"
 		strategy={list({ count: () => items.length })}
 		class="virtual-list"
-		ondrop={({ item, to }) => (items = moveItem(items, item.id, to.place.index))}
+		ondrop={({ item, to }) => (items = moveItem(items, { id: item.id, index: to.place.index }))}
 	>
 		<VList
 			data={items}

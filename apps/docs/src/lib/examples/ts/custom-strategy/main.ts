@@ -130,7 +130,7 @@ export function mount(root: HTMLElement): () => void {
 	dnd.manager.events.on('drop', ({ item, to }) => {
 		if (to.kind !== 'list' && to.kind !== 'sorted-list') return
 		const { place } = to
-		columns = moveBetween(columns, item.id, to.containerId, place.index)
+		columns = moveBetween(columns, { id: item.id, to: to.containerId, index: place.index })
 		for (const [columnId, tasks] of Object.entries(columns)) {
 			const container = containers.get(columnId)
 			for (const [position, task] of tasks.entries()) {

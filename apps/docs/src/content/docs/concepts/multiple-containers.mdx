@@ -27,7 +27,11 @@ Keep the items of all containers in one object. Use `moveBetween` in each `ondro
 			id={columnId}
 			strategy={list()}
 			ondrop={({ item, to }) =>
-				(columns = moveBetween(columns, item.id, columnId, to.place.index))}
+				(columns = moveBetween(columns, {
+					id: item.id,
+					to: columnId,
+					index: to.place.index
+				}))}
 		>
 			{#each cards as card, index (card.id)}
 				<Draggable id={card.id} {index}>{card.id}</Draggable>

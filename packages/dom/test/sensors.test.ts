@@ -25,9 +25,9 @@ function fakeControls(options: { canStart?: boolean; dragging?: () => boolean } 
 	return {
 		log,
 		controls: {
-			start: (_item, at, rect, mode) => {
+			start: (input) => {
 				log.calls.push('start')
-				log.starts.push({ pointer: at, rect, mode })
+				log.starts.push({ pointer: input.pointer, rect: input.rect, mode: input.mode })
 				return options.canStart ?? true
 			},
 			move: (at, position) => {

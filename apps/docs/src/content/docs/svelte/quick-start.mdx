@@ -18,7 +18,7 @@ A sortable list has three parts: `DndProvider`, `Droppable` and `Draggable`.
 	<Droppable
 		id="list"
 		strategy={list()}
-		ondrop={({ item, to }) => (items = moveItem(items, item.id, to.place.index))}
+		ondrop={({ item, to }) => (items = moveItem(items, { id: item.id, index: to.place.index }))}
 	>
 		{#each items as id, index (id)}
 			<Draggable {id} {index}>

@@ -50,7 +50,7 @@ bun add @unidnd/svelte
 	<Droppable
 		id="list"
 		strategy={list()}
-		ondrop={({ item, to }) => (items = moveItem(items, item.id, to.place.index))}
+		ondrop={({ item, to }) => (items = moveItem(items, { id: item.id, index: to.place.index }))}
 	>
 		{#each items as item, index (item.id)}
 			<Draggable id={item.id} {index} class="unidnd-item">{item.id}</Draggable>

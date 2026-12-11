@@ -54,7 +54,7 @@
 			ring = ring.toSpliced(index, 0, tile)
 			return
 		}
-		ring = moveItem(ring, id, index)
+		ring = moveItem(ring, { id, index })
 	}
 </script>
 

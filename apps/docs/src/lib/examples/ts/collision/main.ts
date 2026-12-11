@@ -106,7 +106,7 @@ function createBoard(
 		},
 		place,
 		move(id, to, index) {
-			board.columns = moveBetween(board.columns, id, to, index)
+			board.columns = moveBetween(board.columns, { id, to, index })
 			place()
 		},
 		element: (id) => items.get(id)?.content

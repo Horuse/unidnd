@@ -44,7 +44,7 @@
 			library = library.toSpliced(index, 0, fromGrid)
 			return
 		}
-		library = moveItem(library, id, index)
+		library = moveItem(library, { id, index })
 	}
 
 	function removeWidget(id: string) {

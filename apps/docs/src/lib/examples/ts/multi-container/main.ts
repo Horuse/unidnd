@@ -73,7 +73,7 @@ export function mount(root: HTMLElement): () => void {
 			removers.get(item.id)?.()
 			removers.set(item.id, dnd.addItem(destination, entry))
 		}
-		columns = moveBetween(columns, item.id, to.containerId, index)
+		columns = moveBetween(columns, { id: item.id, to: to.containerId, index })
 		for (const [columnId, cards] of Object.entries(columns)) {
 			for (const [position, card] of cards.entries()) {
 				const moved = items.get(card.id)

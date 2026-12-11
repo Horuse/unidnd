@@ -85,7 +85,7 @@ export function mount(root: HTMLElement): () => void {
 	dnd.manager.events.on('drop', ({ item, to }) => {
 		if (to.kind !== 'list') return
 		const { place } = to
-		order = moveItem(order, item.id, place.index)
+		order = moveItem(order, { id: item.id, index: place.index })
 		for (const [position, id] of order.entries()) {
 			const entry = items.get(id)
 			if (!entry) continue

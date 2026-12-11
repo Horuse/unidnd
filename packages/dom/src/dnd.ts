@@ -1,11 +1,4 @@
-import type {
-	CollisionAlgorithm,
-	Direction,
-	DragOperation,
-	Modifier,
-	Point,
-	Rect
-} from '@unidnd/core'
+import type { CollisionAlgorithm, Direction, DragOperation, Modifier, Point } from '@unidnd/core'
 import { DragManager } from '@unidnd/core'
 
 import type { Tween } from './animate'
@@ -20,7 +13,7 @@ import { autoScroll } from './plugins/auto-scroll'
 import type { Plugin } from './plugins/types'
 import { keyboardSensor } from './sensors/keyboard'
 import { pointerSensor } from './sensors/pointer'
-import type { InputMode, Sensor, SensorControls } from './sensors/types'
+import type { InputMode, Sensor, SensorControls, StartInput } from './sensors/types'
 import { defaultVisuals } from './slots'
 import type { Mount, SlotContext, Visuals } from './visuals'
 
@@ -277,7 +270,7 @@ export class DomDnd implements SensorControls {
 		}
 	}
 
-	start(item: DomItem, pointer: Point, rect: Rect, mode: InputMode): boolean {
+	start({ item, pointer, rect, mode }: StartInput): boolean {
 		this.#mode = mode
 		return this.manager.start({ itemId: item.id, pointer, rect }) !== null
 	}

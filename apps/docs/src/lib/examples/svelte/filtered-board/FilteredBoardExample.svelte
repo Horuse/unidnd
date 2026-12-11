@@ -157,14 +157,17 @@
 					class="filtered-cards"
 					ondrop={({ item, from, to }) => {
 						if (!filtered) {
-							columns = moveBetween(columns, item.id, columnId, to.place.index)
+							columns = moveBetween(columns, {
+								id: item.id,
+								to: columnId,
+								index: to.place.index
+							})
 						} else if (from.containerId !== columnId) {
-							columns = moveBetween(
-								columns,
-								item.id,
-								columnId,
-								columns[columnId]?.length ?? 0
-							)
+							columns = moveBetween(columns, {
+								id: item.id,
+								to: columnId,
+								index: columns[columnId]?.length ?? 0
+							})
 						}
 					}}
 				>

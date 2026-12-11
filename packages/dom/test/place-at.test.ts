@@ -42,7 +42,12 @@ function addList(dnd: DomDnd, id: string, left: number, count: number, strategy:
 
 function startDrag(dnd: DomDnd, item: DomItem | undefined) {
 	if (!item) throw new Error('no item')
-	dnd.start(item, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+	dnd.start({
+		item,
+		pointer: { x: 50, y: 25 },
+		rect: { x: 0, y: 0, width: 100, height: 50 },
+		mode: 'pointer'
+	})
 	const operation = dnd.manager.operation.peek()
 	if (!operation) throw new Error('no operation')
 	return operation

@@ -50,7 +50,12 @@ describe('DomDnd with list()', () => {
 		const first = items[0]
 		if (!first) throw new Error('no item')
 
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 140 }, { x: 0, y: 140 })
 
 		const operation = dnd.manager.operation.value
@@ -68,7 +73,12 @@ describe('DomDnd with list()', () => {
 		const { dnd, items } = setup(3)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 0, y: 0 }, { x: 0, y: 0, width: 100, height: 50 }, 'keyboard')
+		dnd.start({
+			item: first,
+			pointer: { x: 0, y: 0 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'keyboard'
+		})
 		dnd.navigate('down')
 		expect(dnd.manager.operation.value?.over.value?.place).toEqual({ index: 1 })
 		dnd.navigate('end')
@@ -91,7 +101,12 @@ describe('list() zone geometry', () => {
 		const { dnd, items } = setup(4, listCells)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 190 }, { x: 0, y: 190 })
 		expect(dnd.manager.operation.value?.over.value?.place).toEqual({ index: 3 })
 		dnd.move({ x: 50, y: 85 }, { x: 0, y: 85 })
@@ -102,7 +117,12 @@ describe('list() zone geometry', () => {
 		const { dnd, items } = setup(4, round)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 85 }, { x: 0, y: 60 })
 		expect(dnd.manager.operation.value?.over.value?.place).toEqual({ index: 1 })
 		dnd.move({ x: 50, y: 145 }, { x: 0, y: 120 })
@@ -117,7 +137,12 @@ describe('list() zone shapes', () => {
 		const { dnd, items } = setup(3, round)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		const session = dnd.manager.operation.value?.sessions.get('list')
 		expect(session?.zones().every((z) => typeof z.path === 'string')).toBe(true)
 	})

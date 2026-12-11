@@ -85,7 +85,7 @@ export function mount(root: HTMLElement): () => void {
 			to: { containerId: 'moves-list', place: { index: last.from } },
 			style: 'return'
 		})
-		order = moveItem(order, last.id, last.from)
+		order = moveItem(order, { id: last.id, index: last.from })
 		apply()
 		busy = false
 		refresh()
@@ -99,7 +99,7 @@ export function mount(root: HTMLElement): () => void {
 		if (to.kind !== 'list') return
 		const { place } = to
 		history.push({ id: item.id, from: order.indexOf(item.id) })
-		order = moveItem(order, item.id, place.index)
+		order = moveItem(order, { id: item.id, index: place.index })
 		apply()
 		refresh()
 	})

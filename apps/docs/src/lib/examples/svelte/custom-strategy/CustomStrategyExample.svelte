@@ -36,7 +36,11 @@
 					strategy={id === 'queue' ? strategies.queue : strategies.inbox}
 					class="strategy-cards"
 					ondrop={({ item, to }) =>
-						(columns = moveBetween(columns, item.id, id, to.place.index))}
+						(columns = moveBetween(columns, {
+							id: item.id,
+							to: id,
+							index: to.place.index
+						}))}
 				>
 					{#each columns[id] ?? [] as task, index (task.id)}
 						<Draggable

@@ -50,7 +50,7 @@
 		if (!task || !target) return
 		const index = target.length
 		await dnd.animateItem(task.id, { to: { containerId: 'in-progress', place: { index } } })
-		tasks = moveBetween(tasks, task.id, 'in-progress', index)
+		tasks = moveBetween(tasks, { id: task.id, to: 'in-progress', index })
 	}
 </script>
 
@@ -64,7 +64,8 @@
 		strategy={list({ direction: 'horizontal' })}
 		accepts="column"
 		class="sortable-board"
-		ondrop={({ item, to }) => (columns = moveItem(columns, item.id, to.place.index))}
+		ondrop={({ item, to }) =>
+			(columns = moveItem(columns, { id: item.id, index: to.place.index }))}
 	>
 		{#each columns as column, columnIndex (column.id)}
 			<Draggable id={column.id} index={columnIndex} type="column" class="sortable-column">
@@ -79,7 +80,11 @@
 						accepts="task"
 						class="sortable-cards"
 						ondrop={({ item, to }) =>
-							(tasks = moveBetween(tasks, item.id, column.id, to.place.index))}
+							(tasks = moveBetween(tasks, {
+								id: item.id,
+								to: column.id,
+								index: to.place.index
+							}))}
 					>
 						{#each tasks[column.id] ?? [] as task, taskIndex (task.id)}
 							<Draggable

@@ -206,7 +206,7 @@ End the drag that runs, as a drop or as a cancel. The ghost flies, and the event
 
 ### start, move and navigate
 
-`dnd.start(item, pointer, rect, mode): boolean`, `dnd.move(pointer, position): void` and `dnd.navigate(direction): void`
+`dnd.start({ item, pointer, rect, mode }): boolean`, `dnd.move(pointer, position): void` and `dnd.navigate(direction): void`
 
 A sensor calls these methods. `start` begins a drag and returns `false` when the item cannot start. `move` gives the new pointer and ghost position. `navigate` moves the ghost with a key. A direction is `'up'`, `'down'`, `'left'`, `'right'`, `'home'` or `'end'`. A normal application does not call them. Write a sensor when you need another input. See [Sensors](/docs/concepts/sensors).
 
@@ -287,7 +287,7 @@ See [Strategies](/docs/concepts/strategies).
 
 ### moveItem
 
-`moveItem(items, id, index): T[]`
+`moveItem(items, { id, index }): T[]`
 
 Returns a copy of `items` where the item `id` sits at `index`. The index counts after the item leaves its old place. An unknown `id` returns an unchanged copy.
 
@@ -295,13 +295,13 @@ Returns a copy of `items` where the item `id` sits at `index`. The index counts 
 dnd.manager.events.on('drop', ({ item, to }) => {
 	if (to.kind !== 'list') return
 	const { index } = to.place
-	items = moveItem(items, item.id, index)
+	items = moveItem(items, { id: item.id, index })
 })
 ```
 
 ### moveBetween
 
-`moveBetween(containers, id, to, index): Record<string, T[]>`
+`moveBetween(containers, { id, to, index }): Record<string, T[]>`
 
 Returns a copy of an object of lists where the item `id` moves to the list `to`. Use it for a board.
 
@@ -309,7 +309,7 @@ Returns a copy of an object of lists where the item `id` moves to the list `to`.
 dnd.manager.events.on('drop', ({ item, to }) => {
 	if (to.kind !== 'list') return
 	const { index } = to.place
-	columns = moveBetween(columns, item.id, to.containerId, index)
+	columns = moveBetween(columns, { id: item.id, to: to.containerId, index })
 })
 ```
 

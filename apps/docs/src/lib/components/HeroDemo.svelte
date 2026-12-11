@@ -86,7 +86,7 @@
 			{strategy}
 			class="zone"
 			ondrop={({ item, to }) => {
-				zones = moveBetween(zones, item.id, 'play', to.place.index)
+				zones = moveBetween(zones, { id: item.id, to: 'play', index: to.place.index })
 			}}
 		>
 			{#each zones.play ?? [] as friend, index (friend.id)}
@@ -106,7 +106,7 @@
 			{strategy}
 			class="zone nap"
 			ondrop={({ item, to }) => {
-				zones = moveBetween(zones, item.id, 'nap', to.place.index)
+				zones = moveBetween(zones, { id: item.id, to: 'nap', index: to.place.index })
 			}}
 		>
 			{#each zones.nap ?? [] as friend, index (friend.id)}

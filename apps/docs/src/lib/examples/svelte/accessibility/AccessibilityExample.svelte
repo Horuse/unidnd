@@ -76,7 +76,11 @@
 						strategy={list()}
 						class="a11y-cards"
 						ondrop={({ item, to }) =>
-							(board = moveBetween(board, item.id, columnId, to.place.index))}
+							(board = moveBetween(board, {
+								id: item.id,
+								to: columnId,
+								index: to.place.index
+							}))}
 					>
 						{#each board[columnId] ?? [] as task, index (task.id)}
 							<Draggable class="unidnd-item" id={task.id} {index}

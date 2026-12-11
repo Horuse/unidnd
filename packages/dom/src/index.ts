@@ -60,6 +60,6 @@ import './strategies/types'
 export { pointerSensor, type PointerSensorOptions } from './sensors/pointer'
 export { keyboardSensor } from './sensors/keyboard'
 export { delay, distance, type StartCondition } from './sensors/conditions'
-export type { Sensor, SensorControls, InputMode } from './sensors/types'
+export type { Sensor, SensorControls, InputMode, StartInput } from './sensors/types'
 
 export * from '@unidnd/core'

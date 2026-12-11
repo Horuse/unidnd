@@ -32,7 +32,7 @@ export function mount(root: HTMLElement): () => void {
 		if (to.kind !== 'list') return
 		const { place } = to
 		const { index } = place
-		order = moveItem(order, item.id, index)
+		order = moveItem(order, { id: item.id, index })
 		for (const [position, id] of order.entries()) {
 			const entry = items.get(id)
 			if (!entry) continue
