@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `indexOf` gives the index of the `from` or `to` side of a drop event, or `null` when the place has no index.
+
 ### Fixed
 
 - A pointer drag no longer ends with a click on the card under the pointer.

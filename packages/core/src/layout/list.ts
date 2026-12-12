@@ -16,6 +16,13 @@ export interface IndexPlace {
 	index: number
 }
 
+/** The index of a `list` or `grid` place, or `null` for another kind of place. */
+export function indexOf(side: { readonly place: unknown }): number | null {
+	const { place } = side
+	if (typeof place !== 'object' || place === null || !('index' in place)) return null
+	return typeof place.index === 'number' ? place.index : null
+}
+
 export interface ListZone {
 	place: IndexPlace
 	rect: Rect

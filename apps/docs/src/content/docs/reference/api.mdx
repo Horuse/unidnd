@@ -300,6 +300,19 @@ dnd.manager.events.on('drop', ({ item, to }) => {
 })
 ```
 
+### indexOf
+
+`indexOf(side): number | null`
+
+Returns the index of the `from` or `to` side of a drop event. It gives `null` for a place that has no index, for example a `freeGrid` cell or a `target`.
+
+```ts
+dnd.manager.events.on('drop', ({ item, to }) => {
+	const index = indexOf(to)
+	if (index !== null) items = moveItem(items, { id: item.id, index })
+})
+```
+
 ### moveBetween
 
 `moveBetween(containers, { id, to, index }): Record<string, T[]>`
