@@ -109,11 +109,19 @@ class ListSession implements StrategySession<IndexPlace> {
 					: this.#main(this.#emptyRect()).start
 		} else {
 			const prev = others[target.index - 1]
-			if (!prev) return null
-			const offset = shift.get(prev.id) ?? { x: 0, y: 0 }
-			const main = this.#main(prev.rect)
-			start =
-				main.start + (this.#axis === 'y' ? offset.y : offset.x) + main.size + this.#gap()
+			if (prev) {
+				const offset = shift.get(prev.id) ?? { x: 0, y: 0 }
+				const main = this.#main(prev.rect)
+				start =
+					main.start +
+					(this.#axis === 'y' ? offset.y : offset.x) +
+					main.size +
+					this.#gap()
+			} else {
+				const guess = this.#estimateStart(others, target.index)
+				if (guess === null) return null
+				start = guess
+			}
 		}
 
 		const rect: Rect =
@@ -198,6 +206,21 @@ class ListSession implements StrategySession<IndexPlace> {
 				index: i.index,
 				rect: toContentRect(el, layoutRect(i.element))
 			}))
+	}
+
+	/**
+	 * The start of an item that the virtualizer did not render. It counts from the nearest rendered
+	 * item.
+	 */
+	#estimateStart(rendered: ListItem[], index: number): number | null {
+		if (this.#count === undefined) return null
+		let anchor: ListItem | undefined
+		for (const item of rendered) {
+			if (!anchor || Math.abs(item.index - index) < Math.abs(anchor.index - index))
+				anchor = item
+		}
+		if (!anchor) return null
+		return this.#main(anchor.rect).start + (index - anchor.index) * this.#step
 	}
 
 	/** Space between two items on the main axis. */

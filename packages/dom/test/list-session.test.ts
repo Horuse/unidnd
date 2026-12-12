@@ -302,3 +302,17 @@ describe('list session, leave', () => {
 		expect(leave).toMatchObject({ axis: 'x', size: 100, gap: 10, step: 110 })
 	})
 })
+
+describe('list session, virtualized placement', () => {
+	it('places an index that the virtualizer did not render past the rendered items', () => {
+		const rect = build({ count: 4, list: { count: () => 1000 } })
+			.session(null)
+			.placement({ index: 999 })?.rect
+		expect(rect).toBeDefined()
+		expect(rect?.y ?? 0).toBeGreaterThan(10_000)
+	})
+
+	it('has no estimate without a virtualizer', () => {
+		expect(build({ count: 4 }).session(null).placement({ index: 40 })).toBeNull()
+	})
+})

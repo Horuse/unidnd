@@ -57,7 +57,20 @@ export const flyGhost: Fly = ({ operation, containers }, flight) => {
 		})
 	}
 
-	if (!target) return straight()
+	if (!target) {
+		const box = element?.getBoundingClientRect()
+		if (box && flight.kind !== 'keyboard') {
+			const vertical = rect.y >= box.bottom || rect.y + rect.height <= box.top
+			const horizontal = rect.x >= box.right || rect.x + rect.width <= box.left
+			if (vertical || horizontal) {
+				operation.clip.value = vertical
+					? { x: -FAR, y: box.y, width: 2 * FAR, height: box.height }
+					: { x: box.x, y: -FAR, width: box.width, height: 2 * FAR }
+				return straight(() => pastEdge(live(), box, vertical))
+			}
+		}
+		return straight()
+	}
 	const style = getComputedStyle(target.container)
 	const vertical = target.direction === 'vertical'
 	const padding = px(vertical ? style.rowGap : style.columnGap)

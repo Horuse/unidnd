@@ -48,7 +48,11 @@
 			class="flex w-72 flex-col gap-2 rounded-xl border-2 border-border p-4"
 			style="height:480px"
 			ondrop={({ item, to }) =>
-				(columns = moveBetween(columns, { id: item.id, to: 'a', index: to.place.index }))}
+				(columns = moveBetween(columns, {
+					id: item.id,
+					to: 'a',
+					index: to.place.index
+				}))}
 		>
 			{#each columns.a ?? [] as card, index (card.id)}
 				<Draggable class="unidnd-item" id={card.id} {index} style="height:50px">
@@ -64,8 +68,15 @@
 			class="w-72 overflow-hidden rounded-xl border-2 border-border"
 			style="height:480px"
 			ondrop={({ item, to }) => {
-				columns = moveBetween(columns, { id: item.id, to: 'b', index: to.place.index })
-				handle?.scrollToIndex(to.place.index, { align: 'end' })
+				columns = moveBetween(columns, {
+					id: item.id,
+					to: 'b',
+					index: to.place.index
+				})
+				handle?.scrollToIndex(to.place.index, {
+					align: 'start',
+					smooth: true
+				})
 			}}
 		>
 			<VList
