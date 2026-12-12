@@ -13,6 +13,9 @@ import { px } from '../measure'
 import { clipsScroll } from '../offscreen'
 import type { Fly } from '../visuals'
 
+/** A distance that no screen reaches. The clip does not cut the ghost on the other axis. */
+const FAR = 100_000
+
 /** Moves `rect` along the axis to the nearest edge of `box`, where a ghost is fully cut. */
 function pastEdge(rect: Rect, box: DOMRect, vertical: boolean): Rect {
 	if (vertical) {
@@ -82,11 +85,8 @@ export const flyGhost: Fly = ({ operation, containers }, flight) => {
 		return runPlan(plan, plan.duration, ease)
 	}
 	const box = target.container.getBoundingClientRect()
-	operation.clip.value = { x: box.x, y: box.y, width: box.width, height: box.height }
-	const aim = () => pastEdge(live(), box, vertical)
-	const motion = straight(aim)
-	void motion.finished.finally(() => {
-		operation.clip.value = null
-	})
-	return motion
+	operation.clip.value = vertical
+		? { x: -FAR, y: box.y, width: 2 * FAR, height: box.height }
+		: { x: box.x, y: -FAR, width: box.width, height: 2 * FAR }
+	return straight(() => pastEdge(live(), box, vertical))
 }
