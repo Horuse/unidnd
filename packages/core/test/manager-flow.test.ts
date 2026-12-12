@@ -299,14 +299,14 @@ describe('drop and cancel order', () => {
 			}
 		}
 		const { manager } = setup({ animator })
-		for (const name of ['beforecancel', 'dragend'] as const) {
+		for (const name of ['beforecancel', 'cancel', 'dragend'] as const) {
 			manager.events.on(name, () => {
 				order.push(name)
 			})
 		}
 		manager.start(start)
 		await manager.cancel()
-		expect(order).toEqual(['beforecancel', 'animate', 'dragend'])
+		expect(order).toEqual(['beforecancel', 'animate', 'cancel', 'dragend'])
 	})
 
 	it('the drop event still carries the operation state of the moment of the drop', async () => {

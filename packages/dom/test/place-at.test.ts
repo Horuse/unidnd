@@ -144,3 +144,19 @@ describe('an item of a container that does not let it drag', () => {
 		expect(first.disabled()).toBe(false)
 	})
 })
+
+describe('the keyboard and placeAt, full drag', () => {
+	it('enters a filled container at its end and drops there', async () => {
+		const dnd = new DomDnd({ plugins: [] })
+		const [first] = addList(dnd, 'a', 0, 1, list())
+		addList(dnd, 'b', 200, 5, list())
+		place(dnd, 'b')
+		const operation = startDrag(dnd, first)
+		dnd.navigate('right')
+		expect(operation.over.peek()).toEqual({ containerId: 'b', place: { index: 5 } })
+		const drops: unknown[] = []
+		dnd.manager.events.on('drop', (e) => drops.push(e.to.place))
+		await dnd.manager.drop()
+		expect(drops).toEqual([{ index: 5 }])
+	})
+})

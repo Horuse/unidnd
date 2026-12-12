@@ -37,6 +37,7 @@ export interface DndEvents {
 	dragover: { readonly operation: DragOperation; readonly over: Over | null }
 	beforedrop: DropEvent
 	beforecancel: { readonly operation: DragOperation }
+	cancel: { readonly operation: DragOperation }
 	drop: DropEvent
 	dragend: { readonly operation: DragOperation; readonly drop: DropEvent | null }
 }
@@ -315,6 +316,7 @@ export class DragManager {
 		try {
 			await this.animator?.cancel(operation)
 		} finally {
+			this.events.emit('cancel', { operation })
 			this.#finish(operation, null)
 		}
 	}

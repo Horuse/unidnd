@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `index` is required on `Draggable` and `DomItem`.
 - Container and item settings live in `options`. The old rule and state fields are removed.
 - `moveItem`, `moveBetween`, `DomDnd.start`, `SensorControls.start` and `moveTo` take option objects.
+- The texts of `announcements` use the lowercase names `ondragstart`, `ondragover`, `ondrop` and `oncancel`, as the provider events do.
 - `ListTarget` is now `IndexPlace`, and the strategy kind `free-grid` is now `freeGrid`.
 - `DropInfo` is removed. The `ondrop` of `Droppable` gets the same event as the provider.
 
@@ -27,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `canDrag` stops the drag of items, or keeps them inside their container. `accepts` also takes a boolean.
 - `placeAt` lets the application choose where an item goes in a container.
 - `offscreen` sets what the ghost does when a drop lands outside the visible part of a container: scroll to it, or get cut by the container. The default scrolls a short way and cuts a long one.
+- A `cancel` event and an `oncancel` prop tell that a cancelled drag is over.
 - `canMoveTo` on the manager tells if `moveTo` accepts a place.
 
 ### Fixes

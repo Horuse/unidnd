@@ -150,20 +150,20 @@ describe('defaultAnnouncements', () => {
 	const item = { id: 'card-1', type: undefined, data: undefined }
 
 	it('names the item at the start', () => {
-		expect(defaultAnnouncements.onDragStart({ item, containerId: 'todo' })).toBe(
+		expect(defaultAnnouncements.ondragstart({ item, containerId: 'todo' })).toBe(
 			'Started dragging item card-1.'
 		)
 	})
 
 	it('reads an index target as a position', () => {
 		expect(
-			defaultAnnouncements.onDragOver({ item, containerId: 'todo', place: { index: 3 } })
+			defaultAnnouncements.ondragover({ item, containerId: 'todo', place: { index: 3 } })
 		).toBe('Item card-1 is over todo at position 4.')
 	})
 
 	it('reads a grid target as a column and a row', () => {
 		expect(
-			defaultAnnouncements.onDragOver({
+			defaultAnnouncements.ondragover({
 				item,
 				containerId: 'grid',
 				place: { col: 2, row: 5 }
@@ -173,7 +173,7 @@ describe('defaultAnnouncements', () => {
 
 	it('says nothing about a target that it does not know', () => {
 		for (const place of [true, null, undefined, 'x', 4, {}]) {
-			expect(defaultAnnouncements.onDragOver({ item, containerId: 'zone', place })).toBe(
+			expect(defaultAnnouncements.ondragover({ item, containerId: 'zone', place })).toBe(
 				'Item card-1 is over zone.'
 			)
 		}
@@ -181,7 +181,7 @@ describe('defaultAnnouncements', () => {
 
 	it('names the container and the place of a drop', () => {
 		expect(
-			defaultAnnouncements.onDrop({
+			defaultAnnouncements.ondrop({
 				item,
 				from: { kind: 'list', containerId: 'a', place: { index: 0 }, data: undefined },
 				to: { kind: 'list', containerId: 'b', place: { index: 1 }, data: undefined }
@@ -190,7 +190,7 @@ describe('defaultAnnouncements', () => {
 	})
 
 	it('names the item of a cancel', () => {
-		expect(defaultAnnouncements.onCancel({ item })).toBe('Dragging card-1 was cancelled.')
+		expect(defaultAnnouncements.oncancel({ item })).toBe('Dragging card-1 was cancelled.')
 	})
 })
 

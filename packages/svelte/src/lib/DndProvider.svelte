@@ -26,6 +26,8 @@
 		onbeforedrop?: (event: DndEvents['beforedrop']) => void
 		/** Runs when a drag is cancelled. The ghost flies back after this event. */
 		onbeforecancel?: (event: DndEvents['beforecancel']) => void
+		/** Runs when a cancelled drag is over, after the ghost has flown back. */
+		oncancel?: (event: DndEvents['cancel']) => void
 		/** Runs when the dragged item moves over a drop target. */
 		ondragover?: (event: DndEvents['dragover']) => void
 		/** Runs when an item drops, for any container. It runs after the ghost lands. */
@@ -44,6 +46,7 @@
 		ondragover,
 		onbeforedrop,
 		onbeforecancel,
+		oncancel,
 		ondrop,
 		ondragend,
 		children
@@ -73,7 +76,7 @@
 
 	$effect(() =>
 		dnd.manager.events.on('dragstart', (e) => {
-			announcement = texts.onDragStart({
+			announcement = texts.ondragstart({
 				item: e.operation.item,
 				containerId: e.operation.originContainerId
 			})
@@ -82,7 +85,7 @@
 	$effect(() =>
 		dnd.manager.events.on('dragover', (e) => {
 			if (!e.over) return
-			announcement = texts.onDragOver({
+			announcement = texts.ondragover({
 				item: e.operation.item,
 				containerId: e.over.containerId,
 				place: e.over.place
@@ -91,12 +94,12 @@
 	)
 	$effect(() =>
 		dnd.manager.events.on('drop', (e) => {
-			announcement = texts.onDrop(e)
+			announcement = texts.ondrop(e)
 		})
 	)
 	$effect(() =>
-		dnd.manager.events.on('dragend', (e) => {
-			if (!e.drop) announcement = texts.onCancel({ item: e.operation.item })
+		dnd.manager.events.on('cancel', (e) => {
+			announcement = texts.oncancel({ item: e.operation.item })
 		})
 	)
 
@@ -104,6 +107,7 @@
 	$effect(() => dnd.manager.events.on('dragover', (e) => ondragover?.(e)))
 	$effect(() => dnd.manager.events.on('beforedrop', (e) => onbeforedrop?.(e)))
 	$effect(() => dnd.manager.events.on('beforecancel', (e) => onbeforecancel?.(e)))
+	$effect(() => dnd.manager.events.on('cancel', (e) => oncancel?.(e)))
 	$effect(() => dnd.manager.events.on('drop', (e) => ondrop?.(e)))
 	$effect(() => dnd.manager.events.on('dragend', (e) => ondragend?.(e)))
 

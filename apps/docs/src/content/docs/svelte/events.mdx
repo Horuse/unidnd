@@ -27,9 +27,10 @@ order: 8
 | `onbeforedrop`   | An item is released over a target. The ghost flies after this event.                    |
 | `onbeforecancel` | A drag is cancelled. The ghost flies back after this event.                             |
 | `ondrop`         | An item drops, in any container. It runs after the ghost lands.                         |
+| `oncancel`       | A cancelled drag is over. It runs after the ghost has flown back.                       |
 | `ondragend`      | A drag ends, after a drop or a cancel. `drop` is `null` after a cancel.                 |
 
-The order of a drop is `onbeforedrop`, the flight of the ghost, `ondrop` and `ondragend`. The order of a cancel is `onbeforecancel`, the flight, and `ondragend`.
+The order of a drop is `onbeforedrop`, the flight of the ghost, `ondrop` and `ondragend`. The order of a cancel is `onbeforecancel`, the flight, `oncancel` and `ondragend`.
 
 The `ondrop` of the provider runs for every container. To act on one container only, use the `ondrop` of its [Droppable](/docs/svelte/droppable). That event also gives the typed `to.place`.
 
@@ -40,19 +41,19 @@ The provider keeps a live region for screen readers. It reads a short text at ea
 ```svelte
 <DndProvider
 	announcements={{
-		onDragStart: ({ item }) => `You lifted ${item.id}.`,
-		onDrop: ({ item, target }) => `You dropped ${item.id} in ${target.containerId}.`
+		ondragstart: ({ item }) => `You lifted ${item.id}.`,
+		ondrop: ({ item, to }) => `You dropped ${item.id} in ${to.containerId}.`
 	}}
 >
 	...
 </DndProvider>
 ```
 
-| Function      | Receives                           |
-| ------------- | ---------------------------------- |
-| `onDragStart` | `item` and `containerId`           |
-| `onDragOver`  | `item`, `containerId` and `target` |
-| `onDrop`      | The drop event                     |
-| `onCancel`    | `item`                             |
+| Function      | Receives                          |
+| ------------- | --------------------------------- |
+| `ondragstart` | `item` and `containerId`          |
+| `ondragover`  | `item`, `containerId` and `place` |
+| `ondrop`      | The drop event                    |
+| `oncancel`    | `item`                            |
 
 A function that you leave out keeps the default text. The default texts are in English. Give your own functions to translate them.

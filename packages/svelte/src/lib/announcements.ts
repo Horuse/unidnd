@@ -2,10 +2,10 @@ import type { DropEvent, ItemInfo } from '@unidnd/core'
 
 /** Texts that screen readers read during a drag. Each function returns the text to read. */
 export interface Announcements {
-	onDragStart?: (event: { item: ItemInfo; containerId: string }) => string
-	onDragOver?: (event: { item: ItemInfo; containerId: string; place: unknown }) => string
-	onDrop?: (event: DropEvent) => string
-	onCancel?: (event: { item: ItemInfo }) => string
+	ondragstart?: (event: { item: ItemInfo; containerId: string }) => string
+	ondragover?: (event: { item: ItemInfo; containerId: string; place: unknown }) => string
+	ondrop?: (event: DropEvent) => string
+	oncancel?: (event: { item: ItemInfo }) => string
 }
 
 /** Counts from 1, as a person does. The strategies count from 0. */
@@ -24,10 +24,10 @@ function position(target: unknown): string {
 }
 
 export const defaultAnnouncements: Required<Announcements> = {
-	onDragStart: ({ item }) => `Started dragging item ${item.id}.`,
-	onDragOver: ({ item, containerId, place }) =>
+	ondragstart: ({ item }) => `Started dragging item ${item.id}.`,
+	ondragover: ({ item, containerId, place }) =>
 		`Item ${item.id} is over ${containerId}${position(place)}.`,
-	onDrop: ({ item, to }) =>
+	ondrop: ({ item, to }) =>
 		`Dropped item ${item.id} into ${to.containerId}${position(to.place)}.`,
-	onCancel: ({ item }) => `Dragging ${item.id} was cancelled.`
+	oncancel: ({ item }) => `Dragging ${item.id} was cancelled.`
 }

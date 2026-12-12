@@ -46,17 +46,17 @@
 			: 1
 
 	const announcements: Announcements = {
-		onDragStart: ({ item, containerId }) =>
+		ondragstart: ({ item, containerId }) =>
 			say(`Picked up "${labelOf(item.id)}" from ${titles[containerId]}.`),
-		onDragOver: ({ item, containerId, place }) =>
+		ondragover: ({ item, containerId, place }) =>
 			say(
 				`"${labelOf(item.id)}" is over ${titles[containerId]}, position ${position(place)}.`
 			),
-		onDrop: (event) =>
+		ondrop: (event) =>
 			say(
 				`Dropped "${labelOf(event.item.id)}" into ${titles[event.to.containerId]}, position ${position(event.to.place)}.`
 			),
-		onCancel: ({ item }) => say(`Cancelled moving "${labelOf(item.id)}".`)
+		oncancel: ({ item }) => say(`Cancelled moving "${labelOf(item.id)}".`)
 	}
 </script>
 

@@ -302,7 +302,7 @@ describe('a keyboard drag through the components', () => {
 	it('uses the texts of the user, and the default for the ones that are missing', () => {
 		const { first } = drag({
 			announcements: {
-				onDragStart: ({ item }: { item: { id: string } }) => `Picked ${item.id}`
+				ondragstart: ({ item }: { item: { id: string } }) => `Picked ${item.id}`
 			}
 		})
 		key(first, ' ')
