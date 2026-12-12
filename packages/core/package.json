@@ -1,6 +1,6 @@
 {
 	"name": "@unidnd/core",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Drag and drop core: drag manager, drop strategies, collision algorithms and modifiers.",
 	"keywords": [
 		"dnd",

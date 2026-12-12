@@ -1,6 +1,6 @@
 {
 	"name": "@unidnd/dom",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Drag and drop for the DOM: sensors, ghost, animations, auto scroll, and list, grid and free grid strategies.",
 	"keywords": [
 		"animation",

@@ -1,6 +1,6 @@
 {
 	"name": "@unidnd/svelte",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Drag and drop for Svelte 5: DndProvider, Droppable and Draggable components.",
 	"keywords": [
 		"dnd",
