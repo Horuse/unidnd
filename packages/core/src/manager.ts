@@ -399,9 +399,8 @@ export class DragManager {
 
 	#resolveOver(operation: DragOperation): void {
 		const pointer = operation.pointer.peek()
-		const size = operation.size.peek()
-		const position = operation.position.peek()
-		const ghost = { ...position, ...size }
+		const { width, height } = operation.initialRect
+		const ghost = { ...operation.position.peek(), width, height }
 
 		const tried = new Set<ContainerId>()
 		const attempt = (containerId: ContainerId, session: StrategySession): boolean => {

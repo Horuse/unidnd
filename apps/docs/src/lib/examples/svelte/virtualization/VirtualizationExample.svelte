@@ -23,7 +23,13 @@
 		class="virtual-list"
 		ondrop={({ item, to }) => {
 			items = moveItem(items, { id: item.id, index: to.place.index })
-			handle?.scrollToIndex(to.place.index, { align: 'end', smooth: true })
+			if (handle) {
+				const from = handle.findItemIndex(handle.getScrollOffset())
+				handle.scrollToIndex(to.place.index, {
+					align: 'end',
+					smooth: Math.abs(from - to.place.index) < 100
+				})
+			}
 		}}
 	>
 		<VList
