@@ -55,6 +55,7 @@
 	let role = $state<Role>('admin')
 	let filter = $state<Filter>('all')
 	let search = $state('')
+	let clicks = $state<Record<string, number>>({})
 
 	const filtered = $derived(filter !== 'all' || search.trim() !== '')
 
@@ -178,12 +179,13 @@
 							{index}
 							disabled={forbidden(card)}
 							data={{ urgent: card.urgent, blocked: card.blocked }}
+							onclick={() => (clicks[card.id] = (clicks[card.id] ?? 0) + 1)}
 						>
 							<span>{card.label}</span>
 							<small>
 								{card.author}{card.urgent ? ' · urgent' : ''}{card.blocked
 									? ' · blocked'
-									: ''}
+									: ''} · {clicks[card.id] ?? 0} clicks
 							</small>
 						</Draggable>
 					{/each}
