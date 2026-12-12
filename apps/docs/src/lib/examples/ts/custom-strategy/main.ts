@@ -5,25 +5,31 @@ import {
 	asDomContainer,
 	DomDnd,
 	DomItem,
+	type IndexPlace,
 	type ItemInfo,
 	list,
-	type ListTarget,
 	moveBetween,
 	type Strategy
 } from '@unidnd/dom'
+
+declare module '@unidnd/core' {
+	interface StrategyTypes {
+		'sorted-list': IndexPlace
+	}
+}
 
 /**
  * A list that sorts itself. An item goes to the place that its rank gives, wherever the pointer is.
  * Every zone of the list has the same target, so the placeholder shows the real place.
  */
-function sortedList(rank: (data: ItemInfo['data']) => number): Strategy<ListTarget, ListTarget> {
+function sortedList(rank: (data: ItemInfo['data']) => number): Strategy<IndexPlace> {
 	const base = list()
 	return {
 		kind: 'sorted-list',
 		createSession(context) {
 			const inner = base.createSession(context)
 			const container = asDomContainer(context.container)
-			const ranked = (): ListTarget => ({
+			const ranked = (): IndexPlace => ({
 				index: container
 					.sortedItems()
 					.filter((item) => item.id !== context.item.id)
@@ -33,7 +39,7 @@ function sortedList(rank: (data: ItemInfo['data']) => number): Strategy<ListTarg
 				origin: () => inner.origin(),
 				zones: () => {
 					const target = ranked()
-					return inner.zones().map((zone) => Object.assign({}, zone, { target }))
+					return inner.zones().map((zone) => Object.assign({}, zone, { place: target }))
 				},
 				equals: (a, b) => inner.equals(a, b),
 				placement: (target) => inner.placement(target),
@@ -42,7 +48,6 @@ function sortedList(rank: (data: ItemInfo['data']) => number): Strategy<ListTarg
 				navigate: (current) => current ?? ranked(),
 				leavesContainer: (direction) => inner.leavesContainer?.(direction) ?? false,
 				leave: () => inner.leave?.() ?? null,
-				result: (target) => inner.result(target),
 				dispose: () => {
 					inner.dispose()
 				}
@@ -122,11 +127,10 @@ export function mount(root: HTMLElement): () => void {
 		}
 	}
 
-	dnd.manager.events.on('drop', ({ item, target }) => {
-		const { result } = target
-		if (typeof result !== 'object' || result === null || !('index' in result)) return
-		if (typeof result.index !== 'number') return
-		columns = moveBetween(columns, item.id, target.containerId, result.index)
+	dnd.manager.events.on('drop', ({ item, to }) => {
+		if (to.kind !== 'list' && to.kind !== 'sorted-list') return
+		const { place } = to
+		columns = moveBetween(columns, { id: item.id, to: to.containerId, index: place.index })
 		for (const [columnId, tasks] of Object.entries(columns)) {
 			const container = containers.get(columnId)
 			for (const [position, task] of tasks.entries()) {
@@ -136,7 +140,7 @@ export function mount(root: HTMLElement): () => void {
 					removers.get(task.id)?.()
 					removers.set(task.id, dnd.addItem(container, entry))
 				}
-				entry.index = position
+				entry.options.index = position
 				hosts.get(columnId)?.append(entry.element)
 			}
 		}

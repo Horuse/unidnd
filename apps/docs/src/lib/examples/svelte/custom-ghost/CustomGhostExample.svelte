@@ -62,7 +62,7 @@
 						id={teamId}
 						strategy={list()}
 						class="ghost-cards"
-						ondrop={({ item, result }) => move(item.id, teamId, result.index)}
+						ondrop={({ item, to }) => move(item.id, teamId, to.place.index)}
 					>
 						{#each columns[teamId] as task, index (task.id)}
 							<Draggable

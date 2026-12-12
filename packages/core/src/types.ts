@@ -1,6 +1,6 @@
 import type { CollisionAlgorithm } from './collision'
 import type { Rect } from './geometry'
-import type { Strategy } from './strategy'
+import type { AcceptCheck, DragCheck, DropCheck, PlaceCheck, Strategy } from './strategy'
 
 export type ItemId = string
 export type ContainerId = string
@@ -23,13 +23,29 @@ export interface Item extends ItemInfo {
 	disabled(): boolean
 }
 
+/** `true`: drag anywhere. `false`: do not drag. `'inside'`: drag only in the origin container. */
+export type DragPermission = boolean | 'inside'
+
 /** A drop container that an adapter registers with the manager. */
 export interface Container {
 	readonly id: ContainerId
 	readonly data: Readonly<Record<string, unknown>> | undefined
 	strategy(): Strategy
+	/** `true` turns the container off. Nothing drops into it, and its items do not drag. */
 	disabled(): boolean
-	accepts(item: ItemInfo): boolean
+	/** Tells if a user can drag an item of this container. Without it, the answer is `true`. */
+	canDrag?(check: DragCheck): DragPermission
+	accepts(check: AcceptCheck): boolean
+	/**
+	 * Tells if the item can drop at a place of this container. The start place of the item always
+	 * passes. Without it, every place passes.
+	 */
+	canDrop?(check: DropCheck): boolean
+	/**
+	 * Gives the strategy target where the item goes, wherever the drag is in this container. `null`
+	 * lets the pointer and the keyboard decide.
+	 */
+	placeAt?(check: PlaceCheck): unknown
 	/** Collision algorithm for this container. `undefined` uses the manager default. */
 	collision(): CollisionAlgorithm | undefined
 	/** Viewport rect of the container, or `null` when it is not known. */

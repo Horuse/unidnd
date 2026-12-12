@@ -2,11 +2,12 @@
 import { afterEach, describe, expect, it } from 'bun:test'
 
 import { asDomContainer, DomDnd } from '@unidnd/dom'
-import type { DropEvent } from '@unidnd/dom'
+import type { AcceptCheck, DropEvent } from '@unidnd/dom'
 import { flushSync, mount, unmount } from 'svelte'
 
 import Host from './fixtures/Host.svelte'
 import NoProvider from './fixtures/NoProvider.svelte'
+import Optional from './fixtures/Optional.svelte'
 import Outside from './fixtures/Outside.svelte'
 
 const FAST = { drop: 0, return: 0, slotCollapse: 0, keyboardFlight: 0, layout: 0 }
@@ -114,16 +115,26 @@ describe('Droppable', () => {
 	it('follows a change of the accepts rule', () => {
 		const { dnd, update } = render({ accepts: 'card' })
 		const info = (type?: string) => ({ id: 'x', type, data: undefined })
-		expect(domContainer(dnd, 'list').accepts(info('card'))).toBe(true)
-		expect(domContainer(dnd, 'list').accepts(info('note'))).toBe(false)
+		const check = (item: ReturnType<typeof info>): AcceptCheck => ({
+			item,
+			from: { kind: 'list', containerId: 'o', place: null, data: undefined },
+			to: { containerId: 'list', data: undefined }
+		})
+		expect(domContainer(dnd, 'list').accepts(check(info('card')))).toBe(true)
+		expect(domContainer(dnd, 'list').accepts(check(info('note')))).toBe(false)
 		update({ accepts: 'note' })
-		expect(domContainer(dnd, 'list').accepts(info('note'))).toBe(true)
+		expect(domContainer(dnd, 'list').accepts(check(info('note')))).toBe(true)
 	})
 
 	it('throws a clear error outside a provider', () => {
 		expect(() => mount(NoProvider, { target: document.body })).toThrow(
 			'Put this component inside <DndProvider>'
 		)
+	})
+
+	it('gives undefined from tryGetDnd outside a provider', () => {
+		mounted.push(mount(Optional, { target: document.body }))
+		expect(document.querySelector('[data-testid="optional"]')?.textContent).toBe('outside')
 	})
 })
 
@@ -158,12 +169,33 @@ describe('Draggable', () => {
 		expect(first?.getAttribute('aria-disabled')).toBe('true')
 	})
 
+	it('canDrag false marks the items as disabled, and inside does not', () => {
+		render({ canDrag: false })
+		expect(items()[0]?.getAttribute('aria-disabled')).toBe('true')
+		expect(items()[0]?.getAttribute('tabindex')).toBe('-1')
+	})
+
+	it('canDrag inside keeps the items draggable', () => {
+		render({ canDrag: 'inside' })
+		expect(items()[0]?.getAttribute('aria-disabled')).toBe('false')
+		expect(items()[0]?.getAttribute('tabindex')).toBe('0')
+	})
+
+	it('a canDrag function decides for each item', () => {
+		render({ canDrag: ({ item }: { item: { id: string } }) => item.id !== 'a' })
+		expect(items().map((el) => el.getAttribute('aria-disabled'))).toEqual([
+			'true',
+			'false',
+			'false'
+		])
+	})
+
 	it('disabled and type follow the props after the first render', () => {
 		const { dnd, update } = render()
 		const first = () => domContainer(dnd, 'list').items.get('a')
-		expect(first()?.isDisabled).toBe(false)
+		expect(first()?.options.disabled).toBe(false)
 		update({ disabled: true, type: 'card' })
-		expect(first()?.isDisabled).toBe(true)
+		expect(first()?.options.disabled).toBe(true)
 		expect(first()?.type).toBe('card')
 		expect(items()[0]?.getAttribute('aria-disabled')).toBe('true')
 	})
@@ -214,12 +246,29 @@ describe('a keyboard drag through the components', () => {
 		expect(live()).toBe('Item a is over list at position 2.')
 	})
 
-	it('drops on Space and gives the result to the droppable and to the provider', async () => {
+	it('does not drag the items of a disabled container, and marks them', () => {
+		const { first } = drag({ off: true })
+		expect(first.getAttribute('aria-disabled')).toBe('true')
+		expect(first.getAttribute('tabindex')).toBe('-1')
+		key(first, ' ')
+		expect(live()).not.toBe('Started dragging item a.')
+	})
+
+	it('skips a place that canDrop rejects', () => {
+		const { first } = drag({
+			canDrop: ({ place }: { place: unknown }) => (place as { index: number }).index !== 1
+		})
+		key(first, ' ')
+		key(first, 'ArrowDown')
+		expect(live()).toBe('Item a is over list at position 3.')
+	})
+
+	it('drops on Space and gives the place to the droppable and to the provider', async () => {
 		const results: unknown[] = []
 		const provider: DropEvent[] = []
 		const { first } = drag({
-			ondrop: (e: { item: { id: string }; result: unknown }) =>
-				results.push([e.item.id, e.result]),
+			ondrop: (e: { item: { id: string }; to: { place: unknown } }) =>
+				results.push([e.item.id, e.to.place]),
 			onprovider: (e: DropEvent) => provider.push(e)
 		})
 		key(first, ' ')
@@ -228,7 +277,12 @@ describe('a keyboard drag through the components', () => {
 		key(first, ' ')
 		await wait(40)
 		expect(results).toEqual([['a', { index: 2 }]])
-		expect(provider[0]?.target).toEqual({ containerId: 'list', result: { index: 2 } })
+		expect(provider[0]?.to).toEqual({
+			kind: 'list',
+			containerId: 'list',
+			place: { index: 2 },
+			data: undefined
+		})
 		expect(live()).toBe('Dropped item a into list at position 3.')
 		expect(status()).toBe('idle')
 	})
@@ -248,7 +302,7 @@ describe('a keyboard drag through the components', () => {
 	it('uses the texts of the user, and the default for the ones that are missing', () => {
 		const { first } = drag({
 			announcements: {
-				onDragStart: ({ item }: { item: { id: string } }) => `Picked ${item.id}`
+				ondragstart: ({ item }: { item: { id: string } }) => `Picked ${item.id}`
 			}
 		})
 		key(first, ' ')

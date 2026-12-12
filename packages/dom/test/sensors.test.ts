@@ -25,9 +25,9 @@ function fakeControls(options: { canStart?: boolean; dragging?: () => boolean } 
 	return {
 		log,
 		controls: {
-			start: (_item, at, rect, mode) => {
+			start: (input) => {
 				log.calls.push('start')
-				log.starts.push({ pointer: at, rect, mode })
+				log.starts.push({ pointer: input.pointer, rect: input.rect, mode: input.mode })
 				return options.canStart ?? true
 			},
 			move: (at, position) => {
@@ -58,7 +58,7 @@ function makeItem(options: { disabled?: boolean; withHandle?: boolean } = {}) {
 	}
 	document.body.append(element)
 	return {
-		item: new DomItem({ id: 'a', element, content, disabled: options.disabled }),
+		item: new DomItem({ index: 0, id: 'a', element, content, disabled: options.disabled }),
 		element,
 		content,
 		handle
@@ -286,7 +286,7 @@ describe('pointer sensor, mouse', () => {
 		const inner = document.createElement('div')
 		inner.getBoundingClientRect = () => new DOMRect(100, 200, 120, 40)
 		outer.content.append(inner)
-		const innerItem = new DomItem({ id: 'b', element: inner, content: inner })
+		const innerItem = new DomItem({ index: 0, id: 'b', element: inner, content: inner })
 		const a = fakeControls()
 		const b = fakeControls()
 		pointerSensor().attach(outer.item, a.controls)

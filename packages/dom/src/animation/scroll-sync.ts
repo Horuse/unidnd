@@ -69,6 +69,20 @@ function setScroll(container: HTMLElement, direction: ScrollDirection, value: nu
 	else container.scrollLeft = value
 }
 
+/** The distance in px that `planScrollFlight` scrolls to show `rect`. It is never negative. */
+export function scrollDistance(target: ScrollTarget, rect: Rect, padding: number): number {
+	const { container, direction } = target
+	const vertical = direction === 'vertical'
+	const box = container.getBoundingClientRect()
+	const boxStart = (vertical ? box.top : box.left) + padding
+	const boxEnd = (vertical ? box.bottom : box.right) - padding
+	const rectStart = vertical ? rect.y : rect.x
+	const rectEnd = rectStart + (vertical ? rect.height : rect.width)
+	if (rectStart < boxStart) return boxStart - rectStart
+	if (rectEnd > boxEnd) return rectEnd - boxEnd
+	return 0
+}
+
 /** Plans a flight to `rect` for a drop or a return. The scroll time depends on the distance. */
 export function planScrollFlight(args: {
 	target: ScrollTarget

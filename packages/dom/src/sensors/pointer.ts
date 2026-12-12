@@ -65,7 +65,7 @@ export function pointerSensor(options: PointerSensorOptions = {}): Sensor {
 					const r = item.content.getBoundingClientRect()
 					const rect = { x: r.left, y: r.top, width: r.width, height: r.height }
 					offset = { x: start.x - r.left, y: start.y - r.top }
-					dragging = controls.start(item, current, rect, 'pointer')
+					dragging = controls.start({ item, pointer: current, rect, mode: 'pointer' })
 					if (!dragging) stop()
 				}
 

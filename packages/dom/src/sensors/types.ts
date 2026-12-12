@@ -4,9 +4,16 @@ import type { DomItem } from '../entities'
 
 export type InputMode = 'pointer' | 'keyboard'
 
+export interface StartInput {
+	item: DomItem
+	pointer: Point
+	rect: Rect
+	mode: InputMode
+}
+
 /** What a sensor can do with a drag. `DomDnd` gives the implementation. */
 export interface SensorControls {
-	start(item: DomItem, pointer: Point, rect: Rect, mode: InputMode): boolean
+	start(input: StartInput): boolean
 	move(pointer: Point, position: Point): void
 	navigate(direction: Direction): void
 	drop(): void

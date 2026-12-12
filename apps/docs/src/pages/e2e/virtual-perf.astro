@@ -1,0 +1,17 @@
+---
+import '../../styles/global.css'
+
+import VirtualPerfFixture from '../../lib/e2e/VirtualPerfFixture.svelte'
+---
+
+<!doctype html>
+<html lang="en" class="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<title>virtual perf</title>
+	</head>
+	<body class="p-8">
+		<VirtualPerfFixture client:only="svelte" />
+	</body>
+</html>

@@ -44,7 +44,7 @@
 			library = library.toSpliced(index, 0, fromGrid)
 			return
 		}
-		library = moveItem(library, id, index)
+		library = moveItem(library, { id, index })
 	}
 
 	function removeWidget(id: string) {
@@ -87,7 +87,7 @@
 			id="widgets"
 			{strategy}
 			class="widgets-board"
-			ondrop={({ item, result }) => dropOnGrid(item.id, result)}
+			ondrop={({ item, to }) => dropOnGrid(item.id, to.place)}
 		>
 			{#each widgets as widget, index (widget.id)}
 				<Draggable
@@ -114,7 +114,7 @@
 				id="library"
 				strategy={list()}
 				class="widgets-library"
-				ondrop={({ item, result }) => dropOnLibrary(item.id, result.index)}
+				ondrop={({ item, to }) => dropOnLibrary(item.id, to.place.index)}
 			>
 				{#each library as widget, index (widget.id)}
 					<Draggable id={widget.id} {index}>

@@ -39,13 +39,13 @@ describe('listZones tile the list', () => {
 
 	it('gives each insert index once, from 0 to the item count', () => {
 		const zones = listZones(column(COUNT), 'y', rect(0, 0, 100, 500), -1)
-		expect(zones.map((z) => z.target.index)).toEqual([0, 1, 2, 3, 4, 5, 6])
+		expect(zones.map((z) => z.place.index)).toEqual([0, 1, 2, 3, 4, 5, 6])
 	})
 
 	it('the zone of an index covers the boundary between its neighbours', () => {
 		const items = column(3)
 		const zones = listZones(items, 'y', rect(0, 0, 100, 400), -1)
-		const between = zones.find((z) => z.target.index === 1)
+		const between = zones.find((z) => z.place.index === 1)
 		const boundary = 25 + 5 + 30
 		expect(between?.rect.y).toBeLessThanOrEqual(boundary)
 		expect((between?.rect.y ?? 0) + (between?.rect.height ?? 0)).toBeGreaterThanOrEqual(
@@ -154,12 +154,12 @@ describe('gridZones invariants', () => {
 
 	it('every insert index is reachable for a full grid', () => {
 		const zones = gridZones(gridOf(3, 6), 'row', bounds, -1)
-		expect(new Set(zones.map((z) => z.target.index))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6]))
+		expect(new Set(zones.map((z) => z.place.index))).toEqual(new Set([0, 1, 2, 3, 4, 5, 6]))
 	})
 
 	it('with a dragged item the indexes run from 0 to count - 1', () => {
 		const zones = gridZones(gridOf(3, 6, 2), 'row', bounds, 2)
-		expect(new Set(zones.map((z) => z.target.index))).toEqual(new Set([0, 1, 2, 3, 4, 5]))
+		expect(new Set(zones.map((z) => z.place.index))).toEqual(new Set([0, 1, 2, 3, 4, 5]))
 	})
 
 	it('has no NaN or negative size in any zone', () => {
@@ -185,7 +185,7 @@ describe('gridZones invariants', () => {
 				point.y <= z.rect.y + z.rect.height
 		)
 		expect(hit.length).toBeGreaterThan(0)
-		expect(hit.every((z) => z.target.index === 4)).toBe(true)
+		expect(hit.every((z) => z.place.index === 4)).toBe(true)
 	})
 
 	it('items of different heights in one track still group into one row', () => {
@@ -202,7 +202,7 @@ describe('gridZones invariants', () => {
 	it('an empty grid gives one zone at index 0', () => {
 		const zones = gridZones([], 'row', bounds, -1)
 		expect(zones).toHaveLength(1)
-		expect(zones[0]?.target.index).toBe(0)
+		expect(zones[0]?.place.index).toBe(0)
 	})
 })
 
@@ -244,7 +244,7 @@ describe('cells zones', () => {
 				draggedIndex: dragged
 			})
 			const places = dragged === -1 ? COUNT + 1 : COUNT
-			expect(zones.map((z) => z.target.index)).toEqual(
+			expect(zones.map((z) => z.place.index)).toEqual(
 				Array.from({ length: places }, (_, i) => i)
 			)
 		})
@@ -257,7 +257,7 @@ describe('cells zones', () => {
 			bounds: rect(0, 0, 100, 400),
 			draggedIndex: 1
 		})
-		const middle = zones.find((z) => z.target.index === 1)
+		const middle = zones.find((z) => z.place.index === 1)
 		expect(middle?.rect.y).toBeLessThanOrEqual(STEP)
 		expect((middle?.rect.y ?? 0) + (middle?.rect.height ?? 0)).toBeGreaterThanOrEqual(STEP + 50)
 	})
@@ -265,14 +265,14 @@ describe('cells zones', () => {
 	it('grid gives one zone for each item, and one extra for a foreign drag', () => {
 		const bounds = rect(0, 0, 330, 200)
 		const own = gridCells({ items: cells(6, 3), flow: 'row', bounds, draggedIndex: 2 })
-		expect(own.map((z) => z.target.index)).toEqual([0, 1, 2, 3, 4, 5])
+		expect(own.map((z) => z.place.index)).toEqual([0, 1, 2, 3, 4, 5])
 		const foreign = gridCells({
 			items: cells(6, 3),
 			flow: 'row',
 			bounds,
 			draggedIndex: -1
 		})
-		expect(foreign.map((z) => z.target.index)).toEqual([0, 1, 2, 3, 4, 5, 6])
+		expect(foreign.map((z) => z.place.index)).toEqual([0, 1, 2, 3, 4, 5, 6])
 	})
 
 	it('grid zones do not overlap', () => {

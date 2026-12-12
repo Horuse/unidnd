@@ -1,10 +1,10 @@
 import type {
 	Direction,
+	IndexPlace,
 	ItemId,
 	Leave,
 	ListGeometry,
 	ListItem,
-	ListTarget,
 	Placement,
 	Rect,
 	Size,
@@ -36,18 +36,12 @@ export interface ListOptions {
 	 * strategy measures items each time, because the virtualizer can move them.
 	 */
 	count?: () => number
-	/**
-	 * Set it to `false` to lock the order. The items of the list cannot move inside it, and an item
-	 * from another container goes to the end. Any item can still leave the list. The default is
-	 * `true`.
-	 */
-	sortable?: boolean
 	/** Builds the drop zones. Default: `listCells`. */
 	zones?: ListGeometry
 }
 
 /** A sortable list. The drop result is the insert index in the list without the dragged item. */
-export function list(options: ListOptions = {}): Strategy<ListTarget, ListTarget> {
+export function list(options: ListOptions = {}): Strategy<IndexPlace> {
 	return {
 		kind: 'list',
 		virtualized: options.count !== undefined,
@@ -55,13 +49,12 @@ export function list(options: ListOptions = {}): Strategy<ListTarget, ListTarget
 	}
 }
 
-class ListSession implements StrategySession<ListTarget, ListTarget> {
+class ListSession implements StrategySession<IndexPlace> {
 	readonly #container: DomContainer
 	readonly #context: StrategyContext
 	readonly #axis: 'x' | 'y'
 	readonly #count: (() => number) | undefined
 	readonly #geometry: ListGeometry
-	readonly #locked: boolean
 	readonly #draggedIndex: number
 	readonly #step: number
 	readonly #mainSize: number
@@ -72,24 +65,19 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 		this.#axis = options.direction === 'horizontal' ? 'x' : 'y'
 		this.#count = options.count
 		this.#geometry = options.zones ?? listCells
-		this.#locked = options.sortable === false
 		const own = context.isOrigin ? this.#container.items.get(context.item.id) : undefined
 		this.#draggedIndex = own?.index ?? -1
 		this.#mainSize = this.#main(context.rect).size
 		this.#step = this.#mainSize + this.#gap()
 	}
 
-	origin(): ListTarget | null {
+	origin(): IndexPlace | null {
 		return this.#draggedIndex === -1 ? null : { index: this.#draggedIndex }
 	}
 
-	zones(): readonly Zone<ListTarget>[] {
+	zones(): readonly Zone<IndexPlace>[] {
 		const el = this.#container.element
 		const bounds = visibleBounds(el)
-		if (this.#locked) {
-			const target = { index: this.#draggedIndex === -1 ? this.#total() : this.#draggedIndex }
-			return [toViewportZone(el, this.#container.id, { target, rect: bounds })]
-		}
 		const items = this.#measure().filter((i) => intersects(i.rect, bounds))
 		const zones = this.#geometry({
 			items,
@@ -100,11 +88,11 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 		return zones.map((z) => toViewportZone(el, this.#container.id, z))
 	}
 
-	equals(a: ListTarget, b: ListTarget): boolean {
+	equals(a: IndexPlace, b: IndexPlace): boolean {
 		return a.index === b.index
 	}
 
-	placement(target: ListTarget | null): Placement | null {
+	placement(target: IndexPlace | null): Placement | null {
 		if (!target) return null
 		const all = this.#measure()
 		const others = all.filter((i) => i.id !== this.#context.item.id)
@@ -121,11 +109,19 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 					: this.#main(this.#emptyRect()).start
 		} else {
 			const prev = others[target.index - 1]
-			if (!prev) return null
-			const offset = shift.get(prev.id) ?? { x: 0, y: 0 }
-			const main = this.#main(prev.rect)
-			start =
-				main.start + (this.#axis === 'y' ? offset.y : offset.x) + main.size + this.#gap()
+			if (prev) {
+				const offset = shift.get(prev.id) ?? { x: 0, y: 0 }
+				const main = this.#main(prev.rect)
+				start =
+					main.start +
+					(this.#axis === 'y' ? offset.y : offset.x) +
+					main.size +
+					this.#gap()
+			} else {
+				const guess = this.#estimateStart(others, target.index)
+				if (guess === null) return null
+				start = guess
+			}
 		}
 
 		const rect: Rect =
@@ -135,20 +131,19 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 		return { rect: toViewportRect(this.#container.element, rect) }
 	}
 
-	displacement(target: ListTarget | null): ReadonlyMap<ItemId, Vector> {
+	displacement(target: IndexPlace | null): ReadonlyMap<ItemId, Vector> {
 		const items = this.#container.sortedItems().map((i) => ({ id: i.id, index: i.index }))
 		return listDisplacement(items, this.#axis, this.#step, this.#draggedIndex, target)
 	}
 
-	growth(target: ListTarget | null): Size | null {
-		if (!target || this.#context.isOrigin) return null
+	growth(target: IndexPlace | null): Size | null {
+		if (!target || this.#context.isOrigin || this.#count !== undefined) return null
 		return this.#axis === 'y'
 			? { width: 0, height: this.#step }
 			: { width: this.#step, height: 0 }
 	}
 
-	navigate(current: ListTarget | null, direction: Direction): ListTarget | null {
-		if (this.#locked) return this.#draggedIndex === -1 ? { index: this.#total() } : null
+	navigate(current: IndexPlace | null, direction: Direction): IndexPlace | null {
 		const count = this.#total() - (this.#draggedIndex === -1 ? 0 : 1) + 1
 		const from = current?.index ?? this.#draggedIndex
 		if (direction === 'home') return { index: 0 }
@@ -170,8 +165,9 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 		return !along
 	}
 
-	result(target: ListTarget): ListTarget {
-		return target
+	normalize(target: IndexPlace): IndexPlace {
+		const last = this.#total() - (this.#draggedIndex === -1 ? 0 : 1)
+		return { index: Math.max(0, Math.min(target.index, last)) }
 	}
 
 	/** The gap that the dragged item leaves. A slot closes it. */
@@ -210,6 +206,21 @@ class ListSession implements StrategySession<ListTarget, ListTarget> {
 				index: i.index,
 				rect: toContentRect(el, layoutRect(i.element))
 			}))
+	}
+
+	/**
+	 * The start of an item that the virtualizer did not render. It counts from the nearest rendered
+	 * item.
+	 */
+	#estimateStart(rendered: ListItem[], index: number): number | null {
+		if (this.#count === undefined) return null
+		let anchor: ListItem | undefined
+		for (const item of rendered) {
+			if (!anchor || Math.abs(item.index - index) < Math.abs(anchor.index - index))
+				anchor = item
+		}
+		if (!anchor) return null
+		return this.#main(anchor.rect).start + (index - anchor.index) * this.#step
 	}
 
 	/** Space between two items on the main axis. */

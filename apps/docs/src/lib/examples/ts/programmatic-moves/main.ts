@@ -55,7 +55,7 @@ export function mount(root: HTMLElement): () => void {
 		for (const [position, id] of order.entries()) {
 			const entry = items.get(id)
 			if (!entry) continue
-			entry.index = position
+			entry.options.index = position
 			host.append(entry.element)
 		}
 	}
@@ -82,10 +82,10 @@ export function mount(root: HTMLElement): () => void {
 		busy = true
 		refresh()
 		await dnd.animateItem(last.id, {
-			to: { containerId: 'moves-list', target: { index: last.from } },
+			to: { containerId: 'moves-list', place: { index: last.from } },
 			style: 'return'
 		})
-		order = moveItem(order, last.id, last.from)
+		order = moveItem(order, { id: last.id, index: last.from })
 		apply()
 		busy = false
 		refresh()
@@ -95,12 +95,11 @@ export function mount(root: HTMLElement): () => void {
 		void undo()
 	})
 
-	dnd.manager.events.on('drop', ({ item, target }) => {
-		const { result } = target
-		if (typeof result !== 'object' || result === null || !('index' in result)) return
-		if (typeof result.index !== 'number') return
+	dnd.manager.events.on('drop', ({ item, to }) => {
+		if (to.kind !== 'list') return
+		const { place } = to
 		history.push({ id: item.id, from: order.indexOf(item.id) })
-		order = moveItem(order, item.id, result.index)
+		order = moveItem(order, { id: item.id, index: place.index })
 		apply()
 		refresh()
 	})

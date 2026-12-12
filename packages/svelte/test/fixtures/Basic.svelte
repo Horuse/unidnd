@@ -1,8 +1,13 @@
 <script lang="ts">
-	import type { Announcements, DomDnd, DropEvent } from '@unidnd/dom'
+	import type {
+		Announcements,
+		DomContainerOptions,
+		DomDnd,
+		DropCheck,
+		DropEvent
+	} from '@unidnd/dom'
 
 	import { DndProvider, Draggable, Droppable, list } from '../../src/lib'
-	import type { DropInfo } from '../../src/lib'
 	import Status from './Status.svelte'
 
 	let {
@@ -11,6 +16,9 @@
 		disabled = false,
 		type,
 		accepts,
+		canDrop,
+		canDrag,
+		off = false,
 		announcements,
 		ondrop,
 		onprovider,
@@ -21,8 +29,11 @@
 		disabled?: boolean
 		type?: string
 		accepts?: string
+		canDrop?: (check: DropCheck) => boolean
+		canDrag?: DomContainerOptions['canDrag']
+		off?: boolean
 		announcements?: Announcements
-		ondrop?: (event: DropInfo<{ index: number }>) => void
+		ondrop?: (event: DropEvent) => void
 		onprovider?: (event: DropEvent) => void
 		showGhost?: boolean
 	} = $props()
@@ -33,7 +44,17 @@
 {/snippet}
 
 <DndProvider {dnd} {announcements} ondrop={onprovider} ghost={showGhost ? ghost : undefined}>
-	<Droppable id="list" strategy={list()} class="column" {ondrop} {accepts} data-testid="list">
+	<Droppable
+		id="list"
+		strategy={list()}
+		class="column"
+		{ondrop}
+		{accepts}
+		{canDrop}
+		{canDrag}
+		disabled={off}
+		data-testid="list"
+	>
 		{#each items as id, index (id)}
 			<Draggable {id} {index} {disabled} {type} class="card"><span>{id}</span></Draggable>
 		{/each}

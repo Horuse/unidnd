@@ -145,7 +145,12 @@ describe('sliding preview', () => {
 		const items = addList(dnd, 'a', 0, 5)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 140 }, { x: 0, y: 140 })
 		const [element] = placeholders()
 		expect(placeholders()).toHaveLength(1)
@@ -170,7 +175,12 @@ describe('sliding preview', () => {
 		if (!first || !(root instanceof HTMLElement)) throw new Error('no item')
 		rects.set(root, new DOMRect(0, 0, 100, 30))
 		root.style.overflowY = 'auto'
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		expect(placeholders()[0]?.style.clipPath).toBe('inset(0px 0px 20px 0px)')
 	})
 
@@ -179,7 +189,12 @@ describe('sliding preview', () => {
 		const items = addList(dnd, 'a', 0, 5)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 140 }, { x: 0, y: 140 })
 		await dnd.manager.drop()
 		await wait(20)
@@ -194,7 +209,12 @@ describe('preview', () => {
 		const first = items[0]
 		if (!first) throw new Error('no item')
 
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		expect(placeholders()).toHaveLength(1)
 		expect(placeholders()[0]?.style.opacity).toBe('1')
 
@@ -217,7 +237,12 @@ describe('preview', () => {
 		const items = addList(dnd, 'a', 0, 5)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 140 }, { x: 0, y: 140 })
 		await wait(30)
 
@@ -236,7 +261,12 @@ describe('preview', () => {
 		const items = addList(dnd, 'a', 0, 5)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 140 }, { x: 0, y: 140 })
 		await dnd.manager.drop()
 		await wait(20)
@@ -285,7 +315,12 @@ describe('slot collapse', () => {
 		const source = addList(dnd, 'a', 0, 4)
 		const first = source[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		expect(dnd.manager.operation.value?.sessions.get('a')?.leave?.()).toEqual({
 			item: 'a0',
 			axis: 'y',
@@ -309,7 +344,12 @@ describe('slot collapse', () => {
 		const next = source[1]
 		if (!first || !next) throw new Error('no item')
 
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 250, y: 70 }, { x: 200, y: 70 })
 		const operation = dnd.manager.operation.value
 		expect(operation?.over.value?.containerId).toBe('b')
@@ -341,7 +381,12 @@ describe('slot collapse', () => {
 		addList(dnd, 'b', 200, 2)
 		const first = source[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 250, y: 70 }, { x: 200, y: 70 })
 		await dnd.manager.drop()
 		await wait(30)
@@ -367,7 +412,12 @@ describe('slot collapse', () => {
 		addList(dnd, 'b', 200, 2)
 		const first = source[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 250, y: 70 }, { x: 200, y: 70 })
 		await dnd.manager.drop()
 		expect(calls).toEqual(['a0'])
@@ -382,7 +432,12 @@ describe('keyboard', () => {
 		addList(dnd, 'b', 200, 3)
 		const first = left[1]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 85 }, { x: 0, y: 60, width: 100, height: 50 }, 'keyboard')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 85 },
+			rect: { x: 0, y: 60, width: 100, height: 50 },
+			mode: 'keyboard'
+		})
 
 		dnd.navigate('right')
 		expect(dnd.manager.operation.value?.over.value?.containerId).toBe('b')
@@ -396,12 +451,17 @@ describe('keyboard', () => {
 		addList(dnd, 'b', 200, 2)
 		const last = left[1]
 		if (!last) throw new Error('no item')
-		dnd.start(last, { x: 50, y: 85 }, { x: 0, y: 60, width: 100, height: 50 }, 'keyboard')
+		dnd.start({
+			item: last,
+			pointer: { x: 50, y: 85 },
+			rect: { x: 0, y: 60, width: 100, height: 50 },
+			mode: 'keyboard'
+		})
 		dnd.navigate('down')
 		dnd.navigate('down')
 		expect(dnd.manager.operation.value?.over.value).toEqual({
 			containerId: 'a',
-			target: { index: 1 }
+			place: { index: 1 }
 		})
 	})
 })
@@ -498,7 +558,7 @@ describe('animateItem', () => {
 		const items = addList(dnd, 'a', 0, 3)
 		const events: string[] = []
 		dnd.manager.events.on('drop', () => events.push('drop'))
-		await dnd.animateItem('a0', { to: { containerId: 'a', target: { index: 2 } } })
+		await dnd.animateItem('a0', { to: { containerId: 'a', place: { index: 2 } } })
 		expect(dnd.isDragging()).toBe(false)
 		expect(events).toEqual([])
 		expect(placeholders()).toHaveLength(0)
@@ -511,7 +571,7 @@ describe('animateItem', () => {
 		const events: string[] = []
 		dnd.manager.events.on('drop', () => events.push('drop'))
 		await dnd.animateItem('a0', {
-			to: { containerId: 'a', target: { index: 1 } },
+			to: { containerId: 'a', place: { index: 1 } },
 			emitEvents: true
 		})
 		expect(events).toEqual(['drop'])
@@ -534,7 +594,12 @@ describe('animateLayout during a drop', () => {
 			)
 		})
 
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 80 }, { x: 0, y: 80 })
 		await dnd.manager.drop()
 		await wait(5)
@@ -553,7 +618,7 @@ describe('animateItem without events', () => {
 		for (const name of ['dragstart', 'dragover', 'beforedrop', 'drop', 'dragend'] as const) {
 			dnd.manager.events.on(name, () => events.push(name))
 		}
-		await dnd.animateItem('a0', { to: { containerId: 'a', target: { index: 2 } } })
+		await dnd.animateItem('a0', { to: { containerId: 'a', place: { index: 2 } } })
 		expect(events).toEqual([])
 	})
 })
@@ -616,10 +681,20 @@ describe('visual slots', () => {
 		const items = addList(dnd, 'a', 0, 3)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 130 }, { x: 0, y: 120 })
 		await dnd.manager.drop()
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		await dnd.manager.cancel()
 		expect(kinds).toEqual(['drop', 'cancel'])
 	})
@@ -653,7 +728,12 @@ describe('visual slots', () => {
 		const items = addList(dnd, 'a', 0, 3)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 130 }, { x: 0, y: 120 })
 		expect(document.querySelector('.unidnd-ghost')).toBeNull()
 		expect(placeholders()).toHaveLength(0)
@@ -674,7 +754,12 @@ describe('debug zones', () => {
 		const first = items[0]
 		if (!first) throw new Error('no item')
 		setDebugZones(true)
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 50, y: 140 }, { x: 0, y: 140 })
 		await wait(40)
 		expect(zoneBoxes('dbg-a').length).toBeGreaterThan(0)
@@ -693,7 +778,12 @@ describe('debug zones', () => {
 		const items = addList(dnd, 'dbg-b', 0, 4)
 		const first = items[0]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		await wait(40)
 		expect(zoneBoxes('dbg-b')).toHaveLength(0)
 	})
@@ -713,7 +803,12 @@ describe('placeholder shape', () => {
 			const inner = document.createElement('div')
 			inner.style.borderRadius = '20px'
 			first.content.append(inner)
-			dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+			dnd.start({
+				item: first,
+				pointer: { x: 50, y: 25 },
+				rect: { x: 0, y: 0, width: 100, height: 50 },
+				mode: 'pointer'
+			})
 			dnd.move({ x: 50, y: 140 }, { x: 0, y: 140 })
 			const [placeholder] = placeholders()
 			expect(placeholder?.style.getPropertyValue('--unidnd-radius')).toBe('20px')

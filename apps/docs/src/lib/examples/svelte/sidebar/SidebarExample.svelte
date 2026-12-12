@@ -71,8 +71,8 @@
 			strategy={list()}
 			accepts="category"
 			class="sidebar-categories"
-			ondrop={({ item, result }) =>
-				(categories = moveItem(categories, item.id, result.index))}
+			ondrop={({ item, to }) =>
+				(categories = moveItem(categories, { id: item.id, index: to.place.index }))}
 		>
 			{#each categories as category, categoryIndex (category.id)}
 				<Draggable id={category.id} index={categoryIndex} type="category">
@@ -115,13 +115,12 @@
 									strategy={list()}
 									accepts="channel"
 									class="sidebar-channels"
-									ondrop={({ item, result }) =>
-										(channels = moveBetween(
-											channels,
-											item.id,
-											category.id,
-											result.index
-										))}
+									ondrop={({ item, to }) =>
+										(channels = moveBetween(channels, {
+											id: item.id,
+											to: category.id,
+											index: to.place.index
+										}))}
 								>
 									{#each channels[category.id] ?? [] as channel, channelIndex (channel.id)}
 										<Draggable

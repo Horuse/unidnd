@@ -7,7 +7,14 @@ import type { Over } from './operation'
 import { DragOperation } from './operation'
 import type { Signal } from './state'
 import { batch, signal } from './state'
-import type { StrategySession } from './strategy'
+import type {
+	AcceptCheck,
+	DragCheck,
+	DropCheck,
+	DropFrom,
+	DropTo,
+	StrategySession
+} from './strategy'
 import type {
 	Container,
 	ContainerId,
@@ -21,8 +28,8 @@ import type {
 
 export interface DropEvent {
 	readonly item: ItemInfo
-	readonly source: { readonly containerId: ContainerId; readonly target: unknown }
-	readonly target: { readonly containerId: ContainerId; readonly result: unknown }
+	readonly from: DropFrom
+	readonly to: DropTo
 }
 
 export interface DndEvents {
@@ -30,6 +37,7 @@ export interface DndEvents {
 	dragover: { readonly operation: DragOperation; readonly over: Over | null }
 	beforedrop: DropEvent
 	beforecancel: { readonly operation: DragOperation }
+	cancel: { readonly operation: DragOperation }
 	drop: DropEvent
 	dragend: { readonly operation: DragOperation; readonly drop: DropEvent | null }
 }
@@ -47,6 +55,11 @@ export interface StartInput {
 	pointer: Point
 	/** Viewport rect of the item. */
 	rect: Rect
+}
+
+export interface SilentOptions {
+	/** `true` runs no event. */
+	silent?: boolean
 }
 
 export interface ManagerOptions {
@@ -111,16 +124,27 @@ export class DragManager {
 	}
 
 	/** Starts a drag. Returns `null` when the item is not known or is disabled, or a drag is active. */
-	start(input: StartInput, silent = false): DragOperation | null {
+	start(input: StartInput, options: SilentOptions = {}): DragOperation | null {
 		if (this.operation.peek()) return null
 		const item = this.#items.get(input.itemId)
 		if (!item || item.disabled()) return null
 
 		const originContainerId = item.containerId()
 		const info: ItemInfo = { id: item.id, type: item.type, data: item.data }
+		const origins = this.#containers.get(originContainerId)
+		if (origins?.disabled()) return null
+		const permission = origins?.canDrag?.(this.#dragCheck(info, originContainerId, null))
+		if (permission === false) return null
 		const sessions = new Map<ContainerId, StrategySession>()
+		const home = origins
+			? this.#sessionFor(origins, info, input.rect, originContainerId, null)
+			: null
+		const start = home?.origin() ?? null
 		for (const container of this.#containers.values()) {
-			const session = this.#sessionFor(container, info, input.rect, originContainerId)
+			const session =
+				container.id === originContainerId
+					? home
+					: this.#sessionFor(container, info, input.rect, originContainerId, start)
 			if (session) sessions.set(container.id, session)
 		}
 
@@ -133,9 +157,9 @@ export class DragManager {
 		})
 		const origin = sessions.get(originContainerId)?.origin() ?? null
 		if (origin !== null)
-			operation.over.value = { containerId: originContainerId, target: origin }
+			operation.over.value = { containerId: originContainerId, place: origin }
 		this.operation.value = operation
-		if (!silent) this.events.emit('dragstart', { operation })
+		if (!options.silent) this.events.emit('dragstart', { operation })
 		return operation
 	}
 
@@ -181,18 +205,50 @@ export class DragManager {
 		const containerId = over?.containerId ?? operation.originContainerId
 		const session = operation.sessions.get(containerId)
 		if (!session) return false
-		const current = over?.containerId === containerId ? over.target : null
-		const next = session.navigate(current, direction)
+		const current = over?.containerId === containerId ? over.place : null
+		const pinned = this.#pinned(operation, containerId)
+		if (pinned !== null) {
+			if (current !== null && session.equals(current, pinned)) return false
+			if (!this.#allows(operation, containerId, pinned)) return false
+			this.#setOver(operation, { containerId, place: pinned })
+			return true
+		}
+		let next = session.navigate(current, direction)
+		for (let step = 0; next !== null && !this.#allows(operation, containerId, next); step++) {
+			if (step >= session.zones().length) return false
+			next = session.navigate(next, direction)
+		}
 		if (next === null) return false
-		this.#setOver(operation, { containerId, target: next })
+		this.#setOver(operation, { containerId, place: next })
 		return true
 	}
 
-	/** Sets the target without a pointer, for example to move the drag to another container. */
-	moveTo(containerId: ContainerId, target: unknown, silent = false): void {
+	/**
+	 * Sets the place without a pointer, for example to move the drag to another container. Returns
+	 * `false` when the container cannot take the item there.
+	 */
+	moveTo(containerId: ContainerId, place: unknown, options: SilentOptions = {}): boolean {
 		const operation = this.#active()
-		if (!operation?.sessions.has(containerId)) return
-		this.#setOver(operation, { containerId, target }, silent)
+		if (!operation) return false
+		const placed = this.#resolvePlace(operation, containerId, place)
+		if (placed === null) return false
+		this.#setOver(operation, { containerId, place: placed }, options.silent)
+		return true
+	}
+
+	/** Tells if `moveTo` accepts the place. */
+	canMoveTo(containerId: ContainerId, place: unknown): boolean {
+		const operation = this.#active()
+		return !!operation && this.#resolvePlace(operation, containerId, place) !== null
+	}
+
+	/** The place that a container takes for a given one, or `null` when its rules reject it. */
+	#resolvePlace(operation: DragOperation, containerId: ContainerId, place: unknown): unknown {
+		const session = operation.sessions.get(containerId)
+		if (!session) return null
+		const given = session.normalize?.(place) ?? place
+		const placed = this.#pinned(operation, containerId) ?? given
+		return this.#allows(operation, containerId, placed) ? placed : null
 	}
 
 	/** Ends the drag at once, without animation or events. */
@@ -215,14 +271,19 @@ export class DragManager {
 			return
 		}
 
-		const event: DropEvent = {
+		const destination = this.#containers.get(over.containerId)
+		// The strategies of the user add the `kind` types, so the manager cannot know them.
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		const event = {
 			item: operation.item,
-			source: {
-				containerId: operation.originContainerId,
-				target: operation.sessions.get(operation.originContainerId)?.origin() ?? null
-			},
-			target: { containerId: over.containerId, result: session.result(over.target) }
-		}
+			from: this.#check(operation).from,
+			to: {
+				kind: destination?.strategy().kind,
+				containerId: over.containerId,
+				place: over.place,
+				data: destination?.data
+			}
+		} as DropEvent
 
 		operation.status.value = 'dropping'
 		this.events.emit('beforedrop', event)
@@ -251,10 +312,11 @@ export class DragManager {
 		this.events.emit('beforecancel', { operation })
 		const origin = operation.sessions.get(operation.originContainerId)?.origin() ?? null
 		operation.over.value =
-			origin === null ? null : { containerId: operation.originContainerId, target: origin }
+			origin === null ? null : { containerId: operation.originContainerId, place: origin }
 		try {
 			await this.animator?.cancel(operation)
 		} finally {
+			this.events.emit('cancel', { operation })
 			this.#finish(operation, null)
 		}
 	}
@@ -274,11 +336,23 @@ export class DragManager {
 		container: Container,
 		item: ItemInfo,
 		rect: Rect,
-		originContainerId: ContainerId
+		originContainerId: ContainerId,
+		start: unknown
 	): StrategySession | null {
 		if (container.ready && !container.ready()) return null
 		const isOrigin = container.id === originContainerId
-		if (!isOrigin && (container.disabled() || !container.accepts(item))) return null
+		if (!isOrigin) {
+			if (container.disabled()) return null
+			const drag = this.#dragCheck(item, originContainerId, start)
+			if (
+				!container.accepts({
+					...drag,
+					to: { containerId: container.id, data: container.data }
+				})
+			)
+				return null
+			if (this.#containers.get(originContainerId)?.canDrag?.(drag) === 'inside') return null
+		}
 		return container.strategy().createSession({
 			container,
 			item,
@@ -305,7 +379,8 @@ export class DragManager {
 			container,
 			operation.item,
 			operation.initialRect,
-			operation.originContainerId
+			operation.originContainerId,
+			operation.sessions.get(operation.originContainerId)?.origin() ?? null
 		)
 		if (session) operation.addSession(container.id, session)
 	}
@@ -331,12 +406,14 @@ export class DragManager {
 		const tried = new Set<ContainerId>()
 		const attempt = (containerId: ContainerId, session: StrategySession): boolean => {
 			tried.add(containerId)
-			const zones = session.zones()
+			const zones = this.#zones(operation, containerId, session).filter((zone) =>
+				this.#allows(operation, containerId, zone.place)
+			)
 			if (zones.length === 0) return false
 			const algorithm = this.#containers.get(containerId)?.collision() ?? this.collision
 			const hit: Zone | null = algorithm({ zones, pointer, ghost })
 			if (!hit) return false
-			this.#setOver(operation, { containerId, target: hit.target })
+			this.#setOver(operation, { containerId, place: hit.place })
 			return true
 		}
 
@@ -348,6 +425,67 @@ export class DragManager {
 			if (!tried.has(containerId) && attempt(containerId, session)) return
 		}
 		this.#setOver(operation, null)
+	}
+
+	/** The zones of a container. With a fixed place, the whole container is one zone. */
+	#zones(
+		operation: DragOperation,
+		containerId: ContainerId,
+		session: StrategySession
+	): readonly Zone[] {
+		const pinned = this.#pinned(operation, containerId)
+		if (pinned === null) return session.zones()
+		const rect = this.#containers.get(containerId)?.bounds()
+		if (rect) return [{ containerId, place: pinned, rect }]
+		return session.zones().map((zone) => Object.assign({}, zone, { place: pinned }))
+	}
+
+	/** The place that the `placeAt` rule of a container gives, or `null`. */
+	#pinned(operation: DragOperation, containerId: ContainerId): unknown {
+		const container = this.#containers.get(containerId)
+		const session = operation.sessions.get(containerId)
+		if (!container?.placeAt || !session) return null
+		const input = { ...this.#ruleCheck(operation, container), origin: session.origin() }
+		const place = container.placeAt(input) ?? null
+		return place === null ? null : (session.normalize?.(place) ?? place)
+	}
+
+	#dragCheck(item: ItemInfo, originContainerId: ContainerId, place: unknown): DragCheck {
+		const origin = this.#containers.get(originContainerId)
+		// The strategies of the user add the `kind` types, so the manager cannot know them.
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		return {
+			item,
+			from: {
+				kind: origin?.strategy().kind,
+				containerId: originContainerId,
+				place,
+				data: origin?.data
+			}
+		} as DragCheck
+	}
+
+	#check(operation: DragOperation): DragCheck {
+		const place = operation.sessions.get(operation.originContainerId)?.origin() ?? null
+		return this.#dragCheck(operation.item, operation.originContainerId, place)
+	}
+
+	#ruleCheck(operation: DragOperation, container: Container): AcceptCheck {
+		return {
+			...this.#check(operation),
+			to: { containerId: container.id, data: container.data }
+		}
+	}
+
+	/** Applies the `canDrop` rule of a container. The start place of the item always passes. */
+	#allows(operation: DragOperation, containerId: ContainerId, place: unknown): boolean {
+		const container = this.#containers.get(containerId)
+		const session = operation.sessions.get(containerId)
+		if (!container?.canDrop || !session) return true
+		const origin = session.origin()
+		if (origin !== null && session.equals(origin, place)) return true
+		const input: DropCheck = { ...this.#ruleCheck(operation, container), place }
+		return container.canDrop(input)
 	}
 
 	#setOver(operation: DragOperation, next: Over | null, silent = false): void {
@@ -362,5 +500,5 @@ function sameOver(operation: DragOperation, a: Over | null, b: Over | null): boo
 	if (a === null || b === null) return a === b
 	if (a.containerId !== b.containerId) return false
 	const session = operation.sessions.get(a.containerId)
-	return session ? session.equals(a.target, b.target) : false
+	return session ? session.equals(a.place, b.place) : false
 }

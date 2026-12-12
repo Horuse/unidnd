@@ -58,7 +58,7 @@ export function mountDebugZones({ operation }: SlotContext): () => void {
 		for (const [containerId, session] of operation.sessions) {
 			for (const zone of session.zones()) {
 				const active =
-					over?.containerId === containerId && session.equals(over.target, zone.target)
+					over?.containerId === containerId && session.equals(over.place, zone.place)
 				const color = active ? '#22c55e' : '#f43f5e'
 				const box = document.createElement('div')
 				box.className = 'unidnd-debug-zone'
@@ -66,8 +66,8 @@ export function mountDebugZones({ operation }: SlotContext): () => void {
 					? ''
 					: `border:1px dashed ${color};background:${active ? 'rgba(34,197,94,0.18)' : 'rgba(244,63,94,0.08)'};`
 				box.style.cssText = `position:absolute;box-sizing:border-box;left:${zone.rect.x}px;top:${zone.rect.y}px;width:${zone.rect.width}px;height:${zone.rect.height}px;${outline}font:10px/1.2 monospace;color:${color};overflow:hidden`
-				box.title = `${containerId} ${JSON.stringify(zone.target)}`
-				box.textContent = label(zone.target)
+				box.title = `${containerId} ${JSON.stringify(zone.place)}`
+				box.textContent = label(zone.place)
 				if (zone.path) box.prepend(shapeSvg(zone.path, color, active))
 				boxes.push(box)
 			}

@@ -48,16 +48,21 @@ describe('freeGrid()', () => {
 
 		const dropped: unknown[] = []
 		dnd.manager.events.on('drop', (e) => {
-			dropped.push(e.target.result)
+			dropped.push(e.to.place)
 		})
 
 		const a = doms[0]
 		if (!a) throw new Error('no item')
-		dnd.start(a, { x: 50, y: 50 }, { x: 0, y: 0, width: 100, height: 100 }, 'pointer')
+		dnd.start({
+			item: a,
+			pointer: { x: 50, y: 50 },
+			rect: { x: 0, y: 0, width: 100, height: 100 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 150, y: 50 }, { x: 100, y: 0 })
 
 		const operation = dnd.manager.operation.value
-		expect(operation?.over.value?.target).toEqual({ col: 1, row: 0 })
+		expect(operation?.over.value?.place).toEqual({ col: 1, row: 0 })
 		expect(operation?.displacement.value.get('b')).toEqual({ x: 100, y: 0 })
 
 		await dnd.manager.drop()

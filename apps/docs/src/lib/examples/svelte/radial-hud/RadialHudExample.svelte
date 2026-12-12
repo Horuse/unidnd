@@ -54,7 +54,7 @@
 			ring = ring.toSpliced(index, 0, tile)
 			return
 		}
-		ring = moveItem(ring, id, index)
+		ring = moveItem(ring, { id, index })
 	}
 </script>
 
@@ -71,7 +71,7 @@
 			strategy={radial()}
 			class="hud-ring"
 			style="width:{SIZE}px;height:{SIZE}px"
-			ondrop={({ item, result }) => toRing(item.id, result.index)}
+			ondrop={({ item, to }) => toRing(item.id, to.place.index)}
 		>
 			{#each ring as item, index (item.id)}
 				<Draggable
@@ -94,7 +94,7 @@
 			id="tray"
 			strategy={list({ direction: 'horizontal' })}
 			class="hud-tray"
-			ondrop={({ item, result }) => toTray(item.id, result.index)}
+			ondrop={({ item, to }) => toTray(item.id, to.place.index)}
 		>
 			{#each tray as item, index (item.id)}
 				<Draggable id={item.id} {index}>

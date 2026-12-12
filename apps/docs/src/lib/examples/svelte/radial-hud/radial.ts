@@ -2,8 +2,8 @@ import {
 	asDomContainer,
 	type Direction,
 	type DomContainer,
+	type IndexPlace,
 	layoutRect,
-	type ListTarget,
 	type Placement,
 	type Point,
 	type Rect,
@@ -25,14 +25,14 @@ export interface RadialOptions {
  * the center of the container. The drop result is the insert index in the ring without the dragged
  * item.
  */
-export function radial(options: RadialOptions = {}): Strategy<ListTarget, ListTarget> {
+export function radial(options: RadialOptions = {}): Strategy<IndexPlace> {
 	return {
 		kind: 'radial',
 		createSession: (context) => new RadialSession(context, options.start ?? -Math.PI / 2)
 	}
 }
 
-class RadialSession implements StrategySession<ListTarget, ListTarget> {
+class RadialSession implements StrategySession<IndexPlace> {
 	readonly #container: DomContainer
 	readonly #context: StrategyContext
 	readonly #start: number
@@ -85,11 +85,11 @@ class RadialSession implements StrategySession<ListTarget, ListTarget> {
 		}
 	}
 
-	origin(): ListTarget | null {
+	origin(): IndexPlace | null {
 		return this.#draggedIndex === -1 ? null : { index: this.#draggedIndex }
 	}
 
-	zones(): readonly Zone<ListTarget>[] {
+	zones(): readonly Zone<IndexPlace>[] {
 		const count = this.#slotCount()
 		const box = this.#box
 		const step = (Math.PI * 2) / count
@@ -108,7 +108,7 @@ class RadialSession implements StrategySession<ListTarget, ListTarget> {
 					: `M${local(this.#center)}L${local(onCircle(from))}A${this.#outer} ${this.#outer} 0 ${step > Math.PI ? 1 : 0} 1 ${local(onCircle(to))}z`
 			return {
 				containerId: this.#container.id,
-				target: { index },
+				place: { index },
 				rect: box,
 				path,
 				contains: (p: Point) => {
@@ -122,18 +122,18 @@ class RadialSession implements StrategySession<ListTarget, ListTarget> {
 		})
 	}
 
-	equals(a: ListTarget, b: ListTarget): boolean {
+	equals(a: IndexPlace, b: IndexPlace): boolean {
 		return a.index === b.index
 	}
 
-	placement(target: ListTarget | null): Placement | null {
+	placement(target: IndexPlace | null): Placement | null {
 		if (!target) return null
 		const { width, height } = this.#context.rect
 		const slot = this.#slot(target.index, this.#slotCount())
 		return { rect: { x: slot.x - width / 2, y: slot.y - height / 2, width, height } }
 	}
 
-	displacement(target: ListTarget | null): ReadonlyMap<string, Vector> {
+	displacement(target: IndexPlace | null): ReadonlyMap<string, Vector> {
 		const count = target || this.#draggedIndex === -1 ? this.#slotCount() : this.#others.length
 		const out = new Map<string, Vector>()
 		this.#others.forEach(({ id, center }, j) => {
@@ -148,7 +148,7 @@ class RadialSession implements StrategySession<ListTarget, ListTarget> {
 		return null
 	}
 
-	navigate(current: ListTarget | null, direction: Direction): ListTarget | null {
+	navigate(current: IndexPlace | null, direction: Direction): IndexPlace | null {
 		const count = this.#slotCount()
 		const from = current?.index ?? this.#draggedIndex
 		if (direction === 'home') return { index: 0 }
@@ -162,10 +162,6 @@ class RadialSession implements StrategySession<ListTarget, ListTarget> {
 
 	leavesContainer(): boolean {
 		return false
-	}
-
-	result(target: ListTarget): ListTarget {
-		return target
 	}
 
 	leave(): null {

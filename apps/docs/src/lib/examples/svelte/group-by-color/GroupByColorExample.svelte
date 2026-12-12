@@ -73,8 +73,12 @@
 						strategy={list()}
 						class="group-cards"
 						style="border-color: {COLORS[id].value}"
-						ondrop={({ item, result }) =>
-							(columns = moveBetween(columns, item.id, id, result.index))}
+						ondrop={({ item, to }) =>
+							(columns = moveBetween(columns, {
+								id: item.id,
+								to: id,
+								index: to.place.index
+							}))}
 					>
 						{#each columns[id] as task, index (task.id)}
 							<Draggable class="unidnd-item" id={task.id} {index}>

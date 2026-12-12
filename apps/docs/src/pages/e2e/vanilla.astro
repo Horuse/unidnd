@@ -30,16 +30,17 @@ import '../../styles/global.css'
 				dnd.addItem(container, item)
 			}
 
-			dnd.manager.events.on('drop', ({ item, target }) => {
+			dnd.manager.events.on('drop', ({ item, to }) => {
 				const moved = items.get(item.id)
 				if (!moved) return
-				const { index } = target.result as { index: number }
+				if (to.kind !== 'list') return
+				const { index } = to.place
 				const slots = [...root.children].filter((slot) => slot !== moved.element)
 				slots.splice(index, 0, moved.element)
 				root.replaceChildren(...slots)
 				for (const [position, slot] of slots.entries()) {
 					const entry = items.get((slot as HTMLElement).dataset.id ?? '')
-					if (entry) entry.index = position
+					if (entry) entry.options.index = position
 				}
 			})
 		</script>

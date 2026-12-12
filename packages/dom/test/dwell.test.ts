@@ -21,7 +21,12 @@ function setup() {
 	target.getBoundingClientRect = () => new DOMRect(200, 0, 100, 40)
 	document.body.append(target)
 	const begin = () =>
-		dnd.start(item, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 	return { dnd, target, begin }
 }
 

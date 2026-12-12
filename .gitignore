@@ -7,3 +7,5 @@ build
 coverage
 .DS_Store
 *.log
+test-results
+playwright-report

@@ -8,8 +8,7 @@ const idOf = (item: Identified): string => (typeof item === 'string' ? item : it
  */
 export function moveItem<T extends Identified>(
 	items: readonly T[],
-	id: string,
-	index: number
+	{ id, index }: { id: string; index: number }
 ): T[] {
 	const from = items.findIndex((item) => idOf(item) === id)
 	const moved = items[from]
@@ -25,9 +24,7 @@ export function moveItem<T extends Identified>(
  */
 export function moveBetween<T extends { id: string }>(
 	containers: Readonly<Record<string, readonly T[]>>,
-	id: string,
-	to: string,
-	index: number
+	{ id, to, index }: { id: string; to: string; index: number }
 ): Record<string, T[]> {
 	const next: Record<string, T[]> = {}
 	let moved: T | undefined

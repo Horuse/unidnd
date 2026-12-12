@@ -5,6 +5,7 @@ import { DomDnd } from '@unidnd/dom'
 import { flushSync, mount, unmount } from 'svelte'
 
 import { defaultAnnouncements } from '../src/lib/announcements'
+import { useDndOf } from '../src/lib/use-dnd'
 import Basic from './fixtures/Basic.svelte'
 import Bound from './fixtures/Bound.svelte'
 import Two from './fixtures/Two.svelte'
@@ -69,8 +70,8 @@ describe('two droppables', () => {
 		expect(right).toEqual([
 			{
 				item: { id: 'a', type: undefined, data: undefined },
-				result: { index: 1 },
-				source: { containerId: 'left', target: { index: 0 } }
+				from: { kind: 'list', containerId: 'left', place: { index: 0 }, data: undefined },
+				to: { kind: 'list', containerId: 'right', place: { index: 1 }, data: undefined }
 			}
 		])
 	})
@@ -126,36 +127,53 @@ describe('useDnd', () => {
 		expect(size()).toBe('0')
 		key(first, 'Escape')
 	})
+
+	it('gives the dragged item and the container under the drag', async () => {
+		const dnd = make()
+		apps.push(mount(Basic, { target: document.body, props: { dnd } }))
+		flushSync()
+		const first = document.querySelector<HTMLElement>('[data-unidnd-item="a"]')
+		if (!first) throw new Error('no item')
+		const state = useDndOf(dnd)
+		expect(state.item.current).toBeNull()
+		expect(state.over.current).toBeNull()
+		key(first, ' ')
+		expect(state.item.current?.id).toBe('a')
+		expect(state.over.current?.containerId).toBeDefined()
+		key(first, 'Escape')
+		await new Promise((resolve) => setTimeout(resolve, 50))
+		expect(state.over.current).toBeNull()
+	})
 })
 
 describe('defaultAnnouncements', () => {
 	const item = { id: 'card-1', type: undefined, data: undefined }
 
 	it('names the item at the start', () => {
-		expect(defaultAnnouncements.onDragStart({ item, containerId: 'todo' })).toBe(
+		expect(defaultAnnouncements.ondragstart({ item, containerId: 'todo' })).toBe(
 			'Started dragging item card-1.'
 		)
 	})
 
 	it('reads an index target as a position', () => {
 		expect(
-			defaultAnnouncements.onDragOver({ item, containerId: 'todo', target: { index: 3 } })
+			defaultAnnouncements.ondragover({ item, containerId: 'todo', place: { index: 3 } })
 		).toBe('Item card-1 is over todo at position 4.')
 	})
 
 	it('reads a grid target as a column and a row', () => {
 		expect(
-			defaultAnnouncements.onDragOver({
+			defaultAnnouncements.ondragover({
 				item,
 				containerId: 'grid',
-				target: { col: 2, row: 5 }
+				place: { col: 2, row: 5 }
 			})
 		).toBe('Item card-1 is over grid at column 3, row 6.')
 	})
 
 	it('says nothing about a target that it does not know', () => {
-		for (const target of [true, null, undefined, 'x', 4, {}]) {
-			expect(defaultAnnouncements.onDragOver({ item, containerId: 'zone', target })).toBe(
+		for (const place of [true, null, undefined, 'x', 4, {}]) {
+			expect(defaultAnnouncements.ondragover({ item, containerId: 'zone', place })).toBe(
 				'Item card-1 is over zone.'
 			)
 		}
@@ -163,16 +181,16 @@ describe('defaultAnnouncements', () => {
 
 	it('names the container and the place of a drop', () => {
 		expect(
-			defaultAnnouncements.onDrop({
+			defaultAnnouncements.ondrop({
 				item,
-				source: { containerId: 'a', target: { index: 0 } },
-				target: { containerId: 'b', result: { index: 1 } }
+				from: { kind: 'list', containerId: 'a', place: { index: 0 }, data: undefined },
+				to: { kind: 'list', containerId: 'b', place: { index: 1 }, data: undefined }
 			})
 		).toBe('Dropped item card-1 into b at position 2.')
 	})
 
 	it('names the item of a cancel', () => {
-		expect(defaultAnnouncements.onCancel({ item })).toBe('Dragging card-1 was cancelled.')
+		expect(defaultAnnouncements.oncancel({ item })).toBe('Dragging card-1 was cancelled.')
 	})
 })
 

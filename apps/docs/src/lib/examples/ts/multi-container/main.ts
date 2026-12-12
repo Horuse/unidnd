@@ -63,28 +63,22 @@ export function mount(root: HTMLElement): () => void {
 		}
 	}
 
-	dnd.manager.events.on('drop', ({ item, source, target }) => {
-		const { result } = target
-		if (
-			typeof result !== 'object' ||
-			result === null ||
-			!('index' in result) ||
-			typeof result.index !== 'number'
-		)
-			return
-		const { index } = result
+	dnd.manager.events.on('drop', ({ item, from, to }) => {
+		if (to.kind !== 'list') return
+		const { place } = to
+		const { index } = place
 		const entry = items.get(item.id)
-		const destination = containers.get(target.containerId)
-		if (entry && destination && source.containerId !== target.containerId) {
+		const destination = containers.get(to.containerId)
+		if (entry && destination && from.containerId !== to.containerId) {
 			removers.get(item.id)?.()
 			removers.set(item.id, dnd.addItem(destination, entry))
 		}
-		columns = moveBetween(columns, item.id, target.containerId, index)
+		columns = moveBetween(columns, { id: item.id, to: to.containerId, index })
 		for (const [columnId, cards] of Object.entries(columns)) {
 			for (const [position, card] of cards.entries()) {
 				const moved = items.get(card.id)
 				if (!moved) continue
-				moved.index = position
+				moved.options.index = position
 				hosts.get(columnId)?.append(moved.element)
 			}
 		}

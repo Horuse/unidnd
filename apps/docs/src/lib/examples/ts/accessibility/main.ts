@@ -90,7 +90,7 @@ function createBoard(
 					removers.get(card.id)?.()
 					removers.set(card.id, dnd.addItem(container, item))
 				}
-				item.index = position
+				item.options.index = position
 				hosts.get(columnId)?.append(item.element)
 			}
 		}
@@ -105,7 +105,7 @@ function createBoard(
 		},
 		place,
 		move(id, to, index) {
-			board.columns = moveBetween(board.columns, id, to, index)
+			board.columns = moveBetween(board.columns, { id, to, index })
 			place()
 		},
 		element: (id) => items.get(id)?.content
@@ -173,7 +173,7 @@ export function mount(root: HTMLElement): () => void {
 	dnd.manager.events.on('dragover', ({ operation, over }) => {
 		if (!over) return
 		say(
-			`"${labelOf(operation.item.id)}" is over ${TITLES[over.containerId] ?? over.containerId}, position ${position(over.target)}.`
+			`"${labelOf(operation.item.id)}" is over ${TITLES[over.containerId] ?? over.containerId}, position ${position(over.place)}.`
 		)
 	})
 	dnd.manager.events.on('dragend', ({ operation, drop }) => {
@@ -181,11 +181,10 @@ export function mount(root: HTMLElement): () => void {
 		say(drop ? `Dropped "${label}".` : `Cancelled moving "${label}".`)
 	})
 
-	dnd.manager.events.on('drop', ({ item, target }) => {
-		const { result } = target
-		if (typeof result !== 'object' || result === null || !('index' in result)) return
-		if (typeof result.index !== 'number') return
-		board.move(item.id, target.containerId, result.index)
+	dnd.manager.events.on('drop', ({ item, to }) => {
+		if (to.kind !== 'list') return
+		const { place } = to
+		board.move(item.id, to.containerId, place.index)
 	})
 
 	return () => {

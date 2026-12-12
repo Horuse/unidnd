@@ -50,16 +50,16 @@
 
 <DndProvider
 	{dnd}
-	onbeforedrop={({ item, target }) => {
+	onbeforedrop={({ item, to }) => {
 		arrived = item.id
-		landing = target.containerId === 'nap' ? 'sleepy' : (friendOf(item.id)?.mood ?? 'happy')
+		landing = to.containerId === 'nap' ? 'sleepy' : (friendOf(item.id)?.mood ?? 'happy')
 	}}
 	ondragstart={() => {
 		landing = null
 		arrived = null
 	}}
 	ondragover={({ over }) => {
-		const target = over?.target
+		const target = over?.place
 		const index =
 			target && typeof target === 'object' && 'index' in target ? Number(target.index) : -1
 		startled = over?.containerId === 'play' ? (zones.play[index]?.id ?? null) : null
@@ -85,8 +85,8 @@
 			id="play"
 			{strategy}
 			class="zone"
-			ondrop={({ item, result }) => {
-				zones = moveBetween(zones, item.id, 'play', result.index)
+			ondrop={({ item, to }) => {
+				zones = moveBetween(zones, { id: item.id, to: 'play', index: to.place.index })
 			}}
 		>
 			{#each zones.play ?? [] as friend, index (friend.id)}
@@ -105,8 +105,8 @@
 			id="nap"
 			{strategy}
 			class="zone nap"
-			ondrop={({ item, result }) => {
-				zones = moveBetween(zones, item.id, 'nap', result.index)
+			ondrop={({ item, to }) => {
+				zones = moveBetween(zones, { id: item.id, to: 'nap', index: to.place.index })
 			}}
 		>
 			{#each zones.nap ?? [] as friend, index (friend.id)}

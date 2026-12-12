@@ -30,7 +30,12 @@ describe('scroll position after a drop', () => {
 		dnd.addItem(container, item)
 		root.scrollTop = 40
 		root.scrollLeft = 15
-		dnd.start(item, { x: 5, y: 5 }, { x: 0, y: 0, width: 10, height: 10 }, 'pointer')
+		dnd.start({
+			item,
+			pointer: { x: 5, y: 5 },
+			rect: { x: 0, y: 0, width: 10, height: 10 },
+			mode: 'pointer'
+		})
 		await dnd.manager.drop()
 		await wait(30)
 		expect(root.scrollTop).toBe(40)

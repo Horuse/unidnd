@@ -1,10 +1,14 @@
 import type {
+	AcceptCheck,
 	CollisionAlgorithm,
 	Container,
 	ContainerId,
+	DragCheck,
+	DragPermission,
+	DropCheck,
 	Item,
 	ItemId,
-	ItemInfo,
+	PlaceCheck,
 	Rect,
 	Strategy
 } from '@unidnd/core'
@@ -12,6 +16,7 @@ import type {
 import type { ResolvedAnimationConfig } from './animation/config'
 import { DEFAULT_ANIMATION_CONFIG } from './animation/config'
 import { viewportRect } from './measure'
+import type { Offscreen } from './offscreen'
 
 export interface DomItemOptions {
 	id: ItemId
@@ -21,35 +26,60 @@ export interface DomItemOptions {
 	content?: HTMLElement
 	/** The element that starts a drag. The default is `content`. */
 	handle?: HTMLElement
-	index?: number
+	/** The position of the item in its container. Required. */
+	index: number
 	type?: string
 	data?: Record<string, unknown>
 	disabled?: boolean
+	offscreen?: Offscreen
 }
 
-/** A draggable item that has DOM elements. Adapters change its fields when props change. */
+export interface DomItemSettings {
+	index: number
+	type: string | undefined
+	data: Record<string, unknown> | undefined
+	disabled: boolean
+	/** Overrides the setting of the container and of the provider for this item. */
+	offscreen?: Offscreen
+}
+
+/** A draggable item that has DOM elements. Adapters change `options` when props change. */
 export class DomItem implements Item {
 	readonly id: ItemId
 	element: HTMLElement
 	content: HTMLElement
 	handle: HTMLElement
-	index: number
-	type: string | undefined
-	data: Record<string, unknown> | undefined
-	isDisabled: boolean
+	options: DomItemSettings
 	container: DomContainer | null = null
 	#marked: HTMLElement | undefined
 
 	constructor(options: DomItemOptions) {
+		if (!Number.isInteger(options.index))
+			throw new TypeError(`[unidnd] The item "${options.id}" needs an integer "index"`)
 		this.id = options.id
 		this.element = options.element
 		const first = options.element.firstElementChild
 		this.content = options.content ?? (first instanceof HTMLElement ? first : options.element)
 		this.handle = options.handle ?? this.content
-		this.index = options.index ?? 0
-		this.type = options.type
-		this.data = options.data
-		this.isDisabled = options.disabled ?? false
+		this.options = {
+			index: options.index,
+			type: options.type,
+			data: options.data,
+			disabled: options.disabled ?? false,
+			offscreen: options.offscreen
+		}
+	}
+
+	get index(): number {
+		return this.options.index
+	}
+
+	get type(): string | undefined {
+		return this.options.type
+	}
+
+	get data(): Record<string, unknown> | undefined {
+		return this.options.data
 	}
 
 	/** Sets `data-unidnd-item` on the content element, unless the element already has it. */
@@ -69,24 +99,52 @@ export class DomItem implements Item {
 		return this.container?.id ?? ''
 	}
 
+	#dragCheck(container: DomContainer): DragCheck {
+		// The strategies of the user add the `kind` types, so the item cannot know them.
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		return {
+			item: { id: this.id, type: this.options.type, data: this.options.data },
+			from: {
+				kind: container.options.strategy.kind,
+				containerId: container.id,
+				place: null,
+				data: container.options.data
+			}
+		} as DragCheck
+	}
+
+	/** `true` when the item or its container does not let a user drag it. */
 	disabled(): boolean {
-		return this.isDisabled
+		const container = this.container
+		if (this.options.disabled || !container) return this.options.disabled
+		return (
+			container.options.disabled === true ||
+			container.canDrag(this.#dragCheck(container)) === false
+		)
 	}
 }
 
-export interface DomContainerOptions {
+export interface DomContainerOptions<TPlace = unknown> {
 	id: ContainerId
 	/**
 	 * The container element. An adapter can set `DomContainer.element` later, before the first
 	 * drag.
 	 */
 	element?: HTMLElement
-	strategy: Strategy
+	strategy: Strategy<TPlace>
 	data?: Record<string, unknown>
 	disabled?: boolean
-	/** Item types that the container accepts. Omit it to accept all items. */
-	accepts?: string | readonly string[] | ((item: ItemInfo) => boolean)
+	/** What the container accepts. Omit it to accept all items. */
+	accepts?: boolean | string | readonly string[] | ((check: AcceptCheck) => boolean)
+	/** Tells if a user can drag an item of this container. The default is `true`. */
+	canDrag?: DragPermission | ((check: DragCheck) => DragPermission)
+	/** Tells if the item can drop at a place. The start place of the item always passes. */
+	canDrop?: (check: DropCheck<TPlace>) => boolean
+	/** Gives the target where the item goes. `null` lets the pointer and the keyboard decide. */
+	placeAt?: (check: PlaceCheck<TPlace>) => TPlace | null
 	collision?: CollisionAlgorithm
+	/** What the ghost does when its place is outside the visible part of a scroll container. */
+	offscreen?: Offscreen
 }
 
 const CONTAINER_ATTRIBUTE = 'unidndContainer'
@@ -94,18 +152,14 @@ const ITEM_ATTRIBUTE = 'unidndItem'
 const ITEM_ATTRIBUTE_NAME = 'data-unidnd-item'
 const CONTAINER_ATTRIBUTE_NAME = 'data-unidnd-container'
 
-/** A drop container that has a DOM element. Adapters change its fields when props change. */
+/** A drop container that has a DOM element. Adapters change `options` when props change. */
 export class DomContainer implements Container {
 	readonly id: ContainerId
 	#element: HTMLElement | undefined
 	#marked: HTMLElement | undefined
 	/** Runs when the element is set. `DomDnd` uses it to add the container to a drag. */
 	onElement: (() => void) | undefined
-	currentStrategy: Strategy
-	data: Record<string, unknown> | undefined
-	isDisabled: boolean
-	acceptRule: DomContainerOptions['accepts']
-	collisionAlgorithm: CollisionAlgorithm | undefined
+	options: Omit<DomContainerOptions, 'id' | 'element'>
 	readonly items = new Map<ItemId, DomItem>()
 	/** Timing of the animations. `DomDnd` sets it when the container is added. */
 	animation: () => ResolvedAnimationConfig = () => DEFAULT_ANIMATION_CONFIG
@@ -113,11 +167,12 @@ export class DomContainer implements Container {
 	constructor(options: DomContainerOptions) {
 		this.id = options.id
 		if (options.element) this.element = options.element
-		this.currentStrategy = options.strategy
-		this.data = options.data
-		this.isDisabled = options.disabled ?? false
-		this.acceptRule = options.accepts
-		this.collisionAlgorithm = options.collision
+		const { id: _id, element: _element, ...rest } = options
+		this.options = rest
+	}
+
+	get data(): Record<string, unknown> | undefined {
+		return this.options.data
 	}
 
 	get element(): HTMLElement {
@@ -146,23 +201,38 @@ export class DomContainer implements Container {
 	}
 
 	strategy(): Strategy {
-		return this.currentStrategy
+		return this.options.strategy
 	}
 
 	disabled(): boolean {
-		return this.isDisabled
+		return this.options.disabled === true
 	}
 
-	accepts(item: ItemInfo): boolean {
-		const rule = this.acceptRule
+	accepts(check: AcceptCheck): boolean {
+		const { item } = check
+		const rule = this.options.accepts
 		if (rule === undefined) return true
-		if (typeof rule === 'function') return rule(item)
+		if (typeof rule === 'boolean') return rule
+		if (typeof rule === 'function') return rule(check)
 		if (item.type === undefined) return false
 		return typeof rule === 'string' ? rule === item.type : rule.includes(item.type)
 	}
 
+	canDrag(check: DragCheck): DragPermission {
+		const rule = this.options.canDrag
+		return (typeof rule === 'function' ? rule(check) : rule) ?? true
+	}
+
+	canDrop(check: DropCheck): boolean {
+		return this.options.canDrop?.(check) ?? true
+	}
+
+	placeAt(check: PlaceCheck): unknown {
+		return this.options.placeAt?.(check) ?? null
+	}
+
 	collision(): CollisionAlgorithm | undefined {
-		return this.collisionAlgorithm
+		return this.options.collision
 	}
 
 	bounds(): Rect | null {
@@ -171,7 +241,7 @@ export class DomContainer implements Container {
 
 	/** Items sorted by index. */
 	sortedItems(): DomItem[] {
-		return [...this.items.values()].toSorted((a, b) => a.index - b.index)
+		return [...this.items.values()].toSorted((a, b) => a.options.index - b.options.index)
 	}
 
 	addItem(item: DomItem): () => void {

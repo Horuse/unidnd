@@ -26,8 +26,12 @@ Keep the items of all containers in one object. Use `moveBetween` in each `ondro
 		<Droppable
 			id={columnId}
 			strategy={list()}
-			ondrop={({ item, result }) =>
-				(columns = moveBetween(columns, item.id, columnId, result.index))}
+			ondrop={({ item, to }) =>
+				(columns = moveBetween(columns, {
+					id: item.id,
+					to: columnId,
+					index: to.place.index
+				}))}
 		>
 			{#each cards as card, index (card.id)}
 				<Draggable id={card.id} {index}>{card.id}</Draggable>
@@ -48,7 +52,7 @@ Give each `Draggable` a `type`. Give each `Droppable` the types that it accepts.
 <Droppable id="done" strategy={list()} accepts="task">...</Droppable>
 ```
 
-`accepts` also takes a list of types or a function that receives the item.
+`accepts` also takes a list of types, a boolean, or a function that receives `{ item, from, to }`.
 
 An item can always return to its own container. A container that rejects an item is not a drop target for it.
 

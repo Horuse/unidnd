@@ -77,7 +77,7 @@ Do not remove the hover look from the ghost. Give the item the same look at the 
 If the item changes at the drop (a new color, a new face), change the ghost to the new look during the flight. Use `onbeforedrop`. It runs when the user releases the item, before the flight.
 
 ```svelte
-<DndProvider onbeforedrop={({ target }) => (landing = moodOf(target.containerId))}>
+<DndProvider onbeforedrop={({ to }) => (landing = moodOf(to.containerId))}>
 	{#snippet ghost()}
 		<Face mood={landing ?? 'wow'} />
 	{/snippet}

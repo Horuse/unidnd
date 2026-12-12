@@ -1,5 +1,5 @@
 import type { Rect } from '../geometry'
-import type { GridGeometry, ListItem, ListTarget, ListZone } from './list'
+import type { GridGeometry, IndexPlace, ListItem, ListZone } from './list'
 
 /** `row`: items fill left to right, then wrap. `column`: items fill top to bottom, then wrap. */
 export type GridFlow = 'row' | 'column'
@@ -86,7 +86,7 @@ function gridCellsOf(items: readonly ListItem[], flow: GridFlow, bounds: Rect): 
 }
 
 function emptyGrid(bounds: Rect): ListZone[] {
-	return [{ target: { index: 0 }, rect: { ...bounds, height: Math.max(bounds.height, 20) } }]
+	return [{ place: { index: 0 }, rect: { ...bounds, height: Math.max(bounds.height, 20) } }]
 }
 
 /**
@@ -142,13 +142,13 @@ function secEnd(ax: GridAxis, r: Rect): number {
 
 function zone(
 	ax: GridAxis,
-	target: ListTarget,
+	target: IndexPlace,
 	m0: number,
 	m1: number,
 	s0: number,
 	s1: number
 ): ListZone {
-	return { target, rect: ax.rect(m0, m1, s0, s1) }
+	return { place: target, rect: ax.rect(m0, m1, s0, s1) }
 }
 
 function groupTracks(items: readonly ListItem[], ax: GridAxis): ListItem[][] {

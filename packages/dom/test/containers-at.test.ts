@@ -54,7 +54,12 @@ describe('the container under the pointer', () => {
 		const { dnd, roots, first } = setup()
 		document.elementsFromPoint = () => [roots.b]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 250, y: 25 }, { x: 200, y: 0 })
 		expect(dnd.manager.operation.peek()?.over.peek()?.containerId).toBe('b')
 	})
@@ -65,7 +70,12 @@ describe('the container under the pointer', () => {
 		roots.b.append(child)
 		document.elementsFromPoint = () => [child]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 250, y: 25 }, { x: 200, y: 0 })
 		expect(dnd.manager.operation.peek()?.over.peek()?.containerId).toBe('b')
 	})
@@ -74,7 +84,12 @@ describe('the container under the pointer', () => {
 		const { dnd, roots, first } = setup()
 		document.elementsFromPoint = () => [roots.a, roots.b]
 		if (!first) throw new Error('no item')
-		dnd.start(first, { x: 50, y: 25 }, { x: 0, y: 0, width: 100, height: 50 }, 'pointer')
+		dnd.start({
+			item: first,
+			pointer: { x: 50, y: 25 },
+			rect: { x: 0, y: 0, width: 100, height: 50 },
+			mode: 'pointer'
+		})
 		dnd.move({ x: 250, y: 25 }, { x: 200, y: 0 })
 		expect(dnd.manager.operation.peek()?.over.peek()?.containerId).toBe('a')
 	})

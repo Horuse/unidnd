@@ -1,21 +1,23 @@
 <script lang="ts">
-	import { DomItem } from '@unidnd/dom'
+	import { DomItem, type Offscreen } from '@unidnd/dom'
 	import { type Snippet, untrack } from 'svelte'
 	import type { HTMLAttributes } from 'svelte/elements'
 
-	import { getContainer, getDnd } from './context'
+	import { getContainer, getDnd, getDragBlock } from './context'
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		/** The unique id of the item. */
 		id: string
-		/** Place of the item in its container list. */
-		index?: number
+		/** Place of the item in its container. Required. */
+		index: number
 		/** The type of the item. Containers use it to accept or reject the item. */
 		type?: string
 		/** The data that the item carries. */
 		data?: Record<string, unknown>
 		/** Turns the item off. A user cannot drag it. */
 		disabled?: boolean
+		/** What the ghost does when this item drops outside the visible part of a container. */
+		offscreen?: Offscreen
 		/** Class of the layout element (the grid or flex item). */
 		slotClass?: string
 		/** Style of the layout element, for example `grid-column: span 2`. */
@@ -25,10 +27,11 @@
 
 	let {
 		id,
-		index = 0,
+		index,
 		type,
 		data,
 		disabled = false,
+		offscreen,
 		slotClass = '',
 		slotStyle = '',
 		class: className = '',
@@ -38,21 +41,29 @@
 
 	const dnd = getDnd()
 	const container = getContainer()
+	const blocked = getDragBlock()
+	const off = $derived(disabled || blocked({ id, type, data }))
 	let item: DomItem | null = null
 
 	$effect(() => {
 		if (!item) return
-		item.index = index
-		item.type = type
-		item.data = data
-		item.isDisabled = disabled
+		item.options = { index, type, data, disabled, offscreen }
 	})
 
 	const attach = (content: HTMLDivElement) =>
 		untrack(() => {
 			const element = content.parentElement
 			if (!element) return
-			const created = new DomItem({ id, element, content, index, type, data, disabled })
+			const created = new DomItem({
+				id,
+				element,
+				content,
+				index,
+				type,
+				data,
+				disabled,
+				offscreen
+			})
 			item = created
 			const remove = dnd.addItem(container, created)
 			return () => {
@@ -65,9 +76,9 @@
 <div class="unidnd-slot {slotClass}" style={slotStyle} data-unidnd-slot>
 	<div
 		role="button"
-		tabindex={disabled ? -1 : 0}
+		tabindex={off ? -1 : 0}
 		aria-roledescription="draggable"
-		aria-disabled={disabled}
+		aria-disabled={off}
 		{...rest}
 		class={className}
 		data-unidnd-item={id}

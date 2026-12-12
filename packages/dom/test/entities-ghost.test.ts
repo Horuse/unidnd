@@ -1,9 +1,11 @@
 /* eslint-disable unicorn/consistent-function-scoping */
 import { afterEach, describe, expect, it } from 'bun:test'
 
+import type { AcceptCheck } from '@unidnd/core'
 import { DragOperation } from '@unidnd/core'
 
 import { asDomContainer, DomContainer, DomItem } from '../src/entities'
+import type { DomContainerOptions } from '../src/entities'
 import { cloneGhost } from '../src/ghost'
 import { list } from '../src/strategies/list'
 import { target } from '../src/strategies/target'
@@ -28,36 +30,41 @@ afterEach(() => {
 
 describe('DomContainer.accepts', () => {
 	const info = (type?: string) => ({ id: 'x', type, data: undefined })
-	const container = (accepts?: DomContainer['acceptRule']) =>
+	const checkFor = (item: ReturnType<typeof info>): AcceptCheck => ({
+		item,
+		from: { kind: 'list', containerId: 'o', place: null, data: undefined },
+		to: { containerId: 'c', data: undefined }
+	})
+	const container = (accepts?: DomContainerOptions['accepts']) =>
 		new DomContainer({ id: 'c', element: el(), strategy: list(), accepts })
 
 	it('accepts everything without a rule', () => {
-		expect(container().accepts(info())).toBe(true)
-		expect(container().accepts(info('card'))).toBe(true)
+		expect(container().accepts(checkFor(info()))).toBe(true)
+		expect(container().accepts(checkFor(info('card')))).toBe(true)
 	})
 
 	it('a string rule needs the same type', () => {
 		const c = container('card')
-		expect(c.accepts(info('card'))).toBe(true)
-		expect(c.accepts(info('note'))).toBe(false)
-		expect(c.accepts(info())).toBe(false)
+		expect(c.accepts(checkFor(info('card')))).toBe(true)
+		expect(c.accepts(checkFor(info('note')))).toBe(false)
+		expect(c.accepts(checkFor(info()))).toBe(false)
 	})
 
 	it('a list rule needs one of the types', () => {
 		const c = container(['card', 'note'])
-		expect(c.accepts(info('note'))).toBe(true)
-		expect(c.accepts(info('file'))).toBe(false)
-		expect(c.accepts(info())).toBe(false)
+		expect(c.accepts(checkFor(info('note')))).toBe(true)
+		expect(c.accepts(checkFor(info('file')))).toBe(false)
+		expect(c.accepts(checkFor(info()))).toBe(false)
 	})
 
 	it('a function rule decides, also for an item without a type', () => {
-		const c = container((i) => i.id === 'x')
-		expect(c.accepts(info())).toBe(true)
-		expect(container(() => false).accepts(info('card'))).toBe(false)
+		const c = container(({ item }) => item.id === 'x')
+		expect(c.accepts(checkFor(info()))).toBe(true)
+		expect(container(() => false).accepts(checkFor(info('card')))).toBe(false)
 	})
 
 	it('an empty list rule accepts nothing', () => {
-		expect(container([]).accepts(info('card'))).toBe(false)
+		expect(container([]).accepts(checkFor(info('card')))).toBe(false)
 	})
 })
 
@@ -121,14 +128,23 @@ describe('DomContainer items', () => {
 		const slot = el()
 		const child = el('span')
 		slot.append(child)
-		const i = new DomItem({ id: 'a', element: slot })
+		const i = new DomItem({ index: 0, id: 'a', element: slot })
 		expect(i.content).toBe(child)
 		expect(i.handle).toBe(child)
 	})
 
+	it('throws for an item without an integer index', () => {
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		const options = { id: 'a', element: el() } as unknown as ConstructorParameters<
+			typeof DomItem
+		>[0]
+		expect(() => new DomItem(options)).toThrow('index')
+		expect(() => new DomItem({ ...options, index: 1.5 })).toThrow('index')
+	})
+
 	it('without a child the content is the element itself', () => {
 		const slot = el()
-		expect(new DomItem({ id: 'a', element: slot }).content).toBe(slot)
+		expect(new DomItem({ index: 0, id: 'a', element: slot }).content).toBe(slot)
 	})
 
 	it('a given content and handle win over the defaults', () => {
@@ -136,14 +152,14 @@ describe('DomContainer items', () => {
 		const content = el()
 		const handle = el()
 		slot.append(el())
-		const i = new DomItem({ id: 'a', element: slot, content, handle })
+		const i = new DomItem({ index: 0, id: 'a', element: slot, content, handle })
 		expect([i.content, i.handle]).toEqual([content, handle])
 	})
 
 	it('disabled follows the option and can be changed', () => {
-		const i = new DomItem({ id: 'a', element: el(), disabled: true })
+		const i = new DomItem({ index: 0, id: 'a', element: el(), disabled: true })
 		expect(i.disabled()).toBe(true)
-		i.isDisabled = false
+		i.options.disabled = false
 		expect(i.disabled()).toBe(false)
 	})
 
@@ -299,7 +315,7 @@ describe('target strategy', () => {
 		const s = session()
 		expect(s.origin()).toBeNull()
 		expect(s.zones()).toEqual([
-			{ containerId: 't', target: true, rect: { x: 100, y: 100, width: 200, height: 100 } }
+			{ containerId: 't', place: true, rect: { x: 100, y: 100, width: 200, height: 100 } }
 		])
 	})
 
@@ -323,9 +339,8 @@ describe('target strategy', () => {
 		expect(s.navigate(true, 'down')).toBeNull()
 	})
 
-	it('every target equals every other, and the result is true', () => {
+	it('every place equals every other', () => {
 		const s = session()
 		expect(s.equals(true, true)).toBe(true)
-		expect(s.result(true)).toBe(true)
 	})
 })

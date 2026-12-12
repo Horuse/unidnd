@@ -5,7 +5,7 @@ import { rect } from '../src/geometry'
 
 const zone = (target: number, x: number, y = 0, size = 100): Zone<number> => ({
 	containerId: 'c',
-	target,
+	place: target,
 	rect: rect(x, y, size, size)
 })
 const at = { x: 0, y: 0 }
@@ -44,26 +44,26 @@ describe('collision edges', () => {
 				zones,
 				pointer: { x: 100, y: 50 },
 				ghost: rect(0, 0, 1, 1)
-			})?.target
+			})?.place
 		).toBe(0)
 	})
 
 	it('closestCenter keeps the first zone on a tie', () => {
 		const zones = [zone(0, 0), zone(1, 200)]
-		expect(closestCenter({ zones, pointer: at, ghost: rect(145, 45, 10, 10) })?.target).toBe(0)
+		expect(closestCenter({ zones, pointer: at, ghost: rect(145, 45, 10, 10) })?.place).toBe(0)
 	})
 
 	it('overlap with zero threshold needs real area, not a touching edge', () => {
 		const zones = [zone(0, 100)]
 		expect(overlap()({ zones, pointer: at, ghost: rect(60, 0, 40, 40) })).toBeNull()
-		expect(overlap()({ zones, pointer: at, ghost: rect(61, 0, 40, 40) })?.target).toBe(0)
+		expect(overlap()({ zones, pointer: at, ghost: rect(61, 0, 40, 40) })?.place).toBe(0)
 	})
 
 	it('a percent threshold uses the smaller side of the ghost', () => {
 		const zones = [zone(0, 0, 0, 1000)]
 		const wide = rect(990, 0, 100, 20)
 		expect(overlap('50%')({ zones, pointer: at, ghost: wide })).toBeNull()
-		expect(overlap('50%')({ zones, pointer: at, ghost: rect(900, 0, 100, 20) })?.target).toBe(0)
+		expect(overlap('50%')({ zones, pointer: at, ghost: rect(900, 0, 100, 20) })?.place).toBe(0)
 	})
 
 	it('overlap needs both axes above the threshold', () => {

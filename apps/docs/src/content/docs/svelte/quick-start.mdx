@@ -18,7 +18,7 @@ A sortable list has three parts: `DndProvider`, `Droppable` and `Draggable`.
 	<Droppable
 		id="list"
 		strategy={list()}
-		ondrop={({ item, result }) => (items = moveItem(items, item.id, result.index))}
+		ondrop={({ item, to }) => (items = moveItem(items, { id: item.id, index: to.place.index }))}
 	>
 		{#each items as id, index (id)}
 			<Draggable {id} {index}>
@@ -29,12 +29,14 @@ A sortable list has three parts: `DndProvider`, `Droppable` and `Draggable`.
 </DndProvider>
 ```
 
+Import `@unidnd/svelte/base.css` one time in your app. Without it, touch drags do not work. See [Installation](/docs/svelte/installation).
+
 ## How it works
 
 - `DndProvider` creates the drag manager and the ghost. Put it above every droppable.
 - `Droppable` registers a container. The `strategy` prop sets what a drop target means.
 - `Draggable` registers one item with an `id` and its `index`.
-- `ondrop` receives the item and the `result` of the strategy. For `list()` the result is `{ index }`.
+- `ondrop` receives the `item`, where it came from (`from`) and where it went (`to`). For `list()` the place `to.place` is `{ index }`.
 
 The library does not change your data. You update the list in `ondrop`.
 

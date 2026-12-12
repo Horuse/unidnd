@@ -1,4 +1,4 @@
-import type { ListTarget, ListZone, Point, Rect, Zone } from '@unidnd/core'
+import type { IndexPlace, ListZone, Point, Rect, Zone } from '@unidnd/core'
 
 export function viewportRect(element: Element): Rect {
 	const r = element.getBoundingClientRect()
@@ -58,14 +58,14 @@ export function toViewportZone(
 	container: HTMLElement,
 	containerId: string,
 	zone: ListZone
-): Zone<ListTarget> {
+): Zone<IndexPlace> {
 	const rect = toViewportRect(container, zone.rect)
 	const { contains, path } = zone
 	const dx = rect.x - zone.rect.x
 	const dy = rect.y - zone.rect.y
 	return {
 		containerId,
-		target: zone.target,
+		place: zone.place,
 		rect,
 		...(contains && { contains: (p: Point) => contains({ x: p.x - dx, y: p.y - dy }) }),
 		...(path !== undefined && { path })

@@ -91,7 +91,7 @@ function createBoard(
 					removers.get(card.id)?.()
 					removers.set(card.id, dnd.addItem(container, item))
 				}
-				item.index = position
+				item.options.index = position
 				hosts.get(columnId)?.append(item.element)
 			}
 		}
@@ -106,7 +106,7 @@ function createBoard(
 		},
 		place,
 		move(id, to, index) {
-			board.columns = moveBetween(board.columns, id, to, index)
+			board.columns = moveBetween(board.columns, { id, to, index })
 			place()
 		},
 		element: (id) => items.get(id)?.content
@@ -142,11 +142,10 @@ export function mount(root: HTMLElement): () => void {
 		{ prefix: 'collision', collisions: { right: overlap(1) } }
 	)
 
-	dnd.manager.events.on('drop', ({ item, target }) => {
-		const { result } = target
-		if (typeof result !== 'object' || result === null || !('index' in result)) return
-		if (typeof result.index !== 'number') return
-		board.move(item.id, target.containerId, result.index)
+	dnd.manager.events.on('drop', ({ item, to }) => {
+		if (to.kind !== 'list') return
+		const { place } = to
+		board.move(item.id, to.containerId, place.index)
 	})
 
 	return () => {

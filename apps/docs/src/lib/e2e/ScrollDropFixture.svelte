@@ -36,12 +36,13 @@
 >
 	<Droppable
 		id="scroll-list"
+		offscreen="scroll"
 		strategy={list({ direction: horizontal ? 'horizontal' : 'vertical' })}
 		class="flex gap-4 overflow-auto rounded-xl border-2 border-border bg-background p-4 {horizontal
 			? ''
 			: 'flex-col'}"
 		style={horizontal ? 'width:640px' : 'height:480px;width:320px'}
-		ondrop={({ item, result }) => (items = moveItem(items, item.id, result.index))}
+		ondrop={({ item, to }) => (items = moveItem(items, { id: item.id, index: to.place.index }))}
 	>
 		{#each items as item, index (item.id)}
 			<Draggable

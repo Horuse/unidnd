@@ -38,8 +38,12 @@
 					id={columnId}
 					strategy={list()}
 					class="multi-cards"
-					ondrop={({ item, result }) =>
-						(columns = moveBetween(columns, item.id, columnId, result.index))}
+					ondrop={({ item, to }) =>
+						(columns = moveBetween(columns, {
+							id: item.id,
+							to: columnId,
+							index: to.place.index
+						}))}
 				>
 					{#each cards as card, index (card.id)}
 						<Draggable class="unidnd-item" id={card.id} {index}>

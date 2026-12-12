@@ -10,15 +10,21 @@ export interface Slot {
 	index: number
 }
 
+declare module '../src/strategy' {
+	interface StrategyTypes {
+		fake: Slot
+	}
+}
+
 /** Two cells side by side. Index 0 is at x 0..100, index 1 at x 100..200. */
-export function fakeStrategy(log: string[], origin: number | null = null): Strategy<Slot, number> {
+export function fakeStrategy(log: string[], origin: number | null = null): Strategy<Slot> {
 	return {
 		kind: 'fake',
-		createSession(context): StrategySession<Slot, number> {
+		createSession(context): StrategySession<Slot> {
 			const offsetY = context.container.id === 'b' ? 200 : 0
 			const zones: Zone<Slot>[] = [0, 1].map((index) => ({
 				containerId: context.container.id,
-				target: { index },
+				place: { index },
 				rect: rect(index * 100, offsetY, 100, 100)
 			}))
 			return {
@@ -33,7 +39,6 @@ export function fakeStrategy(log: string[], origin: number | null = null): Strat
 					const next = (current?.index ?? origin ?? 0) + (dir === 'right' ? 1 : -1)
 					return next < 0 || next > 1 ? null : { index: next }
 				},
-				result: (t) => t.index,
 				dispose: () => {
 					log.push(`dispose:${context.container.id}`)
 				}
@@ -42,10 +47,15 @@ export function fakeStrategy(log: string[], origin: number | null = null): Strat
 	}
 }
 
-export function container(id: string, strategy: Strategy, accepts = true): Container {
+export function container(
+	id: string,
+	strategy: Strategy,
+	accepts = true,
+	data?: Container['data']
+): Container {
 	return {
 		id,
-		data: undefined,
+		data,
 		strategy: () => strategy,
 		disabled: () => false,
 		accepts: () => accepts,
@@ -67,6 +77,7 @@ export function item(id: string, containerId: string): Item {
 export function setup(
 	options: {
 		acceptsB?: boolean
+		data?: Record<string, Container['data']>
 		animator?: Animator
 		onError?: (error: unknown) => void
 		containersAt?: (point: { x: number; y: number }) => string[]
@@ -81,8 +92,8 @@ export function setup(
 		collision: options.collision
 	})
 	const strategy = fakeStrategy(log)
-	manager.registerContainer(container('a', strategy))
-	manager.registerContainer(container('b', strategy, options.acceptsB ?? true))
+	manager.registerContainer(container('a', strategy, true, options.data?.a))
+	manager.registerContainer(container('b', strategy, options.acceptsB ?? true, options.data?.b))
 	manager.registerItem(item('dragged', 'a'))
 	return { manager, log }
 }

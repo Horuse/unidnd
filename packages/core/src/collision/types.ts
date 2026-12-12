@@ -3,7 +3,7 @@ import type { Point, Rect } from '../geometry'
 /** An area in viewport space. A drop over it selects `target`. */
 export interface Zone<TTarget = unknown> {
 	containerId: string
-	target: TTarget
+	place: TTarget
 	/** Bounding box. Used when `contains` is missing, and for sorting. */
 	rect: Rect
 	/** Hit test for a shape that is not a rect. */

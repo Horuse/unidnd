@@ -12,12 +12,12 @@ export interface ListItem {
 }
 
 /** A list drop target. `index` is the insert index in the list without the dragged item. */
-export interface ListTarget {
+export interface IndexPlace {
 	index: number
 }
 
 export interface ListZone {
-	target: ListTarget
+	place: IndexPlace
 	rect: Rect
 	/** Hit test in content space. Without it, a zone is its `rect`. */
 	contains?: (point: Point) => boolean
@@ -60,7 +60,7 @@ export function listZones(
 	draggedIndex: number
 ): ListZone[] {
 	if (items.length === 0)
-		return [{ target: { index: 0 }, rect: { ...bounds, ...minSize(bounds) } }]
+		return [{ place: { index: 0 }, rect: { ...bounds, ...minSize(bounds) } }]
 
 	const main = axis === 'y' ? mainY : mainX
 	const insertIndex = (item: ListItem) =>
@@ -71,7 +71,7 @@ export function listZones(
 	const add = (index: number, from: number, to: number) => {
 		const lo = Math.max(from, boundsStart)
 		const hi = Math.min(to, boundsEnd)
-		if (hi > lo) zones.push({ target: { index }, rect: main.make(bounds, lo, hi - lo) })
+		if (hi > lo) zones.push({ place: { index }, rect: main.make(bounds, lo, hi - lo) })
 	}
 
 	items.forEach((item, i) => {
@@ -117,7 +117,7 @@ function cellZones(
 	const add = (index: number, from: number, to: number) => {
 		const lo = Math.max(from, boundsStart)
 		const hi = Math.min(to, boundsEnd)
-		if (hi > lo) zones.push({ target: { index }, rect: main.make(bounds, lo, hi - lo) })
+		if (hi > lo) zones.push({ place: { index }, rect: main.make(bounds, lo, hi - lo) })
 	}
 	items.forEach((item, i) => {
 		const start = main.start(item.rect)
@@ -147,7 +147,7 @@ export function listDisplacement(
 	axis: Axis,
 	step: number,
 	draggedIndex: number,
-	target: ListTarget | null
+	target: IndexPlace | null
 ): Map<ItemId, Vector> {
 	const out = new Map<ItemId, Vector>()
 	if (step === 0) return out

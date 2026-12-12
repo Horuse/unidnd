@@ -60,6 +60,13 @@ export const examples: ExampleMeta[] = [
 		file: 'MultiContainerExample'
 	},
 	{
+		slug: 'offscreen-drop',
+		title: 'Offscreen Drop',
+		description:
+			'A far drop into a long list. The offscreen option picks what the ghost does when its place is outside the visible part: scroll to it, or fly on and get cut by the edge of the list. Auto scrolls a short way and cuts a long one.',
+		file: 'OffscreenDropExample'
+	},
+	{
 		slug: 'sortable-containers',
 		title: 'Sortable Containers',
 		description:
@@ -70,7 +77,7 @@ export const examples: ExampleMeta[] = [
 		slug: 'filtered-board',
 		title: 'Filtered Board',
 		description:
-			'A board with a filter. While a filter is on, the hidden cards make the visible order incomplete, so the columns lock their order with the sortable option. Cards can still leave a column, and a card that drops into another column goes to its end.',
+			'A task board with search, filters and two roles. A member drags only their own cards, a blocked or done card stays in its column, and only a reviewed card can be done. In Progress has a limit, and no card goes above the urgent ones. While a filter or a search is on, the columns lock their order.',
 		file: 'FilteredBoardExample'
 	},
 	{

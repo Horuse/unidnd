@@ -1,11 +1,4 @@
-import type {
-	CollisionAlgorithm,
-	Direction,
-	DragOperation,
-	Modifier,
-	Point,
-	Rect
-} from '@unidnd/core'
+import type { CollisionAlgorithm, Direction, DragOperation, Modifier, Point } from '@unidnd/core'
 import { DragManager } from '@unidnd/core'
 
 import type { Tween } from './animate'
@@ -16,11 +9,13 @@ import { mountDebugZones } from './debug'
 import type { DomContainerOptions, DomItem } from './entities'
 import { DomContainer } from './entities'
 import { canUseDom } from './measure'
+import type { Offscreen, ResolvedOffscreen } from './offscreen'
+import { resolveOffscreen } from './offscreen'
 import { autoScroll } from './plugins/auto-scroll'
 import type { Plugin } from './plugins/types'
 import { keyboardSensor } from './sensors/keyboard'
 import { pointerSensor } from './sensors/pointer'
-import type { InputMode, Sensor, SensorControls } from './sensors/types'
+import type { InputMode, Sensor, SensorControls, StartInput } from './sensors/types'
 import { defaultVisuals } from './slots'
 import type { Mount, SlotContext, Visuals } from './visuals'
 
@@ -30,6 +25,11 @@ export interface DomDndOptions {
 	sensors?: Sensor[]
 	/** Timing of the built-in animations. */
 	animation?: AnimationConfig
+	/**
+	 * What the ghost does when its place is outside the visible part of a scroll container. A
+	 * `Draggable` or a container can set its own value. The default is `auto`.
+	 */
+	offscreen?: Offscreen
 	/** Extensions of the drag. The default is `[autoScroll()]`. A list that you give replaces it. */
 	plugins?: Plugin[]
 	/**
@@ -56,8 +56,8 @@ export interface AnimateLayoutOptions {
 }
 
 export interface AnimateItemOptions {
-	/** The destination. `target` is the target of the strategy, for example `{ index: 0 }`. */
-	to: { containerId: string; target: unknown }
+	/** The destination. `place` is the place of the strategy, for example `{ index: 0 }`. */
+	to: { containerId: string; place: unknown }
 	/** `drop` (default) flies like a drop. `return` flies like a cancelled drag. */
 	style?: 'drop' | 'return'
 	/** Runs the `drop` or `dragend` events at the end. */
@@ -96,10 +96,12 @@ export class DomDnd implements SensorControls {
 	flush: (() => void) | undefined
 	/** Waits until the framework updates the DOM after a drop. */
 	afterDrop: (() => Promise<void>) | undefined
+	readonly #offscreenDefault: Offscreen | undefined
 
 	constructor(options: DomDndOptions = {}) {
 		this.visuals = { ...defaultVisuals, ...options.visuals }
 		this.flush = options.flush
+		this.#offscreenDefault = options.offscreen
 		this.afterDrop = options.afterDrop
 		this.#animationSource = options.animation
 		this.#config = resolveAnimationConfig(options.animation)
@@ -107,6 +109,7 @@ export class DomDnd implements SensorControls {
 			visuals: this.visuals,
 			timing: () => this.#config,
 			context: (operation) => this.#context(operation),
+			offscreen: (itemId, containerId) => this.#offscreen(itemId, containerId),
 			register: (cleanup) => {
 				this.#cleanup.push(cleanup)
 			}
@@ -119,7 +122,7 @@ export class DomDnd implements SensorControls {
 			containersAt: (point) => this.#containersAt(point)
 		})
 		this.manager.events.on('drop', (event) => {
-			this.#keepScroll([event.source.containerId, event.target.containerId])
+			this.#keepScroll([event.from.containerId, event.to.containerId])
 		})
 		this.manager.events.on('dragstart', ({ operation }) => {
 			this.#begin(operation)
@@ -195,14 +198,14 @@ export class DomDnd implements SensorControls {
 		const rect = { x: r.left, y: r.top, width: r.width, height: r.height }
 		const started = this.manager.start(
 			{ itemId, pointer: { x: r.left + r.width / 2, y: r.top + r.height / 2 }, rect },
-			true
+			{ silent: true }
 		)
 		if (!started) throw new Error(`[unidnd] Item "${itemId}" cannot start`)
 		this.#mode = 'pointer'
 		this.#scripted = true
 		try {
 			this.#begin(started)
-			this.manager.moveTo(options.to.containerId, options.to.target, true)
+			this.manager.moveTo(options.to.containerId, options.to.place, { silent: true })
 			await nextFrame()
 			const drop = (options.style ?? 'drop') === 'drop'
 			this.#flight?.cancel()
@@ -238,8 +241,10 @@ export class DomDnd implements SensorControls {
 		this.#config = resolveAnimationConfig(this.#animationSource)
 	}
 
-	addContainer(options: DomContainerOptions): DomContainer {
-		const container = new DomContainer(options)
+	addContainer<TPlace>(options: DomContainerOptions<TPlace>): DomContainer {
+		// A container gets its rules only with places of its own strategy.
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
+		const container = new DomContainer(options as DomContainerOptions)
 		container.animation = () => this.#config
 		container.onElement = () => {
 			this.manager.joinDrag(container.id)
@@ -275,7 +280,7 @@ export class DomDnd implements SensorControls {
 		}
 	}
 
-	start(item: DomItem, pointer: Point, rect: Rect, mode: InputMode): boolean {
+	start({ item, pointer, rect, mode }: StartInput): boolean {
 		this.#mode = mode
 		return this.manager.start({ itemId: item.id, pointer, rect }) !== null
 	}
@@ -317,6 +322,15 @@ export class DomDnd implements SensorControls {
 		this.#containers.clear()
 	}
 
+	#offscreen(itemId: string, containerId: string | undefined): ResolvedOffscreen {
+		const container = containerId === undefined ? undefined : this.#containers.get(containerId)
+		return resolveOffscreen(
+			this.#findItem(itemId)?.options.offscreen,
+			container?.options.offscreen,
+			this.#offscreenDefault
+		)
+	}
+
 	#context(operation: DragOperation): SlotContext {
 		return {
 			operation,
@@ -342,7 +356,7 @@ export class DomDnd implements SensorControls {
 
 		const onScroll = () => {
 			const active = this.manager.operation.peek()
-			if (this.#scripted && active) active.layout.value++
+			if ((this.#scripted || this.#mode === 'keyboard') && active) active.layout.value++
 			else this.manager.refresh()
 		}
 		window.addEventListener('scroll', onScroll, { capture: true, passive: true })
@@ -382,29 +396,36 @@ export class DomDnd implements SensorControls {
 			.filter((c) => {
 				return (
 					c.ready() &&
-					!c.isDisabled &&
-					c.currentStrategy.keyboardAcross !== false &&
-					c.accepts(operation.item)
+					c.options.disabled !== true &&
+					c.options.strategy.keyboardAcross !== false &&
+					operation.sessions.has(c.id)
 				)
 			})
 			.map((container) => ({ container, rect: container.element.getBoundingClientRect() }))
 			.toSorted((a, b) => (horizontal ? a.rect.left - b.rect.left : a.rect.top - b.rect.top))
 		const index = candidates.findIndex((c) => c.container.id === currentId)
 		if (index === -1) return
-		const next = candidates[forward ? index + 1 : index - 1]
-		const session = next ? operation.sessions.get(next.container.id) : undefined
-		if (!next || !session) return
-
 		const place = operation.placement.peek()?.rect ?? operation.initialRect
 		const reference = horizontal ? place.y + place.height / 2 : place.x + place.width / 2
-		let best: { target: unknown; distance: number } | null = null
-		for (const zone of session.zones()) {
-			const rect = session.placement(zone.target)?.rect ?? zone.rect
-			const center = horizontal ? rect.y + rect.height / 2 : rect.x + rect.width / 2
-			const distance = Math.abs(center - reference)
-			if (best === null || distance < best.distance) best = { target: zone.target, distance }
+		const step = forward ? 1 : -1
+		for (let i = index + step; i >= 0 && i < candidates.length; i += step) {
+			const id = candidates[i]?.container.id
+			const session = id === undefined ? undefined : operation.sessions.get(id)
+			if (id === undefined || !session) continue
+			let best: { place: unknown; distance: number } | null = null
+			for (const zone of session.zones()) {
+				if (!this.manager.canMoveTo(id, zone.place)) continue
+				const rect = session.placement(zone.place)?.rect ?? zone.rect
+				const center = horizontal ? rect.y + rect.height / 2 : rect.x + rect.width / 2
+				const distance = Math.abs(center - reference)
+				if (best === null || distance < best.distance)
+					best = { place: zone.place, distance }
+			}
+			if (best) {
+				this.manager.moveTo(id, best.place)
+				return
+			}
 		}
-		if (best) this.manager.moveTo(next.container.id, best.target)
 	}
 
 	/**
@@ -423,7 +444,8 @@ export class DomDnd implements SensorControls {
 				kind: 'keyboard',
 				to: () => operation.placement.peek()?.rect ?? placed.rect,
 				timing: this.#config.keyboardFlight,
-				containerId: over.containerId
+				containerId: over.containerId,
+				offscreen: this.#offscreen(operation.item.id, over.containerId)
 			})
 		})
 	}
@@ -438,7 +460,7 @@ export class DomDnd implements SensorControls {
 		this.#savedScroll = []
 		for (const id of new Set(ids)) {
 			const container = this.#containers.get(id)
-			if (!container?.ready() || container.currentStrategy.virtualized === true) continue
+			if (!container?.ready() || container.options.strategy.virtualized === true) continue
 			const { element } = container
 			this.#savedScroll.push({ element, top: element.scrollTop, left: element.scrollLeft })
 		}

@@ -16,7 +16,7 @@ Every drag works with the keyboard. The Svelte components add the roles and the 
 | Home and End   | Move the item to the first or last place.         |
 | Escape         | Cancel the drag.                                  |
 
-The drag also cancels when the item loses focus, or when you press Tab. In a list that you lock with `sortable: false`, the arrow keys do not reorder items. An arrow key can still move an item to another container.
+The drag also cancels when the item loses focus, or when you press Tab. In a container where `placeAt` fixes the place, the arrow keys do not reorder items. An arrow key can still move an item to another container.
 
 ## Roles
 
@@ -37,8 +37,8 @@ With plain DOM, set these attributes on the content element yourself. The keyboa
 Plain DOM has no live region. Listen to the events of `dnd.manager.events` and write the text to your own `aria-live` element.
 
 ```ts
-dnd.manager.events.on('drop', ({ item, target }) => {
-	live.textContent = `Dropped ${item.id} in ${target.containerId}.`
+dnd.manager.events.on('drop', ({ item, to }) => {
+	live.textContent = `Dropped ${item.id} in ${to.containerId}.`
 })
 ```
 

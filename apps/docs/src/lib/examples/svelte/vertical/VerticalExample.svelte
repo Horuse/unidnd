@@ -15,7 +15,7 @@
 		id="vertical-list"
 		strategy={list()}
 		class="vertical-list"
-		ondrop={({ item, result }) => (items = moveItem(items, item.id, result.index))}
+		ondrop={({ item, to }) => (items = moveItem(items, { id: item.id, index: to.place.index }))}
 	>
 		{#each items as item, index (item.id)}
 			<Draggable class="unidnd-item" id={item.id} {index} style="height: {item.height}px">

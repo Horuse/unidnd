@@ -54,7 +54,7 @@ export interface FreeGridOptions<T extends GridItem> {
 	compact?: boolean
 }
 
-export interface FreeGridStrategy<T extends GridItem> extends Strategy<Cell, Cell> {
+export interface FreeGridStrategy<T extends GridItem> extends Strategy<Cell> {
 	/**
 	 * Returns a new layout with `id` at `cell`. Give `incoming` when the item comes from another
 	 * container.
@@ -79,7 +79,7 @@ export function freeGrid<T extends GridItem>(options: FreeGridOptions<T>): FreeG
 	const resolveOptions = () => ({ columns: columns(), collision, compact })
 
 	return {
-		kind: 'free-grid',
+		kind: 'freeGrid',
 		keyboardAcross: false,
 		createSession: (context) => new FreeGridSession(context, options, columns, resolveOptions),
 		apply(items, id, cell, incoming) {
@@ -123,7 +123,7 @@ interface Metrics {
 	rowGap: number
 }
 
-class FreeGridSession<T extends GridItem> implements StrategySession<Cell, Cell> {
+class FreeGridSession<T extends GridItem> implements StrategySession<Cell> {
 	readonly #container: DomContainer
 	readonly #context: StrategyContext
 	readonly #options: FreeGridOptions<T>
@@ -206,7 +206,7 @@ class FreeGridSession<T extends GridItem> implements StrategySession<Cell, Cell>
 				if (x1 <= x0 || y1 <= y0) continue
 				zones.push({
 					containerId: this.#container.id,
-					target: { col, row },
+					place: { col, row },
 					rect: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }
 				})
 			}
@@ -277,7 +277,7 @@ class FreeGridSession<T extends GridItem> implements StrategySession<Cell, Cell>
 		return next
 	}
 
-	result(target: Cell): Cell {
+	normalize(target: Cell): Cell {
 		return clampCell(target, this.#dragSize().w, this.#columns())
 	}
 

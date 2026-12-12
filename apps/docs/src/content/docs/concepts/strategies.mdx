@@ -5,9 +5,9 @@ section: Concepts
 order: 1
 ---
 
-Each container has a strategy. The strategy defines the drop target, the places where items can land, and how the other items move. It also defines the `result` that your `ondrop` receives.
+Each container has a strategy. The strategy defines the drop target, the places where items can land, and how the other items move. It also defines the `place` that your `ondrop` receives.
 
-| Strategy     | Drop target           | Result         |
+| Strategy     | Drop target           | Place          |
 | ------------ | --------------------- | -------------- |
 | `list()`     | An index in a list    | `{ index }`    |
 | `grid()`     | An index in a grid    | `{ index }`    |
@@ -16,26 +16,25 @@ Each container has a strategy. The strategy defines the drop target, the places 
 
 ## list
 
-A sortable list. It can be vertical or horizontal. The index in the result counts after the dragged item leaves its old place. Use `moveItem` to apply it.
+A sortable list. It can be vertical or horizontal. The index in the place counts after the dragged item leaves its old place. Use `moveItem` to apply it.
 
 ```ts
 list({ direction: 'horizontal' })
 ```
 
 - `direction`: `'vertical'` (default) or `'horizontal'`.
-- `sortable`: set `false` to lock the order. See below.
 - `count`: the total number of items when a virtualizer renders only some of them. The strategy then measures the items each time, because the virtualizer can move them.
 - `zones`: builds the drop zones. The default is `listCells`. Use `listHalves` for two zones for each item.
 
 ## grid
 
-A grid of items of the same kind. Items fill rows, or columns when you set `flow: 'column'`. The result is an index, the same as for a list.
+A grid of items of the same kind. Items fill rows, or columns when you set `flow: 'column'`. The place is an index, the same as for a list.
 
 ```ts
 grid({ flow: 'row' })
 ```
 
-The options are `flow`, `sortable` and `zones`. The default `zones` is `gridCells`. Use `gridHalves` for two zones for each item.
+The options are `flow` and `zones`. The default `zones` is `gridCells`. Use `gridHalves` for two zones for each item.
 
 ## freeGrid
 
@@ -80,25 +79,32 @@ target()
 
 See the [Target Zones example](/examples/svelte/target-zones).
 
-## Lock the order
+## Fix the place
 
-A list or a grid with `sortable: false` does not reorder its own items. An item from another container goes to the end. Any item can still leave. Use it for a filtered view, where an index in the view is not an index in the data.
+`placeAt` on a container gives the place where the item goes, wherever the pointer is. It gets `{ item, from, to, origin }`. `origin` is the start place of the item in this container, or `null` when it comes from another one. Return `null` to let the pointer and the keyboard decide. An index past the end of a list or a grid means the end.
+
+This rule locks the order of the container `done`. Its own items stay where they are, and an item from another container goes to the end. Use it for a filtered view, where an index in the view is not an index in the data.
 
 ```ts
-list({ sortable: filter === 'all' })
+dnd.addContainer({
+	id: 'done',
+	element,
+	strategy: list(),
+	placeAt: ({ origin }) => origin ?? { index: Number.POSITIVE_INFINITY }
+})
 ```
 
 See the [Filtered Board example](/examples/svelte/filtered-board).
 
 ## Virtual lists
 
-Give `count` to a list when a virtualizer renders only some of the items. The strategy then reads the total from `count` and measures the items each time. Keep the dragged item mounted while the drag runs. See the [Virtualization example](/examples/svelte/virtualization), which uses `virtua`.
+Give `count` to a list when a virtualizer renders only some of the items. The strategy then reads the total from `count` and measures the items each time. Keep the dragged item mounted while the drag runs. See the [Virtualization example](/examples/svelte/virtualization), which uses `virtua`. The list does not scroll after a drop. Call `scrollToIndex` of the virtualizer in `ondrop` to show the new place.
 
 ## Write a strategy
 
 A strategy is an object with a `kind` and a `createSession` function. A session answers a few questions for one drag: the zones, the place of the item, and the move of the neighbours. Most strategies do not start from zero. They wrap a strategy that exists and change one answer.
 
-This strategy wraps `list()`. It gives every zone the same target, the place that the rank of the item gives. The pointer does not choose the place, so the placeholder always shows where the item will land.
+This strategy wraps `list()`. It gives every zone the same place, the one that the rank of the item gives. The pointer does not choose the place, so the placeholder always shows where the item will land.
 
 <Demo slug="custom-strategy" />
 

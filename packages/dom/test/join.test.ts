@@ -17,7 +17,12 @@ function started() {
 	root.append(slot)
 	const item = new DomItem({ id: 'a0', element: slot, content, index: 0 })
 	dnd.addItem(container, item)
-	dnd.start(item, { x: 5, y: 5 }, { x: 0, y: 0, width: 10, height: 10 }, 'pointer')
+	dnd.start({
+		item,
+		pointer: { x: 5, y: 5 },
+		rect: { x: 0, y: 0, width: 10, height: 10 },
+		mode: 'pointer'
+	})
 	return dnd
 }
 
@@ -53,7 +58,12 @@ describe('containers without an element at the start of a drag', () => {
 		dnd.addItem(container, item)
 		let ok = false
 		expect(() => {
-			ok = dnd.start(item, { x: 5, y: 5 }, { x: 0, y: 0, width: 10, height: 10 }, 'pointer')
+			ok = dnd.start({
+				item,
+				pointer: { x: 5, y: 5 },
+				rect: { x: 0, y: 0, width: 10, height: 10 },
+				mode: 'pointer'
+			})
 		}).not.toThrow()
 		expect(ok).toBe(true)
 		expect(dnd.manager.operation.peek()?.sessions.has('empty')).toBe(false)

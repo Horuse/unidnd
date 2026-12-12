@@ -2,9 +2,9 @@ import type {
 	Direction,
 	GridFlow,
 	GridGeometry,
+	IndexPlace,
 	ItemId,
 	ListItem,
-	ListTarget,
 	Placement,
 	Rect,
 	Size,
@@ -30,12 +30,6 @@ import {
 export interface GridOptions {
 	/** `row` (default): items fill rows. `column`: items fill columns. */
 	flow?: GridFlow
-	/**
-	 * Set it to `false` to lock the order. The items of the grid cannot move inside it, and an item
-	 * from another container goes to the end. Any item can still leave the grid. The default is
-	 * `true`.
-	 */
-	sortable?: boolean
 	/** Builds the drop zones. Default: `gridCells`. */
 	zones?: GridGeometry
 }
@@ -45,16 +39,11 @@ export interface GridOptions {
  * copy of the grid to find where items go. The drop result is the insert index in the list without
  * the dragged item.
  */
-export function grid(options: GridOptions = {}): Strategy<ListTarget, ListTarget> {
+export function grid(options: GridOptions = {}): Strategy<IndexPlace> {
 	return {
 		kind: 'grid',
 		createSession: (context) =>
-			new GridSession(
-				context,
-				options.flow ?? 'row',
-				options.zones ?? gridCells,
-				options.sortable === false
-			)
+			new GridSession(context, options.flow ?? 'row', options.zones ?? gridCells)
 	}
 }
 
@@ -75,12 +64,11 @@ interface BoxStyle {
 
 const DRAGGED = '\u0000dragged'
 
-class GridSession implements StrategySession<ListTarget, ListTarget> {
+class GridSession implements StrategySession<IndexPlace> {
 	readonly #container: DomContainer
 	readonly #context: StrategyContext
 	readonly #flow: GridFlow
 	readonly #geometry: GridGeometry
-	readonly #locked: boolean
 	readonly #snapshot: ListItem[]
 	readonly #draggedIndex: number
 	readonly #styles = new Map<string, BoxStyle>()
@@ -90,9 +78,8 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 	readonly #sourceStyle: string
 	readonly #baseHeight: number
 
-	constructor(context: StrategyContext, flow: GridFlow, geometry: GridGeometry, locked: boolean) {
+	constructor(context: StrategyContext, flow: GridFlow, geometry: GridGeometry) {
 		this.#geometry = geometry
-		this.#locked = locked
 		this.#context = context
 		this.#container = asDomContainer(context.container)
 		this.#flow = flow
@@ -118,19 +105,13 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 		this.#baseHeight = this.#measureMirror(this.#snapshot.map((i) => i.id)).height
 	}
 
-	origin(): ListTarget | null {
+	origin(): IndexPlace | null {
 		return this.#draggedIndex === -1 ? null : { index: this.#draggedIndex }
 	}
 
-	zones(): readonly Zone<ListTarget>[] {
+	zones(): readonly Zone<IndexPlace>[] {
 		const el = this.#container.element
 		const bounds = visibleBounds(el)
-		if (this.#locked) {
-			const target = {
-				index: this.#draggedIndex === -1 ? this.#snapshot.length : this.#draggedIndex
-			}
-			return [toViewportZone(el, this.#container.id, { target, rect: bounds })]
-		}
 		const items = this.#snapshot.filter((i) => intersects(i.rect, bounds))
 		const zones = this.#geometry({
 			items,
@@ -141,16 +122,16 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 		return zones.map((z) => toViewportZone(el, this.#container.id, z))
 	}
 
-	equals(a: ListTarget, b: ListTarget): boolean {
+	equals(a: IndexPlace, b: IndexPlace): boolean {
 		return a.index === b.index
 	}
 
-	placement(target: ListTarget | null): Placement | null {
+	placement(target: IndexPlace | null): Placement | null {
 		const dragged = target ? this.#predict(target.index).dragged : null
 		return dragged ? { rect: toViewportRect(this.#container.element, dragged) } : null
 	}
 
-	displacement(target: ListTarget | null): ReadonlyMap<ItemId, Vector> {
+	displacement(target: IndexPlace | null): ReadonlyMap<ItemId, Vector> {
 		const out = new Map<ItemId, Vector>()
 		if (!target && !this.#context.isOrigin) return out
 		const prediction = this.#predict(target?.index ?? null)
@@ -165,14 +146,13 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 		return out
 	}
 
-	growth(target: ListTarget | null): Size | null {
+	growth(target: IndexPlace | null): Size | null {
 		if (!target && !this.#context.isOrigin) return null
 		const height = this.#predict(target?.index ?? null).height
 		return height > this.#baseHeight ? { width: 0, height: height - this.#baseHeight } : null
 	}
 
-	navigate(current: ListTarget | null, direction: Direction): ListTarget | null {
-		if (this.#locked) return this.#draggedIndex === -1 ? { index: this.#snapshot.length } : null
+	navigate(current: IndexPlace | null, direction: Direction): IndexPlace | null {
 		const count = this.#others().length + 1
 		const from = current?.index ?? this.#draggedIndex
 		if (direction === 'home') return { index: 0 }
@@ -189,8 +169,8 @@ class GridSession implements StrategySession<ListTarget, ListTarget> {
 		return direction !== 'home' && direction !== 'end'
 	}
 
-	result(target: ListTarget): ListTarget {
-		return target
+	normalize(target: IndexPlace): IndexPlace {
+		return { index: Math.max(0, Math.min(target.index, this.#others().length)) }
 	}
 
 	dispose(): void {

@@ -66,26 +66,44 @@ describe('start', () => {
 		manager.events.on('dragstart', () => {
 			starts++
 		})
-		manager.start(start, true)
+		manager.start(start, { silent: true })
 		manager.discard()
 		manager.start(start)
 		expect(starts).toBe(1)
 	})
 
-	it('keeps a disabled origin container, and skips a disabled other container', () => {
-		const log: string[] = []
+	it('does not start a drag from a disabled container', () => {
 		const manager = new DragManager()
-		const strategy = fakeStrategy(log)
-		manager.registerContainer({
-			...container('a', strategy),
-			disabled: () => true
-		})
-		manager.registerContainer({
-			...container('b', strategy),
-			disabled: () => true
-		})
+		manager.registerContainer({ ...container('a', fakeStrategy([])), disabled: () => true })
+		manager.registerItem(item('dragged', 'a'))
+		expect(manager.start(start)).toBeNull()
+	})
+
+	it('skips a disabled other container', () => {
+		const manager = new DragManager()
+		const strategy = fakeStrategy([])
+		manager.registerContainer(container('a', strategy))
+		manager.registerContainer({ ...container('b', strategy), disabled: () => true })
 		manager.registerItem(item('dragged', 'a'))
 		const operation = manager.start(start)
+		expect([...(operation?.sessions.keys() ?? [])]).toEqual(['a'])
+	})
+
+	it('does not start a drag that canDrag rejects', () => {
+		const manager = new DragManager()
+		manager.registerContainer({ ...container('a', fakeStrategy([])), canDrag: () => false })
+		manager.registerItem(item('dragged', 'a'))
+		expect(manager.start(start)).toBeNull()
+	})
+
+	it('keeps the item in its container when canDrag gives inside', () => {
+		const manager = new DragManager()
+		const strategy = fakeStrategy([])
+		manager.registerContainer({ ...container('a', strategy), canDrag: () => 'inside' })
+		manager.registerContainer(container('b', strategy))
+		manager.registerItem(item('dragged', 'a'))
+		const operation = manager.start(start)
+		manager.registerContainer(container('c', strategy))
 		expect([...(operation?.sessions.keys() ?? [])]).toEqual(['a'])
 	})
 
@@ -130,7 +148,7 @@ describe('move and refresh', () => {
 		manager.move({ x: 0, y: 0 }, { x: 900, y: 900 })
 		expect(operation?.over.value).toEqual({
 			containerId: 'a',
-			target: { index: 1 }
+			place: { index: 1 }
 		})
 		expect(operation?.status.value).toBe('dropping')
 		release?.()
@@ -146,7 +164,7 @@ describe('move and refresh', () => {
 		expect(operation?.layout.value).toBe(before + 1)
 		expect(operation?.over.value).toEqual({
 			containerId: 'a',
-			target: { index: 1 }
+			place: { index: 1 }
 		})
 	})
 
@@ -161,7 +179,7 @@ describe('move and refresh', () => {
 		manager.registerItem(item('dragged', 'a'))
 		const operation = manager.start(start)
 		manager.move({ x: 150, y: 10 }, { x: 0, y: 0 })
-		expect(operation?.over.value?.target).toEqual({ index: 1 })
+		expect(operation?.over.value?.place).toEqual({ index: 1 })
 	})
 
 	it('the first container with a hit wins when containers overlap', () => {
@@ -216,7 +234,7 @@ describe('navigate and moveTo', () => {
 	it('starts a drag over the start place of the item', () => {
 		const { manager } = setup()
 		const operation = manager.start(start)
-		expect(operation?.over.value).toEqual({ containerId: 'a', target: { index: 0 } })
+		expect(operation?.over.value).toEqual({ containerId: 'a', place: { index: 0 } })
 	})
 
 	it('moveTo ignores a container without a session', () => {
@@ -231,9 +249,9 @@ describe('navigate and moveTo', () => {
 		const overs: unknown[] = []
 		manager.events.on('dragover', ({ over }) => overs.push(over))
 		manager.start(start)
-		manager.moveTo('b', { index: 1 }, true)
+		manager.moveTo('b', { index: 1 }, { silent: true })
 		manager.moveTo('b', { index: 0 })
-		expect(overs).toEqual([{ containerId: 'b', target: { index: 0 } }])
+		expect(overs).toEqual([{ containerId: 'b', place: { index: 0 } }])
 	})
 
 	it('moveTo to the same target does not emit again', () => {
@@ -281,14 +299,14 @@ describe('drop and cancel order', () => {
 			}
 		}
 		const { manager } = setup({ animator })
-		for (const name of ['beforecancel', 'dragend'] as const) {
+		for (const name of ['beforecancel', 'cancel', 'dragend'] as const) {
 			manager.events.on(name, () => {
 				order.push(name)
 			})
 		}
 		manager.start(start)
 		await manager.cancel()
-		expect(order).toEqual(['beforecancel', 'animate', 'dragend'])
+		expect(order).toEqual(['beforecancel', 'animate', 'cancel', 'dragend'])
 	})
 
 	it('the drop event still carries the operation state of the moment of the drop', async () => {
@@ -375,7 +393,7 @@ describe('drop and cancel order', () => {
 		manager.start(start)
 		manager.move({ x: 0, y: 0 }, { x: 110, y: 210 })
 		await manager.cancel()
-		expect(target).toEqual({ containerId: 'a', target: { index: 0 } })
+		expect(target).toEqual({ containerId: 'a', place: { index: 0 } })
 	})
 
 	it('discard ends the drag at once and emits nothing', () => {
@@ -499,8 +517,8 @@ describe('registration', () => {
 		expect(manager.getContainer('a')).toBeUndefined()
 		manager.events.emit('beforedrop', {
 			item: { id: 'x', type: undefined, data: undefined },
-			source: { containerId: 'a', target: null },
-			target: { containerId: 'a', result: 0 }
+			from: { kind: 'fake', containerId: 'a', place: null, data: undefined },
+			to: { kind: 'fake', containerId: 'a', place: { index: 0 }, data: undefined }
 		})
 		expect(events).toBe(0)
 	})
@@ -592,5 +610,18 @@ describe('containers during a drag', () => {
 		expect(operation?.sessions.has('c')).toBe(false)
 		expect(operation?.over.peek()).toBeNull()
 		expect(log).toContain('dispose:c')
+	})
+})
+
+describe('placeAt without container bounds', () => {
+	it('selects the fixed place when the container has no bounds', () => {
+		const manager = new DragManager()
+		const strategy = fakeStrategy([])
+		manager.registerContainer(container('a', strategy))
+		manager.registerContainer({ ...container('b', strategy), placeAt: () => ({ index: 1 }) })
+		manager.registerItem(item('dragged', 'a'))
+		const operation = manager.start(start)
+		manager.move({ x: 20, y: 220 }, { x: 0, y: 200 })
+		expect(operation?.over.peek()).toEqual({ containerId: 'b', place: { index: 1 } })
 	})
 })
