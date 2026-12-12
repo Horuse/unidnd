@@ -199,6 +199,10 @@ export class DragManager {
 
 	/** Moves the drag one step with the keyboard. */
 	navigate(direction: Direction): boolean {
+		return batch(() => this.#navigate(direction))
+	}
+
+	#navigate(direction: Direction): boolean {
 		const operation = this.#active()
 		if (!operation) return false
 		const over = operation.over.peek()
@@ -399,9 +403,8 @@ export class DragManager {
 
 	#resolveOver(operation: DragOperation): void {
 		const pointer = operation.pointer.peek()
-		const size = operation.size.peek()
-		const position = operation.position.peek()
-		const ghost = { ...position, ...size }
+		const { width, height } = operation.initialRect
+		const ghost = { ...operation.position.peek(), width, height }
 
 		const tried = new Set<ContainerId>()
 		const attempt = (containerId: ContainerId, session: StrategySession): boolean => {

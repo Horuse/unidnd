@@ -68,9 +68,14 @@ for (const input of ['pointer', 'keyboard'] as const) {
 			const perf = await measure(page, `?offscreen=${mode}`, input)
 			report(`${input} ${mode}`, perf)
 			await expect(page.getByTestId('last')).toHaveText('x')
-			expect(
-				await page.locator('[data-unidnd-container="b"] [data-unidnd-item]').count()
-			).toBeLessThan(60)
+			await expect
+				.poll(
+					() => page.locator('[data-unidnd-container="b"] [data-unidnd-item]').count(),
+					{
+						timeout: 10_000
+					}
+				)
+				.toBeLessThan(60)
 			expect(Math.max(...perf.frames)).toBeLessThan(1000)
 		})
 	}

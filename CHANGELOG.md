@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `DataTypes` types the `data` of items and containers in your whole app.
+- `indexOf` gives the index of the `from` or `to` side of a drop event, or `null` when the place has no index.
+
+### Fixed
+
+- A keyboard move no longer makes the neighbours shuttle back and forth.
+- A press in the padding of an item starts a drag, like a press on any other part of it.
+- A pointer drag no longer ends with a click on the card under the pointer.
+- The target no longer flips between two containers when the ghost resizes to the size of the target. The collision uses the start size of the ghost.
+
 ## [v0.2.0] - 2026-12-12
 
 ### Breaking changes
@@ -14,7 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Every rule takes one object. `canDrop` also gets `place`, and `placeAt` also gets `origin`.
 - The `sortable` option of `list` and `grid` is removed. Use `placeAt` on the container.
 - A disabled container now stops the drag of its own items too. Use `accepts={false}` to only refuse other items.
-- `index` is required on `Draggable` and `DomItem`.
+- `index` is an integer on `Draggable` and `DomItem`. A `list` and a `grid` need it, and they throw without it.
 - Container and item settings live in `options`. The old rule and state fields are removed.
 - `moveItem`, `moveBetween`, `DomDnd.start`, `SensorControls.start` and `moveTo` take option objects.
 - The texts of `announcements` use the lowercase names `ondragstart`, `ondragover`, `ondrop` and `oncancel`, as the provider events do.

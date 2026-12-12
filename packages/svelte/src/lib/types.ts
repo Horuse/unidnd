@@ -1,6 +1,7 @@
 import type {
 	AcceptCheck,
 	CollisionAlgorithm,
+	ContainerData,
 	ContainerRef,
 	DragCheck,
 	DragPermission,
@@ -39,7 +40,7 @@ export interface DroppableProps<TPlace> extends Omit<HTMLAttributes<HTMLDivEleme
 	/** Turns the container off. Nothing drops into it, and its items do not drag. */
 	disabled?: boolean
 	/** The data that the container carries. */
-	data?: Record<string, unknown>
+	data?: ContainerData
 	/** Replaces the collision algorithm that finds the container under the pointer. */
 	collision?: CollisionAlgorithm
 	/**

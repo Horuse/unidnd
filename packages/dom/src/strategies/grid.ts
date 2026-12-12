@@ -83,6 +83,7 @@ class GridSession implements StrategySession<IndexPlace> {
 		this.#context = context
 		this.#container = asDomContainer(context.container)
 		this.#flow = flow
+		this.#container.requireIndexes('grid')
 		const el = this.#container.element
 		const items = this.#container.sortedItems()
 		this.#snapshot = items.map((i) => ({

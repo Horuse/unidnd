@@ -39,8 +39,12 @@ test('pointer drag moves an item up', async ({ page }) => {
 })
 
 test('neighbours shift during drag', async ({ page }) => {
-	await dragTo(page, item(page, '1'), item(page, '4'), { y: 10 })
+	await container(page, 'vertical-list').evaluate((el) => {
+		el.scrollIntoView({ block: 'center' })
+	})
+	await dragTo(page, item(page, '1'), item(page, '3'), { y: 10 })
 	await page.waitForTimeout(300)
+	expect(await container(page, 'vertical-list').evaluate((el) => el.scrollTop)).toBe(0)
 	await expect(container(page, 'vertical-list')).toHaveScreenshot('vertical-dragging.png')
 	await page.mouse.up()
 	await settle(page)

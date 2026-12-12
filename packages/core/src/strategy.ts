@@ -1,6 +1,15 @@
 import type { Zone } from './collision'
 import type { Rect, Size, Vector } from './geometry'
-import type { Container, ContainerId, Direction, ItemId, ItemInfo, Leave, Placement } from './types'
+import type {
+	Container,
+	ContainerData,
+	ContainerId,
+	Direction,
+	ItemId,
+	ItemInfo,
+	Leave,
+	Placement
+} from './types'
 
 export interface StrategyContext {
 	readonly container: Container
@@ -21,7 +30,7 @@ export interface StrategyTypes {}
 
 type Kinds = keyof StrategyTypes
 
-type Data = Readonly<Record<string, unknown>> | undefined
+type Data = ContainerData | undefined
 
 /** The `kind` of a strategy and a place that it gives. */
 export type KindPlace = [Kinds] extends [never]

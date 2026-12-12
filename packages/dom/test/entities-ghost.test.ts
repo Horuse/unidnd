@@ -133,13 +133,9 @@ describe('DomContainer items', () => {
 		expect(i.handle).toBe(child)
 	})
 
-	it('throws for an item without an integer index', () => {
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion
-		const options = { id: 'a', element: el() } as unknown as ConstructorParameters<
-			typeof DomItem
-		>[0]
-		expect(() => new DomItem(options)).toThrow('index')
-		expect(() => new DomItem({ ...options, index: 1.5 })).toThrow('index')
+	it('throws for an index that is not an integer, and allows a missing one', () => {
+		expect(() => new DomItem({ id: 'a', element: el(), index: 1.5 })).toThrow('index')
+		expect(new DomItem({ id: 'a', element: el() }).index).toBe(0)
 	})
 
 	it('without a child the content is the element itself', () => {

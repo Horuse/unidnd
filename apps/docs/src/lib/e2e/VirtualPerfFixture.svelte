@@ -73,10 +73,13 @@
 					to: 'b',
 					index: to.place.index
 				})
-				handle?.scrollToIndex(to.place.index, {
-					align: 'start',
-					smooth: true
-				})
+				if (handle) {
+					const from = handle.findItemIndex(handle.getScrollOffset())
+					handle.scrollToIndex(to.place.index, {
+						align: 'start',
+						smooth: Math.abs(from - to.place.index) < 100
+					})
+				}
 			}}
 		>
 			<VList

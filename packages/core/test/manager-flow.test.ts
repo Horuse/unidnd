@@ -625,3 +625,35 @@ describe('placeAt without container bounds', () => {
 		expect(operation?.over.peek()).toEqual({ containerId: 'b', place: { index: 1 } })
 	})
 })
+
+function shrinking() {
+	const manager = new DragManager()
+	const log: string[] = []
+	const base = fakeStrategy(log)
+	manager.registerContainer(container('a', base))
+	manager.registerContainer(
+		container('b', {
+			kind: 'fake',
+			createSession: (context) => ({
+				...base.createSession(context),
+				placement: (target) => (target ? { rect: rect(0, 200, 40, 10) } : null)
+			})
+		})
+	)
+	manager.registerItem(item('dragged', 'a'))
+	return manager
+}
+
+describe('collision and a ghost that resizes to its target', () => {
+	it('keeps the same target when the pointer does not move', () => {
+		const manager = shrinking()
+		const operation = manager.start(start)
+		const seen: (string | undefined)[] = []
+		for (let i = 0; i < 6; i++) {
+			manager.move({ x: 20, y: 215 }, { x: 10, y: 190 })
+			seen.push(operation?.over.peek()?.containerId)
+		}
+		expect(new Set(seen).size).toBe(1)
+		expect(seen[0]).toBe('b')
+	})
+})

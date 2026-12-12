@@ -284,6 +284,19 @@ See [Strategies](/docs/concepts/strategies).
 | `distance(px, tolerance?)`, `delay(ms, tolerance?)`                | Condition | Conditions for the pointer sensor.                                           |
 | `autoScroll(options)`                                              | Plugin    | Scrolls containers near their edge.                                          |
 
+## Typed data
+
+The `data` of an item and of a container is a record by default. Add `item` and `container` to `DataTypes` to type it in your whole app, including the rules and the events.
+
+```ts
+declare module '@unidnd/core' {
+	interface DataTypes {
+		item: { userId: string; urgent?: boolean }
+		container: { title: string }
+	}
+}
+```
+
 ## Helpers
 
 ### moveItem
@@ -297,6 +310,19 @@ dnd.manager.events.on('drop', ({ item, to }) => {
 	if (to.kind !== 'list') return
 	const { index } = to.place
 	items = moveItem(items, { id: item.id, index })
+})
+```
+
+### indexOf
+
+`indexOf(side): number | null`
+
+Returns the index of the `from` or `to` side of a drop event. It gives `null` for a place that has no index, for example a `freeGrid` cell or a `target`.
+
+```ts
+dnd.manager.events.on('drop', ({ item, to }) => {
+	const index = indexOf(to)
+	if (index !== null) items = moveItem(items, { id: item.id, index })
 })
 ```
 

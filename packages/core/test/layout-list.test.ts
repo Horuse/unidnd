@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test'
 
 import { rect } from '../src/geometry'
 import {
+	indexOf,
 	listCells,
 	listDisplacement,
 	listHalves,
@@ -112,5 +113,18 @@ describe('a drag from another container', () => {
 			const zones = geometry({ items: foreign, axis: 'y', bounds: area, draggedIndex: -1 })
 			expect(zoneAt(zones, 300)).toBe(3)
 		}
+	})
+})
+
+describe('indexOf', () => {
+	it('reads the index of a list or grid place', () => {
+		expect(indexOf({ place: { index: 3 } })).toBe(3)
+	})
+
+	it('gives null for a place without an index', () => {
+		expect(indexOf({ place: { col: 1, row: 2 } })).toBeNull()
+		expect(indexOf({ place: true })).toBeNull()
+		expect(indexOf({ place: null })).toBeNull()
+		expect(indexOf({ place: { index: '1' } })).toBeNull()
 	})
 })

@@ -3,6 +3,7 @@ import type {
 	Direction,
 	GridCollision,
 	GridItem,
+	ItemData,
 	ItemId,
 	Placement,
 	Rect,
@@ -34,10 +35,7 @@ export interface FreeGridOptions<T extends GridItem> {
 	/** The current layout. The strategy reads it when a drag starts. */
 	items: () => readonly T[]
 	/** Size of an item from another container. The default is 1×1. */
-	sizeOf?: (
-		id: ItemId,
-		data: Readonly<Record<string, unknown>> | undefined
-	) => { w: number; h: number }
+	sizeOf?: (id: ItemId, data: ItemData | undefined) => { w: number; h: number }
 	/** What items under the dragged item do. The default is `push`. */
 	collision?: GridCollision
 	/**
