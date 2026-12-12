@@ -437,7 +437,7 @@ export class DragManager {
 		if (pinned === null) return session.zones()
 		const rect = this.#containers.get(containerId)?.bounds()
 		if (rect) return [{ containerId, place: pinned, rect }]
-		return session.zones().map((zone) => Object.assign({}, zone, { target: pinned }))
+		return session.zones().map((zone) => Object.assign({}, zone, { place: pinned }))
 	}
 
 	/** The place that the `placeAt` rule of a container gives, or `null`. */

@@ -612,3 +612,16 @@ describe('containers during a drag', () => {
 		expect(log).toContain('dispose:c')
 	})
 })
+
+describe('placeAt without container bounds', () => {
+	it('selects the fixed place when the container has no bounds', () => {
+		const manager = new DragManager()
+		const strategy = fakeStrategy([])
+		manager.registerContainer(container('a', strategy))
+		manager.registerContainer({ ...container('b', strategy), placeAt: () => ({ index: 1 }) })
+		manager.registerItem(item('dragged', 'a'))
+		const operation = manager.start(start)
+		manager.move({ x: 20, y: 220 }, { x: 0, y: 200 })
+		expect(operation?.over.peek()).toEqual({ containerId: 'b', place: { index: 1 } })
+	})
+})
