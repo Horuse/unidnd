@@ -35,6 +35,7 @@ function playgroundShim() {
 }
 
 export default defineConfig({
+	devToolbar: { enabled: false },
 	site: process.env.SITE_URL ?? 'https://unidnd.vercel.app',
 	integrations: [svelte(), mdx(), sitemap({ filter: (page) => !page.includes('/e2e/') })],
 	server: { port: 5173 },

@@ -47,7 +47,16 @@ test.describe('sidebar', () => {
 		page
 	}) => {
 		await expect(container(page, 'archive')).toHaveCount(0)
-		await dragTo(page, item(page, 'c3'), item(page, 'archive').locator('h3'))
+		const header = item(page, 'archive').locator('h3')
+		await dragTo(page, item(page, 'c3'), header)
+		/* eslint-disable no-await-in-loop */
+		for (let attempt = 0; attempt < 5; attempt++) {
+			const box = await header.boundingBox()
+			if (!box) throw new Error('No bounding box')
+			await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 })
+			await page.waitForTimeout(300)
+		}
+		/* eslint-enable no-await-in-loop */
 		await expect(container(page, 'archive')).toBeVisible()
 		await page.waitForTimeout(400)
 		const target = await item(page, 'c9').boundingBox()

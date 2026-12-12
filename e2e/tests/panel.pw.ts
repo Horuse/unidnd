@@ -25,8 +25,14 @@ test.describe('settings panel', () => {
 			.getByRole('radiogroup', { name: 'Preview mode' })
 			.getByRole('radio', { name: 'Slide' })
 			.click()
-		await expect(page.locator('[data-playground-code]')).toContainText("mode: 'slide'")
-		await dragTo(page, item(page, '3'), item(page, '5'))
+		await expect(page.locator('[data-playground-code]')).toContainText('slidePlaceholder()')
+		await page
+			.locator('[data-unidnd-container]')
+			.first()
+			.evaluate((el) => {
+				el.scrollIntoView({ block: 'center' })
+			})
+		await dragTo(page, item(page, '1'), item(page, '3'))
 		await page.waitForTimeout(300)
 		await page
 			.locator('.unidnd-placeholder')
@@ -34,10 +40,16 @@ test.describe('settings panel', () => {
 			.evaluate((el) => {
 				el.setAttribute('data-first', '')
 			})
-		const target = await item(page, '7').boundingBox()
+		const target = await item(page, '4').boundingBox()
 		if (!target) throw new Error('No bounding box')
 		await page.mouse.move(target.x + 20, target.y + target.height / 2, { steps: 8 })
 		await page.waitForTimeout(400)
+		expect(
+			await page
+				.locator('[data-unidnd-container]')
+				.first()
+				.evaluate((el) => el.scrollTop)
+		).toBe(0)
 		await expect(page.locator('.unidnd-placeholder[data-first]')).toHaveCount(1)
 		await expect(page.locator('.unidnd-placeholder')).toHaveCount(1)
 		await page.mouse.up()
