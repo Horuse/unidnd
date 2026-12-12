@@ -26,8 +26,8 @@ export interface DomItemOptions {
 	content?: HTMLElement
 	/** The element that starts a drag. The default is `content`. */
 	handle?: HTMLElement
-	/** The position of the item in its container. Required. */
-	index: number
+	/** The position of the item in its container. A list and a grid need it. */
+	index?: number
 	type?: string
 	data?: Record<string, unknown>
 	disabled?: boolean
@@ -35,7 +35,7 @@ export interface DomItemOptions {
 }
 
 export interface DomItemSettings {
-	index: number
+	index: number | undefined
 	type: string | undefined
 	data: Record<string, unknown> | undefined
 	disabled: boolean
@@ -54,8 +54,10 @@ export class DomItem implements Item {
 	#marked: HTMLElement | undefined
 
 	constructor(options: DomItemOptions) {
-		if (!Number.isInteger(options.index))
-			throw new TypeError(`[unidnd] The item "${options.id}" needs an integer "index"`)
+		if (options.index !== undefined && !Number.isInteger(options.index))
+			throw new TypeError(
+				`[unidnd] The "index" of the item "${options.id}" must be an integer`
+			)
 		this.id = options.id
 		this.element = options.element
 		const first = options.element.firstElementChild
@@ -70,8 +72,9 @@ export class DomItem implements Item {
 		}
 	}
 
+	/** The position in the container. It is 0 when the item has no `index`. */
 	get index(): number {
-		return this.options.index
+		return this.options.index ?? 0
 	}
 
 	get type(): string | undefined {
@@ -239,9 +242,20 @@ export class DomContainer implements Container {
 		return viewportRect(this.element)
 	}
 
+	/** Throws when an item has no `index`. Strategies that order items call it. */
+	requireIndexes(kind: string): void {
+		for (const item of this.items.values()) {
+			if (item.options.index === undefined) {
+				throw new TypeError(
+					`[unidnd] The item "${item.id}" needs an "index" in a ${kind} container "${this.id}"`
+				)
+			}
+		}
+	}
+
 	/** Items sorted by index. */
 	sortedItems(): DomItem[] {
-		return [...this.items.values()].toSorted((a, b) => a.options.index - b.options.index)
+		return [...this.items.values()].toSorted((a, b) => a.index - b.index)
 	}
 
 	addItem(item: DomItem): () => void {

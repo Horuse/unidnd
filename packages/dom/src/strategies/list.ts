@@ -62,6 +62,7 @@ class ListSession implements StrategySession<IndexPlace> {
 	constructor(context: StrategyContext, options: ListOptions) {
 		this.#context = context
 		this.#container = asDomContainer(context.container)
+		this.#container.requireIndexes('list')
 		this.#axis = options.direction === 'horizontal' ? 'x' : 'y'
 		this.#count = options.count
 		this.#geometry = options.zones ?? listCells

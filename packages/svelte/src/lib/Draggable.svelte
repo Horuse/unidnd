@@ -8,8 +8,8 @@
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		/** The unique id of the item. */
 		id: string
-		/** Place of the item in its container. Required. */
-		index: number
+		/** Place of the item in its container. A list and a grid need it. */
+		index?: number
 		/** The type of the item. Containers use it to accept or reject the item. */
 		type?: string
 		/** The data that the item carries. */
