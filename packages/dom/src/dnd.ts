@@ -356,7 +356,7 @@ export class DomDnd implements SensorControls {
 
 		const onScroll = () => {
 			const active = this.manager.operation.peek()
-			if (this.#scripted && active) active.layout.value++
+			if ((this.#scripted || this.#mode === 'keyboard') && active) active.layout.value++
 			else this.manager.refresh()
 		}
 		window.addEventListener('scroll', onScroll, { capture: true, passive: true })

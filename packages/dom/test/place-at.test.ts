@@ -40,13 +40,17 @@ function addList(dnd: DomDnd, id: string, left: number, count: number, strategy:
 	return items
 }
 
-function startDrag(dnd: DomDnd, item: DomItem | undefined) {
+function startDrag(
+	dnd: DomDnd,
+	item: DomItem | undefined,
+	mode: 'pointer' | 'keyboard' = 'pointer'
+) {
 	if (!item) throw new Error('no item')
 	dnd.start({
 		item,
 		pointer: { x: 50, y: 25 },
 		rect: { x: 0, y: 0, width: 100, height: 50 },
-		mode: 'pointer'
+		mode
 	})
 	const operation = dnd.manager.operation.peek()
 	if (!operation) throw new Error('no operation')
@@ -147,16 +151,16 @@ describe('an item of a container that does not let it drag', () => {
 
 describe('the keyboard and placeAt, full drag', () => {
 	it('enters a filled container at its end and drops there', async () => {
-		const dnd = new DomDnd({ plugins: [] })
+		const dnd = new DomDnd({ plugins: [], visuals: { fly: false, collapse: false } })
 		const [first] = addList(dnd, 'a', 0, 1, list())
-		addList(dnd, 'b', 200, 5, list())
+		addList(dnd, 'b', 200, 100, list())
 		place(dnd, 'b')
-		const operation = startDrag(dnd, first)
+		const operation = startDrag(dnd, first, 'keyboard')
 		dnd.navigate('right')
-		expect(operation.over.peek()).toEqual({ containerId: 'b', place: { index: 5 } })
+		expect(operation.over.peek()).toEqual({ containerId: 'b', place: { index: 100 } })
 		const drops: unknown[] = []
 		dnd.manager.events.on('drop', (e) => drops.push(e.to.place))
 		await dnd.manager.drop()
-		expect(drops).toEqual([{ index: 5 }])
+		expect(drops).toEqual([{ index: 100 }])
 	})
 })
