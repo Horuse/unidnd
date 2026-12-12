@@ -26,9 +26,7 @@ async function fly(target: { y: number; height: number }) {
 		item: {
 			id: 'x',
 			type: undefined,
-			data: undefined,
-			containerId: 'c',
-			disabled: () => false
+			data: undefined
 		},
 		originContainerId: 'c',
 		sessions: new Map(),
