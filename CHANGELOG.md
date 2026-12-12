@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- A keyboard move no longer makes the neighbours shuttle back and forth.
 - A press in the padding of an item starts a drag, like a press on any other part of it.
 - A pointer drag no longer ends with a click on the card under the pointer.
 - The target no longer flips between two containers when the ghost resizes to the size of the target. The collision uses the start size of the ghost.

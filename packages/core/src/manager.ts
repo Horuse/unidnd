@@ -199,6 +199,10 @@ export class DragManager {
 
 	/** Moves the drag one step with the keyboard. */
 	navigate(direction: Direction): boolean {
+		return batch(() => this.#navigate(direction))
+	}
+
+	#navigate(direction: Direction): boolean {
 		const operation = this.#active()
 		if (!operation) return false
 		const over = operation.over.peek()
