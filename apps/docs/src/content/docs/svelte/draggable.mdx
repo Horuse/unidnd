@@ -47,8 +47,6 @@ By default, the whole item starts a drag. To limit the start to one part, add `d
 
 To exclude a part without a handle, add `data-unidnd-no-drag` to it. A press on that part does not start a drag.
 
-The padding of the item does not start a drag. A press there does nothing, and the cursor does not change. Put the padding on a child element if the whole card must start a drag.
-
 ## Keyboard and accessibility
 
 Each item gets `role="button"`, `tabindex="0"` and `aria-roledescription="draggable"`. When `disabled` is set, the item gets `aria-disabled` and leaves the tab order. See [Accessibility](/docs/concepts/accessibility).

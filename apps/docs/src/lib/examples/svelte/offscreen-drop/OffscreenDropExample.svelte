@@ -53,12 +53,7 @@
 							}))}
 					>
 						{#each columns[columnId] ?? [] as card, index (card.id)}
-							<Draggable
-								id={card.id}
-								{index}
-								class="unidnd-item h-12 shrink-0"
-								style="padding: 0"
-							>
+							<Draggable id={card.id} {index} class="unidnd-item h-12 shrink-0">
 								<span class="flex h-full w-full items-center justify-center"
 									>{card.id}</span
 								>

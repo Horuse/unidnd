@@ -1,5 +1,4 @@
 import type { DomItem } from '../entities'
-import { px } from '../measure'
 import { TouchScroll } from '../scroll/touch-scroll'
 import type { StartCondition } from './conditions'
 import { delay, distance } from './conditions'
@@ -66,7 +65,6 @@ export function pointerSensor(options: PointerSensorOptions = {}): Sensor {
 						return
 					}
 				}
-				if (!insideContent(item.handle, down)) return
 				claimed.add(down)
 
 				const pointerId = down.pointerId
@@ -177,16 +175,4 @@ export function pointerSensor(options: PointerSensorOptions = {}): Sensor {
 			}
 		}
 	}
-}
-
-/** Returns `true` when the press is inside the content box of `element`, not in its padding. */
-function insideContent(element: HTMLElement, press: PointerEvent): boolean {
-	const rect = element.getBoundingClientRect()
-	const style = getComputedStyle(element)
-	return (
-		press.clientX >= rect.left + px(style.paddingLeft) &&
-		press.clientX <= rect.right - px(style.paddingRight) &&
-		press.clientY >= rect.top + px(style.paddingTop) &&
-		press.clientY <= rect.bottom - px(style.paddingBottom)
-	)
 }

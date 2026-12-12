@@ -40,7 +40,7 @@
 	},
 	"scripts": {
 		"build": "bun build ./src/index.ts --outdir dist --target browser --format esm --packages external --sourcemap=linked && tsc -p tsconfig.json && cp src/base.css src/theme.css dist/",
-		"typecheck": "bun check -p tsconfig.test.json --no-script",
+		"typecheck": "bun check -p tsconfig.test.json --no-script && bun check -p types/tsconfig.json --no-script",
 		"test": "bun test --conditions source --pass-with-no-tests"
 	},
 	"dependencies": {

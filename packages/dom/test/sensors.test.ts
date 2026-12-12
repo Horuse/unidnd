@@ -271,14 +271,14 @@ describe('pointer sensor, mouse', () => {
 		expect(log.calls).toContain('start')
 	})
 
-	it('a press outside the content box, in the padding, is ignored', () => {
+	it('a press in the padding of the item starts a drag', () => {
 		const { item, content } = makeItem()
 		content.style.paddingLeft = '20px'
 		const { controls: c, log } = fakeControls()
 		pointerSensor().attach(item, c)
 		press(content, 110, 210)
 		pointer('pointermove', 200, 210)
-		expect(log.calls).toEqual([])
+		expect(log.calls).toContain('start')
 	})
 
 	it('a nested item takes the press, and the outer item does not start', () => {
