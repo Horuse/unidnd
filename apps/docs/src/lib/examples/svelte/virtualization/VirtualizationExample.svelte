@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { DndProvider, Draggable, Droppable, list, moveItem } from '@unidnd/svelte'
-	import { VList } from 'virtua/svelte'
+	import { VList, type VListHandle } from 'virtua/svelte'
 
 	let items = $state(
 		Array.from({ length: 5000 }, (_, i) => ({
@@ -8,6 +8,7 @@
 			height: 40 + ((i * 37) % 60)
 		}))
 	)
+	let handle = $state<VListHandle>()
 	let dragged = $state<number | null>(null)
 	const keepMounted = $derived(dragged === null ? [] : [dragged])
 </script>
@@ -20,9 +21,13 @@
 		id="virtual-list"
 		strategy={list({ count: () => items.length })}
 		class="virtual-list"
-		ondrop={({ item, to }) => (items = moveItem(items, { id: item.id, index: to.place.index }))}
+		ondrop={({ item, to }) => {
+			items = moveItem(items, { id: item.id, index: to.place.index })
+			handle?.scrollToIndex(to.place.index, { align: 'end' })
+		}}
 	>
 		<VList
+			bind:this={handle}
 			data={items}
 			getKey={(item) => item.id}
 			{keepMounted}

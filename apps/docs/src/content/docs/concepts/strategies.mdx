@@ -98,7 +98,7 @@ See the [Filtered Board example](/examples/svelte/filtered-board).
 
 ## Virtual lists
 
-Give `count` to a list when a virtualizer renders only some of the items. The strategy then reads the total from `count` and measures the items each time. Keep the dragged item mounted while the drag runs. See the [Virtualization example](/examples/svelte/virtualization), which uses `virtua`.
+Give `count` to a list when a virtualizer renders only some of the items. The strategy then reads the total from `count` and measures the items each time. Keep the dragged item mounted while the drag runs. See the [Virtualization example](/examples/svelte/virtualization), which uses `virtua`. The list does not scroll after a drop. Call `scrollToIndex` of the virtualizer in `ondrop` to show the new place.
 
 ## Write a strategy
 

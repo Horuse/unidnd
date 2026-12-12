@@ -8,7 +8,7 @@
 		type Offscreen
 	} from '@unidnd/svelte'
 	import { onMount } from 'svelte'
-	import { VList } from 'virtua/svelte'
+	import { VList, type VListHandle } from 'virtua/svelte'
 
 	const params = new URLSearchParams(location.search)
 	const count = Number(params.get('count') ?? 10_000)
@@ -22,6 +22,7 @@
 			height: 40 + ((i * 37) % 60)
 		}))
 	})
+	let handle = $state<VListHandle>()
 	let dragged = $state<string | null>(null)
 	const keepMounted = $derived.by(() => {
 		const index =
@@ -62,10 +63,13 @@
 			placeAt={() => ({ index: Number.POSITIVE_INFINITY })}
 			class="w-72 overflow-hidden rounded-xl border-2 border-border"
 			style="height:480px"
-			ondrop={({ item, to }) =>
-				(columns = moveBetween(columns, { id: item.id, to: 'b', index: to.place.index }))}
+			ondrop={({ item, to }) => {
+				columns = moveBetween(columns, { id: item.id, to: 'b', index: to.place.index })
+				handle?.scrollToIndex(to.place.index, { align: 'end' })
+			}}
 		>
 			<VList
+				bind:this={handle}
 				data={columns.b ?? []}
 				getKey={(card) => card.id}
 				{keepMounted}
