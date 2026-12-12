@@ -2,11 +2,13 @@ import type {
 	AcceptCheck,
 	CollisionAlgorithm,
 	Container,
+	ContainerData,
 	ContainerId,
 	DragCheck,
 	DragPermission,
 	DropCheck,
 	Item,
+	ItemData,
 	ItemId,
 	PlaceCheck,
 	Rect,
@@ -29,7 +31,7 @@ export interface DomItemOptions {
 	/** The position of the item in its container. A list and a grid need it. */
 	index?: number
 	type?: string
-	data?: Record<string, unknown>
+	data?: ItemData
 	disabled?: boolean
 	offscreen?: Offscreen
 }
@@ -37,7 +39,7 @@ export interface DomItemOptions {
 export interface DomItemSettings {
 	index: number | undefined
 	type: string | undefined
-	data: Record<string, unknown> | undefined
+	data: ItemData | undefined
 	disabled: boolean
 	/** Overrides the setting of the container and of the provider for this item. */
 	offscreen?: Offscreen
@@ -81,7 +83,7 @@ export class DomItem implements Item {
 		return this.options.type
 	}
 
-	get data(): Record<string, unknown> | undefined {
+	get data(): ItemData | undefined {
 		return this.options.data
 	}
 
@@ -135,7 +137,7 @@ export interface DomContainerOptions<TPlace = unknown> {
 	 */
 	element?: HTMLElement
 	strategy: Strategy<TPlace>
-	data?: Record<string, unknown>
+	data?: ContainerData
 	disabled?: boolean
 	/** What the container accepts. Omit it to accept all items. */
 	accepts?: boolean | string | readonly string[] | ((check: AcceptCheck) => boolean)
@@ -174,7 +176,7 @@ export class DomContainer implements Container {
 		this.options = rest
 	}
 
-	get data(): Record<string, unknown> | undefined {
+	get data(): ContainerData | undefined {
 		return this.options.data
 	}
 

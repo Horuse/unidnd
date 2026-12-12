@@ -7,6 +7,23 @@ export type ContainerId = string
 
 export type Direction = 'up' | 'down' | 'left' | 'right' | 'home' | 'end'
 
+/**
+ * Add `item` and `container` to this interface to type the `data` of items and containers: `declare
+ * module '@unidnd/core' { interface DataTypes { item: { userId: string } } }`.
+ */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
+export interface DataTypes {}
+
+/** The `data` of an item. It is `DataTypes['item']`, or a record when you did not set it. */
+export type ItemData = DataTypes extends { item: infer T }
+	? Readonly<T>
+	: Readonly<Record<string, unknown>>
+
+/** The `data` of a container. It is `DataTypes['container']`, or a record when you did not set it. */
+export type ContainerData = DataTypes extends { container: infer T }
+	? Readonly<T>
+	: Readonly<Record<string, unknown>>
+
 /** The public description of a draggable item. */
 export interface ItemInfo {
 	/** The unique id of the item. */
@@ -14,7 +31,7 @@ export interface ItemInfo {
 	/** The type of the item. Containers use it to accept or reject the item. */
 	readonly type: string | undefined
 	/** The data that the item carries. */
-	readonly data: Readonly<Record<string, unknown>> | undefined
+	readonly data: ItemData | undefined
 }
 
 /** A draggable item that an adapter registers with the manager. */
@@ -29,7 +46,7 @@ export type DragPermission = boolean | 'inside'
 /** A drop container that an adapter registers with the manager. */
 export interface Container {
 	readonly id: ContainerId
-	readonly data: Readonly<Record<string, unknown>> | undefined
+	readonly data: ContainerData | undefined
 	strategy(): Strategy
 	/** `true` turns the container off. Nothing drops into it, and its items do not drag. */
 	disabled(): boolean

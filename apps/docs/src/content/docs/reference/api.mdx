@@ -284,6 +284,19 @@ See [Strategies](/docs/concepts/strategies).
 | `distance(px, tolerance?)`, `delay(ms, tolerance?)`                | Condition | Conditions for the pointer sensor.                                           |
 | `autoScroll(options)`                                              | Plugin    | Scrolls containers near their edge.                                          |
 
+## Typed data
+
+The `data` of an item and of a container is a record by default. Add `item` and `container` to `DataTypes` to type it in your whole app, including the rules and the events.
+
+```ts
+declare module '@unidnd/core' {
+	interface DataTypes {
+		item: { userId: string; urgent?: boolean }
+		container: { title: string }
+	}
+}
+```
+
 ## Helpers
 
 ### moveItem

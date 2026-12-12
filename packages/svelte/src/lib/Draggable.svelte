@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { ItemData } from '@unidnd/core'
 	import { DomItem, type Offscreen } from '@unidnd/dom'
 	import { type Snippet, untrack } from 'svelte'
 	import type { HTMLAttributes } from 'svelte/elements'
@@ -13,7 +14,7 @@
 		/** The type of the item. Containers use it to accept or reject the item. */
 		type?: string
 		/** The data that the item carries. */
-		data?: Record<string, unknown>
+		data?: ItemData
 		/** Turns the item off. A user cannot drag it. */
 		disabled?: boolean
 		/** What the ghost does when this item drops outside the visible part of a container. */

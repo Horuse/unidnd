@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- `DataTypes` types the `data` of items and containers in your whole app.
 - `indexOf` gives the index of the `from` or `to` side of a drop event, or `null` when the place has no index.
 
 ### Fixed
