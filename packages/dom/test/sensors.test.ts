@@ -498,3 +498,82 @@ describe('keyboard sensor', () => {
 		expect(log.calls).toEqual([])
 	})
 })
+
+describe('pointer sensor, click after a drag', () => {
+	function drag(target: Element) {
+		press(target)
+		pointer('pointermove', 130, 215)
+	}
+
+	function counted() {
+		const { item, element } = makeItem()
+		const { controls: c } = fakeControls()
+		pointerSensor().attach(item, c)
+		let clicks = 0
+		element.addEventListener('click', () => clicks++)
+		document.body.addEventListener('click', () => clicks++)
+		return { item, element, clicks: () => clicks }
+	}
+
+	it('swallows the click that follows the release of a drag', () => {
+		const { item, element, clicks } = counted()
+		drag(item.handle)
+		pointer('pointerup', 130, 215)
+		element.click()
+		expect(clicks()).toBe(0)
+	})
+
+	it('lets a plain click through when no drag started', () => {
+		const { item, element, clicks } = counted()
+		press(item.handle)
+		pointer('pointerup', 110, 210)
+		element.click()
+		expect(clicks()).toBe(2)
+	})
+
+	it('swallows only one click', () => {
+		const { item, element, clicks } = counted()
+		drag(item.handle)
+		pointer('pointerup', 130, 215)
+		element.click()
+		element.click()
+		expect(clicks()).toBe(2)
+	})
+
+	it('stops swallowing at the next press', () => {
+		const { item, element, clicks } = counted()
+		drag(item.handle)
+		pointer('pointerup', 130, 215)
+		press(item.handle)
+		element.click()
+		expect(clicks()).toBe(2)
+	})
+
+	it('swallows the click after an Escape cancel and a later release', () => {
+		const { item, element, clicks } = counted()
+		drag(item.handle)
+		window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+		pointer('pointerup', 130, 215)
+		element.click()
+		expect(clicks()).toBe(0)
+	})
+
+	it('does not swallow after a pointercancel', () => {
+		const { item, element, clicks } = counted()
+		drag(item.handle)
+		pointer('pointercancel', 130, 215)
+		element.click()
+		expect(clicks()).toBe(2)
+	})
+
+	it('lets a click through when it comes after the click window', async () => {
+		const { item, element, clicks } = counted()
+		drag(item.handle)
+		pointer('pointerup', 130, 215)
+		await new Promise((resolve) => {
+			setTimeout(resolve, 150)
+		})
+		element.click()
+		expect(clicks()).toBe(2)
+	})
+})

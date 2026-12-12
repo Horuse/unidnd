@@ -13,6 +13,39 @@ export interface PointerSensorOptions {
 /** Presses that an item already took. A draggable inside another draggable takes the press first. */
 const claimed = new WeakSet<Event>()
 
+/** How long after the release a click can still come. */
+const CLICK_WINDOW = 100
+
+/**
+ * Stops the click that the browser sends after a drag ends. It starts with the drag and ends at the
+ * first click, the next press or after `CLICK_WINDOW`, so a later real click goes through.
+ */
+function swallowClickAfterRelease(): () => void {
+	const swallow = (e: Event) => {
+		e.preventDefault()
+		e.stopImmediatePropagation()
+		disarm()
+	}
+	let timer: ReturnType<typeof setTimeout> | null = null
+	const arm = () => {
+		window.removeEventListener('pointerup', arm, true)
+		window.removeEventListener('pointercancel', disarm, true)
+		window.addEventListener('click', swallow, true)
+		window.addEventListener('pointerdown', disarm, true)
+		timer = setTimeout(disarm, CLICK_WINDOW)
+	}
+	function disarm() {
+		if (timer) clearTimeout(timer)
+		window.removeEventListener('pointerup', arm, true)
+		window.removeEventListener('pointercancel', disarm, true)
+		window.removeEventListener('click', swallow, true)
+		window.removeEventListener('pointerdown', disarm, true)
+	}
+	window.addEventListener('pointerup', arm, true)
+	window.addEventListener('pointercancel', disarm, true)
+	return disarm
+}
+
 const MOUSE = [distance(5)]
 const TOUCH = [delay(300, 8)]
 
@@ -66,7 +99,8 @@ export function pointerSensor(options: PointerSensorOptions = {}): Sensor {
 					const rect = { x: r.left, y: r.top, width: r.width, height: r.height }
 					offset = { x: start.x - r.left, y: start.y - r.top }
 					dragging = controls.start({ item, pointer: current, rect, mode: 'pointer' })
-					if (!dragging) stop()
+					if (dragging) swallowClickAfterRelease()
+					else stop()
 				}
 
 				const check = () => {
