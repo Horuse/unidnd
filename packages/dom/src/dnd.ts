@@ -56,7 +56,7 @@ export interface AnimateLayoutOptions {
 }
 
 export interface AnimateItemOptions {
-	/** The destination. `target` is the target of the strategy, for example `{ index: 0 }`. */
+	/** The destination. `place` is the place of the strategy, for example `{ index: 0 }`. */
 	to: { containerId: string; place: unknown }
 	/** `drop` (default) flies like a drop. `return` flies like a cancelled drag. */
 	style?: 'drop' | 'return'

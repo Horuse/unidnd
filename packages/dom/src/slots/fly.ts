@@ -17,6 +17,12 @@ import type { Fly } from '../visuals'
 const FAR = 100_000
 
 /** Moves `rect` along the axis to the nearest edge of `box`, where a ghost is fully cut. */
+function clipTo(box: DOMRect, vertical: boolean): Rect {
+	return vertical
+		? { x: -FAR, y: box.y, width: 2 * FAR, height: box.height }
+		: { x: box.x, y: -FAR, width: box.width, height: 2 * FAR }
+}
+
 function pastEdge(rect: Rect, box: DOMRect, vertical: boolean): Rect {
 	if (vertical) {
 		if (rect.y >= box.bottom) return { ...rect, y: box.bottom }
@@ -63,9 +69,7 @@ export const flyGhost: Fly = ({ operation, containers }, flight) => {
 			const vertical = rect.y >= box.bottom || rect.y + rect.height <= box.top
 			const horizontal = rect.x >= box.right || rect.x + rect.width <= box.left
 			if (vertical || horizontal) {
-				operation.clip.value = vertical
-					? { x: -FAR, y: box.y, width: 2 * FAR, height: box.height }
-					: { x: box.x, y: -FAR, width: box.width, height: 2 * FAR }
+				operation.clip.value = clipTo(box, vertical)
 				return straight(() => pastEdge(live(), box, vertical))
 			}
 		}
@@ -98,8 +102,6 @@ export const flyGhost: Fly = ({ operation, containers }, flight) => {
 		return runPlan(plan, plan.duration, ease)
 	}
 	const box = target.container.getBoundingClientRect()
-	operation.clip.value = vertical
-		? { x: -FAR, y: box.y, width: 2 * FAR, height: box.height }
-		: { x: box.x, y: -FAR, width: box.width, height: 2 * FAR }
+	operation.clip.value = clipTo(box, vertical)
 	return straight(() => pastEdge(live(), box, vertical))
 }
