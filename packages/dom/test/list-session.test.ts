@@ -219,6 +219,11 @@ describe('list session, displacement and growth', () => {
 		})
 	})
 
+	it('a virtualized list does not grow, because the virtualizer owns its size', () => {
+		const virtual = build({ list: { count: () => 100 } })
+		expect(virtual.session(null).growth({ index: 1 })).toBeNull()
+	})
+
 	it('the list of the dragged item does not grow, and there is no growth without a target', () => {
 		expect(build().session('i0').growth({ index: 2 })).toBeNull()
 		expect(build().session(null).growth(null)).toBeNull()

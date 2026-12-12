@@ -129,7 +129,7 @@ class ListSession implements StrategySession<IndexPlace> {
 	}
 
 	growth(target: IndexPlace | null): Size | null {
-		if (!target || this.#context.isOrigin) return null
+		if (!target || this.#context.isOrigin || this.#count !== undefined) return null
 		return this.#axis === 'y'
 			? { width: 0, height: this.#step }
 			: { width: this.#step, height: 0 }
